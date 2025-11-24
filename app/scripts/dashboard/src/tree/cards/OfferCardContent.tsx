@@ -1,0 +1,32 @@
+import React, {FC, PropsWithChildren} from "react";
+import {CardItemSecondaryValue} from "../CardItemSecondaryValue";
+import {__} from "../../globals";
+import {renderCurrencyValue} from "../fields/helpers";
+import {Color} from "../Color";
+import classNames from "classnames";
+import {OfferData} from "../store";
+import {getCardComponentData} from "../cards";
+
+export type OfferCardContentProps = {
+    color: Color,
+    offer: OfferData
+}
+
+export const OfferCardContent: FC<OfferCardContentProps & PropsWithChildren> = ({color, offer, children}) => {
+    const {name} = getCardComponentData('offer', offer.type)
+
+    return <div className="space-y-1">
+        <CardItemSecondaryValue color={{
+            color,
+            tint: (color) => color.text(20)
+        }}>{name}</CardItemSecondaryValue>
+        <div className={`${color.text(10)} flex items-center`}>
+            <div
+                className={classNames("flex items-center text-3x font-semibold subpixel-antialiased leading-5 whitespace-nowrap", {
+                    'tracking-tighter': true,
+                })}>
+                {children}
+            </div>
+        </div>
+    </div>
+}

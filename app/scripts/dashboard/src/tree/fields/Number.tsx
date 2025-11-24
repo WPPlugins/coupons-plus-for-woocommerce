@@ -1,0 +1,115 @@
+import React, {FC, ReactNode} from "react";
+import {MultiSelectSearch} from "./MultiSelectSearch";
+import {NumericOptions} from "../tiers";
+import {Field} from "../cards";
+import {findKey, map} from "lodash";
+import {NumberInput, NumberInputProps} from "./NumberInput";
+import {__} from "../../globals";
+import {lastChanged, NumberFieldType} from "./LastChanged";
+import {ToolTip} from "../../ToolTip";
+import classNames from "classnames";
+
+export type NumberProps = Pick<NumberInputProps, 'type' | 'input' | 'size'> & {
+    id?: string,
+    fieldMeta: {
+        type?: Field,
+        amount?: Field,
+        range?: {
+            minimum: Field,
+            maxmimum: Field,
+        },
+    },
+    hasAmountStructure?: boolean, // basically whether the field is field.amount or just field
+    value: Omit<NumericOptions, 'type'> & { type?: NumericOptions['type'] } | number,
+    onChange: (fieldId: string, value: any) => void,
+    labels?: {
+        top?: string,
+        input?: NumberInputProps['labels'],
+        // may add more placements in the future
+    },
+    border?: boolean
+}
+
+export const Number: FC<NumberProps> = ({
+                                            id,
+                                            fieldMeta,
+                                            value,
+                                            onChange,
+                                            type,
+                                            labels,
+                                            input,
+                                            size,
+                                            hasAmountStructure = true,
+                                            border = true
+                                        }) => {
+
+    const options = map(fieldMeta.type?.meta._allowed, (one, two) => ({id: one, value: one, label: two}))
+    const numberType = value.type
+
+    const change: typeof onChange = (field, newValue) => {
+        let fieldType: NumberFieldType
+
+        fieldType = field || 'amount'  //range.minimum || range.maxmimum
+
+        lastChanged.numberId = id
+        lastChanged.fieldType = fieldType
+
+        onChange(field, newValue)
+    }
+
+    const selectedType = value.type;
+
+    return <div className={'flex flex-col space-y-2 items-center'}>
+        {labels?.top && <span className={`text-gray-500 text-base`}>{labels.top}</span>}
+        <div
+            className={classNames('inline-flex flex-col space-y-1 items-center --min-w-36 rounded-1 bg-white bg-opacity-30', {
+                'hover:ring-[4px] hover:ring-gray-150 hover:ring-opacity-40 hover:ring-offset-[1px] ---ring-offset-transparent border-gray-150 border-[2px] py-1 px-1': border === true
+            })}>
+            {fieldMeta.type?.meta._allowed && <MultiSelectSearch size={'small'}
+                                                                 style={'transparent-gray'}
+                                                                 options={options}
+                                                                 selectedValue={
+                                                                     options.find(({id}) => id === selectedType)
+                                                                 }
+                                                                 onSelectedValue={({id}) => {
+                                                                     onChange('type', id)
+                                                                 }}
+            />}
+            {numberType !== 'range' && <NumberInput numberId={id!}
+                                                    fieldType={'amount'}
+                                                    value={hasAmountStructure ? value.amount : (value as unknown as number)}
+                                                    onChange={value => change(hasAmountStructure ? 'amount' : '', value)}
+                                                    type={type}
+                                                    labels={labels?.input}
+                                                    input={input}
+                                                    size={size}
+            />
+            }
+            {numberType === 'range' && <div className="flex items-center space-x-2">
+                <div className="flex flex-col items-center space-y-1">
+                    <NumberInput key="min" numberId={id!} fieldType={'range.minimum'} value={value.range.minimum}
+                                 onChange={value => change('range.minimum', value)} type={type} size={size}/>
+                    <span className="text-gray-500 text-smaller-1">{__('Minimum')}</span>
+                </div>
+                <div className="flex flex-col items-center space-y-1">
+                    <NumberInput key="max" numberId={id!} fieldType={'range.maxmimum'} value={value.range.maxmimum}
+                                 onChange={value => change('range.maxmimum', value)} type={type} size={size}/>
+                    <span className="text-gray-500 text-smaller-1">{__('Maximum')}</span>
+                </div>
+            </div>}
+        </div>
+        {(fieldMeta.type?.meta?.notes?.[selectedType || ''] as unknown as string[]) && (
+            <ToolTip id={'note'} title={findKey(fieldMeta.type?.meta?._allowed || {}, (type, label) => (
+                type === selectedType
+            )) || ''} content={(fieldMeta.type?.meta?.notes?.[selectedType || ''] as unknown as string[])}
+                     style={'light'} width={'full'} animate={false}
+            />
+        )}
+        {(fieldMeta.meta?.notes as unknown as string[]) && fieldMeta.meta?.notes?.map(note => (
+            <ToolTip id={'note'}
+                     content={[note]}
+                     style={'light'} width={'full'} animate={false}
+            />
+        ))}
+    </div>
+};

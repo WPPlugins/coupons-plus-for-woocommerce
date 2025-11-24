@@ -1,0 +1,1 @@
+export const exportRows = (store) => JSON.stringify(store.getState().rows)

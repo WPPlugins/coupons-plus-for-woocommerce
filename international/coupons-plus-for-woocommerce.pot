@@ -1,0 +1,1573 @@
+# Copyright (C) 2025 Neblabs
+# This file is distributed under the GNUGPLv3.
+msgid ""
+msgstr ""
+"Project-Id-Version: Coupons+ for WooCommerce 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/coupons-plus-for-woocommerce\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-10-27T18:56:35+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: coupons-plus-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+#: coupons-plus.php
+msgid "Coupons+ for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: coupons-plus.php
+msgid "https://couponspluspro.com"
+msgstr ""
+
+#. Description of the plugin
+#: coupons-plus.php
+msgid "The most powerful offers engine for WooCommerce. Create advanced deals, smart BOGO offers, and more to boost your sales."
+msgstr ""
+
+#. Author of the plugin
+#: coupons-plus.php
+msgid "Neblabs"
+msgstr ""
+
+#. Author URI of the plugin
+#: coupons-plus.php
+msgid "https://neblabs.com"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Anything.php:18
+msgid "Anything"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Anything.php:30
+msgid "Add coupon offers without specific conditions."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Anything.php:31
+msgid "Add a default offer as a \"for everything else\" on a Tiered Offers column."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Anything.php:38
+msgid "This condition will always pass."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CartSubtotal.php:19
+msgid "Cart Subtotal"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CartSubtotal.php:31
+msgid "Apply an offer on a minimum cart subtotal."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CartSubtotal.php:32
+msgid "Apply different offers depending on the cart subtotal."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CartSubtotal.php:49
+msgid "Includes: Cart Subtotal of all items + taxes (because you have the option to display prices with taxes)"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CartSubtotal.php:50
+msgid "Excludes: Shipping and additional fees."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CartSubtotal.php:52
+msgid "Includes: Cart Subtotal of all items without taxes"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CartSubtotal.php:53
+msgid "Excludes: Taxes, shipping and additional fees."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:20
+msgid "Coupons in the Cart"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:31
+msgid "Prevent from being used with other coupons."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:32
+msgid "Only use this coupon when another coupon is in the cart (dependent coupon)."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:41
+msgid "Coupons in Cart"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:62
+msgid "Dependent"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:63
+msgid "Incompatible"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:66
+msgid "Must be present"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:67
+msgid "Must not be combined"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:68
+#: app/conditions/builtIn/conditions/UserRole.php:52
+#: app/validators/InclusionValueValidator.php:65
+msgid "Allowed except..."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:72
+msgid "Search coupon codes to require..."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:73
+msgid "Cart must have any of these coupons:"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:76
+msgid "Search incompatible coupon codes"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:77
+msgid "Cart must not have any of these coupons:"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:83
+msgid "Any combination of coupons"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:85
+msgid "The cart must have any combination of the selected coupons in order for this coupon to be applied"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:90
+msgid "Any combination of coupons except those specified"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponsInCart.php:92
+msgid "The cart must not have any of the selected coupons in order for this coupon to be applied"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:21
+msgid "Usage Limits"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:26
+msgid "The number of times this coupon can be used across all customers. The limit may be time-based. For example: 10 times per day, week, month, or year. This may also be used to apply tiered discounts based on the number of times the coupon has been used. For example, the first 10 uses of the coupon will get a 20% discount, the next 50 uses, a 15% discount, and so on."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:32
+msgid "Apply different discounts (tiered) based on the coupon usage: EG: First 10 uses: 20% off, First 50 uses 15% OFF..."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:33
+msgid "Restrict coupon usage per day, week, month or year"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:44
+#: app/Quantities/AmountValidator.php:24
+msgid "Maximum"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:51
+msgid "All Time"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:52
+msgid "Every Day"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:53
+msgid "Every Week"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:54
+msgid "Every Month"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CouponUsageNumberOfTimes.php:55
+msgid "Every Year"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CustomerType.php:16
+msgid "Guest/Logged In"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CustomerType.php:27
+msgid "Restrict offers to customers with an existing account"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CustomerType.php:36
+msgid "With An Account"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/CustomerType.php:37
+msgid "Guest"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:18
+msgid "Date"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:29
+#: app/conditions/stubs/conditions/Holidays.php:25
+msgid "This server's clock will be used instead of the customer's. Current timezone can be found in: Settings > General"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:36
+msgid "Schedule offers in advance from a specific date range."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:37
+msgid "Apply different discounts based on a date (EG: From Dec 1st to Dec 7th -> 10% OFF, From Dec 8th to Dec 14th -> 20% OFF, ...)."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:45
+msgid "Specific Day"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:46
+msgid "Range"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:50
+msgid "Start - end"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:65
+msgid "All day"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/Date.php:66
+msgid "Specific hours"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/PaymentMethod.php:21
+msgid "Payment Methods"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/PaymentMethod.php:32
+msgid "5% off when paying with cash"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/PaymentMethod.php:33
+msgid "Free shipping when paying with PayPal"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/PaymentMethod.php:42
+#: app/conditions/builtIn/conditions/ShippingMethod.php:42
+#: app/conditions/builtIn/conditions/UserRole.php:44
+#: app/validators/InclusionValueValidator.php:51
+msgid "Eligible"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/PaymentMethod.php:43
+#: app/conditions/builtIn/conditions/ShippingMethod.php:43
+#: app/conditions/builtIn/conditions/UserRole.php:45
+#: app/validators/InclusionValueValidator.php:52
+msgid "Not Eligible"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/PaymentMethod.php:85
+msgid "You need to select a payment method first for this coupon."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/ShippingMethod.php:19
+msgid "Shipping Methods"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/ShippingMethod.php:30
+msgid "Restrict offers to specific methods."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/ShippingMethod.php:31
+msgid "Exclude offers from specific methods."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/ShippingMethod.php:32
+msgid "Apply different discounts based on the selected method (EG: Flat Rate -> 50% OFF, Local Pickup -> 10% OFF, ...)."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:21
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:66
+msgid "Monday"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:22
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:67
+msgid "Tuesday"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:23
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:68
+msgid "Wednesday"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:24
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:69
+msgid "Thursday"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:25
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:70
+msgid "Friday"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:26
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:71
+msgid "Saturday"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:27
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:65
+msgid "Sunday"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:35
+msgid "1 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:36
+msgid "2 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:37
+msgid "3 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:38
+msgid "4 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:39
+msgid "5 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:40
+msgid "6 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:41
+msgid "7 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:42
+msgid "8 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:43
+msgid "9 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:44
+msgid "10 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:45
+msgid "11 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:46
+msgid "12 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:47
+msgid "1 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:48
+msgid "2 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:49
+msgid "3 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:50
+msgid "4 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:51
+msgid "5 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:52
+msgid "6 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:53
+msgid "7 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:54
+msgid "8 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:55
+msgid "9 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:56
+msgid "10 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:57
+msgid "11 P.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:58
+msgid "12 A.M."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:88
+msgid "January"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:89
+msgid "February"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:90
+msgid "March"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:91
+msgid "April"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:92
+msgid "May"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:93
+msgid "June"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:94
+msgid "July"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:95
+msgid "August"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:96
+msgid "September"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:97
+msgid "October"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:98
+msgid "November"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/time/UnitsOfTime.php:99
+msgid "December"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:16
+msgid "User Roles"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:27
+msgid "Restrict offers to custom roles."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:28
+msgid "Different discounts (tiered) depending on the user role."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:29
+msgid "Exclude specific user roles."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:50
+#: app/conditions/builtIn/filters/Products.php:73
+#: app/validators/InclusionValueValidator.php:63
+msgid "Allowed"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:51
+#: app/validators/InclusionValueValidator.php:64
+msgid "Not Allowed"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:56
+msgid "Select user roles to allow..."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:57
+msgid "Only accounts with any of these roles will be allowed:"
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:60
+msgid "Select user roles to exclude..."
+msgstr ""
+
+#: app/conditions/builtIn/conditions/UserRole.php:61
+msgid "Accounts with any of these roles will be excluded:"
+msgstr ""
+
+#: app/conditions/builtIn/filters/AnyProducts.php:18
+msgid "Any Products"
+msgstr ""
+
+#: app/conditions/builtIn/filters/AnyProducts.php:30
+msgid "Apply offers without requiring buying specific products"
+msgstr ""
+
+#: app/conditions/builtIn/filters/AnyProducts.php:32
+msgid "$10 off cart subtotal only for select user roles."
+msgstr ""
+
+#: app/conditions/builtIn/filters/AnyProducts.php:33
+msgid "50% off shipping on your first purchase."
+msgstr ""
+
+#: app/conditions/builtIn/filters/AnyProducts.php:34
+msgid "Cart subtotal tiered discounts: $100 or more - 10% OFF. $200 or more - 15% OFF. $300 or more - 20% off."
+msgstr ""
+
+#: app/conditions/builtIn/filters/AnyProducts.php:38
+msgid "Add a product"
+msgstr ""
+
+#: app/conditions/builtIn/filters/AnyProducts.php:40
+msgid "Automatically add a FREE Product A when using this coupon"
+msgstr ""
+
+#: app/conditions/builtIn/filters/CombinedCostOfItems.php:22
+msgid "Combined Cost of Items"
+msgstr ""
+
+#: app/conditions/builtIn/filters/FeaturedProducts.php:21
+msgid "Featured Products"
+msgstr ""
+
+#: app/conditions/builtIn/filters/FeaturedProducts.php:34
+msgid "Only Featured Products"
+msgstr ""
+
+#: app/conditions/builtIn/filters/FeaturedProducts.php:35
+msgid "Exclude Featured Products"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:31
+#: app/conditions/builtIn/filters/InBrands.php:58
+msgid "Brands"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:76
+msgid "Search brands to include..."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:77
+msgid "Will pick items in any of these brands:"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:80
+msgid "Search brands to exclude..."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:81
+msgid "Will pick items in any brands except these:"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:87
+msgid "Any combination of brands"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:89
+msgid "Will take any combination of products in the specified brands."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:90
+msgid "Not all of the specified brands must be present in the cart, only one (or more) of them."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:95
+msgid "Any combination of brands except those specified"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InBrands.php:96
+msgid "Will take products in any brands that are not in any of the specified brands."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:33
+#: app/conditions/builtIn/filters/InCategories.php:137
+msgid "Categories"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:59
+msgid "Minimum and/or maximum quantities in categories"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:62
+msgid "10% off 2 or more items in the \"Clothing\" category."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:63
+msgid "10% off items in the \"Clothing\" category. Minimum of 2 items. Maxmimum 5 items."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:67
+msgid "BUY ONE, GET ONE (BOGO)"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:75
+msgid "BUY X, GET Y"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:83
+msgid "Separate discount for each category with a single coupon"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:86
+msgid "10% off all items in \"Hoodies\""
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:87
+msgid "20% off all items in \"T-shirts\""
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:88
+msgid "15% off all items in \"Shoes\""
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:93
+msgid "Combos / Bundles"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:96
+msgid "2 items in categories \"Hoodies\", \"T-shirts\" or \"Shoes\" for $50"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:97
+msgid "1 item in category \"Hoodies\" + 1 item in category \"T-shirts\" + 1 item in category \"Shoes\" for $100"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:98
+msgid "[2 items in categories \"Hoodies\" or \"T-shirts\"] + [1 Brown Belt (specific product)] for $59"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:103
+msgid "Bulk discounts in specific categories"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:106
+msgid "1 item in \"Clothing\" category: 5% OFF (or $10/each, etc.)"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:107
+msgid "2 items in \"Clothing\" category: 7% OFF (or $9.50/each, etc.)"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:108
+msgid "3 items in \"Clothing\" category: 9% OFF (or $8.80 each, etc.)"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:113
+msgid "Brands / Tags / Attributes + Categories"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:116
+msgid "10% off all items in category \"TV\" and from brand \"Samsung\""
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:117
+msgid "10% off all items in category \"Clothing\" and tag \"Unisex\""
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:118
+msgid "10% off all items in category \"Hoodies\" and attribute \"color: red\""
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:122
+msgid "Minimum subtotal amount in a specific category"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:125
+msgid "10% off items in category \"Clothing\" when buying $100 or more in that category."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:126
+msgid "$20 off the cart subtotal when buying $100 or more in the category \"Clothing\""
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:155
+msgid "Search categories to include..."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:156
+msgid "Will pick items in any of these categories:"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:159
+msgid "Search categories to exclude..."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:160
+msgid "Will pick items in any categories except these:"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:166
+msgid "Any combination of categories"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:168
+msgid "Will take any combination of products in the specified categories."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:169
+msgid "Not all of the specified categories must be present in the cart, only one (or more) of them."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:174
+msgid "Any combination of categories except those specified"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:175
+msgid "Will take products in any categories that are not in any of the specified categories."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:179
+msgid "Any combination of the specified categories except specific subcategories"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:180
+msgid "Will take products in any of the specified categories and will exclude any specified subcategories."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:199
+msgid "Search subcategories to exclude..."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InCategories.php:200
+msgid "Will exclude any of these subcategories:"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:25
+#: app/conditions/builtIn/filters/InTags.php:38
+msgid "Tags"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:56
+msgid "Search tags to include..."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:57
+msgid "Will pick items with any of these tags:"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:60
+msgid "Search tags to exclude..."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:61
+msgid "Will pick items that don't have any of these tags:"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:67
+msgid "Any combination of tags"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:69
+msgid "Will take any combination of products with any of the specified tags."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:70
+msgid "Not all of these tags need to be present in the items, only at least one of them"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:71
+msgid "For example, if you have a clothing store and you set the tags: \"Casual\" and \"Formal\". This will take items that have the tags \"Casual\" and/or \"Formal\". The user may add only \"Casual\" items, or only \"Formal\" items or BOTH."
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:76
+msgid "Any combination of tags except those specified"
+msgstr ""
+
+#: app/conditions/builtIn/filters/InTags.php:77
+msgid "Will take products that don't have any of the specified tags"
+msgstr ""
+
+#: app/conditions/builtIn/filters/NoItems.php:18
+msgid "Always return 0 items"
+msgstr ""
+
+#: app/conditions/builtIn/filters/NumberOfItems.php:31
+msgid "Quantity"
+msgstr ""
+
+#: app/conditions/builtIn/filters/NumberOfItems.php:44
+msgid "Will take the exact amount of matching items from all filters in this group. The cart may have more matching items, but not less."
+msgstr ""
+
+#: app/conditions/builtIn/filters/NumberOfItems.php:45
+msgid "For example, if you have a group with the Categories filter set to take Hoodies and set the Quantity to Exactly 2, the cart needs to have at least 2 Hoodies. It may have 2 or 5 or 10. This group would only take 2. If the cart had 1 Hoodie, this filter group would fail. If the cart had 2 items from other categories, it would fail too."
+msgstr ""
+
+#: app/conditions/builtIn/filters/NumberOfItems.php:50
+msgid "Will take the maximum amount of matching items from all filters in this group. The cart may have more or less matching items. This filter will only make sure to take as many as the maximum amount."
+msgstr ""
+
+#: app/conditions/builtIn/filters/NumberOfItems.php:51
+msgid "For example, if you have a group with the Categories filter set to take Hoodies and set the Quantity to Maximum 2, the cart may have any number of Hoodies. It may have 1, 2, 5 or 10. This group would only take a maximum of 2. If the cart had 1 Hoodie, this filter would take it. If the cart had 3 Hoodies, this filter would take 2."
+msgstr ""
+
+#: app/conditions/builtIn/filters/NumberOfItems.php:56
+msgid "Will take a minimum and maximum amount of matching items from all filters in this group. The cart may have more matching items. This filter will only make sure to take as many as the maximum amount when the minimum amount is met."
+msgstr ""
+
+#: app/conditions/builtIn/filters/NumberOfItems.php:57
+msgid "For example, if you have a group with the Categories filter set to take Hoodies and set the Quantity to Minimum 2 Maximum 4, the cart may have more Hoodies. It may have 2, 5 or 10. This group would only take an amount between 2 and 4. If the cart only had 1 Hoodie, this filter would fail. If the cart had 3 Hoodies, this filter would take all 3. If the cart had 6 Hoodies, this filter would only take 4."
+msgstr ""
+
+#: app/conditions/builtIn/filters/OnSale.php:21
+msgid "On Sale?"
+msgstr ""
+
+#: app/conditions/builtIn/filters/OnSale.php:26
+msgid "Add this filter to pick items that are on sale (or to exclude them). Remove this filter to include any."
+msgstr ""
+
+#: app/conditions/builtIn/filters/OnSale.php:34
+msgid "Regular Price Only"
+msgstr ""
+
+#: app/conditions/builtIn/filters/OnSale.php:35
+msgid "On Sale Only"
+msgstr ""
+
+#: app/conditions/builtIn/filters/OnSale.php:39
+msgid "Discounted"
+msgstr ""
+
+#: app/conditions/builtIn/filters/OnSale.php:40
+msgid "Not discounted"
+msgstr ""
+
+#: app/conditions/builtIn/filters/Products.php:24
+#: app/offers/builtIn/BuyXGetY.php:70
+msgid "Products"
+msgstr ""
+
+#: app/conditions/builtIn/filters/Products.php:74
+msgid "Forbidden"
+msgstr ""
+
+#: app/conditions/builtIn/filters/Products.php:79
+msgid "Only selected"
+msgstr ""
+
+#: app/conditions/builtIn/filters/Products.php:80
+msgid "Any except"
+msgstr ""
+
+#: app/conditions/stubs/conditions/AccountRegistrationDate.php:14
+msgid "Account Registration Date"
+msgstr ""
+
+#: app/conditions/stubs/conditions/AccountRegistrationDate.php:25
+#: app/conditions/stubs/offers/BundlePrice.php:25
+#: app/conditions/stubs/offers/PricePerItem.php:26
+msgid "Restrict offers to customers registered in a specific date range."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CartTotal.php:15
+msgid "* (Beta)"
+msgstr ""
+
+#: app/conditions/stubs/conditions/CartTotal.php:15
+msgid "Cart Total"
+msgstr ""
+
+#: app/conditions/stubs/conditions/CartTotal.php:20
+msgid "The cart total after taxes, shipping, fees and discounts. This is the final amount that the customer must pay."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CartTotal.php:20
+msgid " This includes the amount AFTER any coupons+ discounts. For example, if you set a minimum of Cart Total of $100+ and the coupon adds a 10% discount, this will fail because the final amount will be $90. For most use cases it is recommended that you use the Cart Subtotal condition instead."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CartTotal.php:20
+msgid " Use this to add free gifts or shipping discounts after a minimum purchase amount."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CartTotal.php:27
+#: app/conditions/stubs/conditions/NewAccount.php:25
+msgid "Apply offers to customers registered in the last 24 hours"
+msgstr ""
+
+#: app/conditions/stubs/conditions/CheckoutField.php:14
+msgid "Checkout Field"
+msgstr ""
+
+#: app/conditions/stubs/conditions/CheckoutField.php:20
+msgid "Restrict your offers based on a custom checkout field."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CheckoutField.php:21
+msgid "Apply different discounts (tiered) based on a specific checkout field."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CheckoutField.php:28
+msgid "The name is the name=\"\" attribute from an input field."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CustomerPurchaseHistory.php:14
+msgid "Past Purchase History (quantity)"
+msgstr ""
+
+#: app/conditions/stubs/conditions/CustomerPurchaseHistory.php:25
+#: app/conditions/stubs/conditions/NewCustomer.php:25
+msgid "Apply an offer on a customer's first order."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CustomerPurchaseHistory.php:26
+msgid "Restrict offers to existing paying customers."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CustomerPurchaseHistory.php:27
+msgid "Reward customers that have made several purchases."
+msgstr ""
+
+#: app/conditions/stubs/conditions/CustomUserMeta.php:14
+msgid "Custom User Meta Data"
+msgstr ""
+
+#: app/conditions/stubs/conditions/CustomUserMeta.php:25
+msgid "Restrict offers to users with a specific field value form a custom plugin"
+msgstr ""
+
+#: app/conditions/stubs/conditions/CustomUserMeta.php:32
+msgid "The name is the meta_key from the wp_users table"
+msgstr ""
+
+#: app/conditions/stubs/conditions/Holidays.php:14
+msgid "Holidays"
+msgstr ""
+
+#: app/conditions/stubs/conditions/Holidays.php:19
+msgid "Schedule conditions based on holidays and special dates, like Christmas, Black Friday, etc."
+msgstr ""
+
+#: app/conditions/stubs/conditions/Location.php:14
+msgid "Location"
+msgstr ""
+
+#: app/conditions/stubs/conditions/Location.php:19
+msgid "Restrict offers based on location: country and state/region"
+msgstr ""
+
+#: app/conditions/stubs/conditions/Location.php:27
+msgid "To check IPs, you need to have a valid MaxMind License Key (free) located at WooCommerce > Settings > Integrations"
+msgstr ""
+
+#: app/conditions/stubs/conditions/NewAccount.php:14
+msgid "New Account"
+msgstr ""
+
+#: app/conditions/stubs/conditions/NewAccount.php:19
+msgid "Will check if the customer has registered an account recently. It is designed to be used in combination with the New Customer condition."
+msgstr ""
+
+#: app/conditions/stubs/conditions/NewCustomer.php:14
+msgid "New Customer"
+msgstr ""
+
+#: app/conditions/stubs/conditions/NewCustomer.php:19
+msgid "Will check if the customer has placed orders in the past. This may include orders that were cancelled or refunded depending on the strictness level selected. Useful for applying offers to new customers. May be used in combination with the New Account condition"
+msgstr ""
+
+#. translators: placeholder is a list of orders
+#: app/conditions/stubs/conditions/NewCustomer.php:42
+msgid "For non-guests, only orders with these statuses are considered when checking their order history: %s"
+msgstr ""
+
+#: app/conditions/stubs/conditions/TotalSpend.php:14
+msgid "Total Spend"
+msgstr ""
+
+#: app/conditions/stubs/conditions/TotalSpend.php:19
+msgid "Will check the total amount spent by the customer across all past orders."
+msgstr ""
+
+#: app/conditions/stubs/conditions/WeeklySchedule.php:14
+msgid "Weekly Schedule"
+msgstr ""
+
+#: app/conditions/stubs/filters/Attributes.php:16
+msgid "Attributes"
+msgstr ""
+
+#: app/conditions/stubs/filters/Attributes.php:21
+msgid "Can be used alone or in combination with other filters, like Categories or Variable products. For example, to filter items based on their attributes and restricted to specific categories or products."
+msgstr ""
+
+#: app/conditions/stubs/filters/ItemPrice.php:16
+msgid "Price"
+msgstr ""
+
+#: app/conditions/stubs/filters/ItemPrice.php:21
+msgid "Select the price of each eligible item"
+msgstr ""
+
+#: app/conditions/stubs/filters/MinimumCombinedCostOfItems.php:14
+msgid "Minimum Combined Subtotal"
+msgstr ""
+
+#: app/conditions/stubs/filters/MinimumCombinedCostOfItems.php:19
+msgid "This is designed to be used in combination with other filters. It will ensure the filtered items have a minimum subtotal, like a subtotal in specific categories, brands, items with custom attributes, etc."
+msgstr ""
+
+#: app/conditions/stubs/offers/BundlePrice.php:14
+msgid "Bundle Price"
+msgstr ""
+
+#: app/conditions/stubs/offers/BundlePrice.php:19
+msgid "Set a single price for all the filtered items."
+msgstr ""
+
+#: app/conditions/stubs/offers/PricePerItem.php:15
+msgid "Price per Item"
+msgstr ""
+
+#: app/conditions/stubs/offers/PricePerItem.php:20
+msgid "Applies a cart discount to make each matching item effectively cost the specified price, without changing the item's actual price. For example: Items costing $10 each with a set Price per Item of $8 will get a $2 discount per item. If the customer adds 3 of these items, a $6 discount would be applied, making each item effectively cost $8."
+msgstr ""
+
+#: app/coupon/columns/meta/ANDColumnMeta.php:14
+msgid "And"
+msgstr ""
+
+#: app/coupon/columns/meta/ANDColumnMeta.php:19
+msgid "All filter/condition groups must pass. Context not shared between groups."
+msgstr ""
+
+#: app/coupon/columns/meta/ORColumnMeta.php:14
+msgid "Or"
+msgstr ""
+
+#: app/coupon/columns/meta/ORColumnMeta.php:19
+msgid "At least one filters/conditions group must pass. Context not shared between groups."
+msgstr ""
+
+#: app/coupon/columns/meta/SimpleColumnMeta.php:14
+#: app/coupon/columns/offerColumns/meta/SimpleOfferColumnMeta.php:14
+msgid "Simple"
+msgstr ""
+
+#: app/coupon/columns/meta/SimpleColumnMeta.php:19
+msgid "All filters/conditions must pass. One context shared among all conditions/filters."
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/ANDOffersColumnMeta.php:14
+msgid "And (Offers)"
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/ANDOffersColumnMeta.php:19
+msgid "One single set of offers for all contexts. All filters/conditions must pass in order for the offer to apply. Context not shared between groups."
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/MultiOffersColumnMeta.php:14
+msgid "Multi"
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/MultiOffersColumnMeta.php:19
+msgid "Offers will be applied to ANY of the passing filters/conditions groups. Context not shared between groups."
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/OnlyOffersColumnMeta.php:13
+msgid "Only Offers"
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/OROffersColumnMeta.php:14
+msgid "Or (Offers)"
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/OROffersColumnMeta.php:19
+msgid "One single set of offers for all contexts. At least one filters/conditions group must pass in order for the offer to apply. Context not shared between groups."
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/SimpleOfferColumnMeta.php:19
+msgid "All filters/conditions must pass in order for the offer to apply. One context shared among all conditions/filters. Items filtered by the filters will be passed to the offers."
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/TieredOffersColumnMeta.php:15
+msgid "Tiered"
+msgstr ""
+
+#: app/coupon/columns/offerColumns/meta/TieredOffersColumnMeta.php:20
+msgid "Offers will be applied from the first passing filters/conditions groups. Context not shared between groups."
+msgstr ""
+
+#: app/coupon/meta/ColumnMeta.php:40
+msgid "Legacy (top to bottom)"
+msgstr ""
+
+#: app/coupon/meta/ColumnMeta.php:41
+msgid "Natural"
+msgstr ""
+
+#: app/data/export/DashboardData.php:341
+msgid "Add condition"
+msgstr ""
+
+#: app/data/export/DashboardData.php:342
+msgid "Add filter"
+msgstr ""
+
+#: app/data/export/DashboardData.php:343
+msgid "Add condition or filter"
+msgstr ""
+
+#: app/data/export/DashboardData.php:344
+msgid "Add offer"
+msgstr ""
+
+#: app/data/export/DashboardData.php:345
+msgid "Add row"
+msgstr ""
+
+#: app/data/export/DashboardData.php:346
+msgid "Add context (group)"
+msgstr ""
+
+#: app/data/export/DashboardData.php:349
+msgid "Create Column"
+msgstr ""
+
+#: app/events/CustomGlobalEventsValidator.php:25
+msgid "Almost Ready! WooCommerce needs to be installed and activated for Coupons+ to work."
+msgstr ""
+
+#: app/handlers/AutoApplyPostCustomColumnHandler.php:24
+msgid "Apply Type"
+msgstr ""
+
+#: app/handlers/AutoApplyPostCustomColumnHandler.php:41
+msgid "Auto"
+msgstr ""
+
+#: app/handlers/AutoApplyPostCustomColumnHandler.php:44
+msgid "Manual"
+msgstr ""
+
+#: app/handlers/PluginScreenActionButtonsRegistratorhandler.php:29
+msgid "Add Coupons"
+msgstr ""
+
+#: app/handlers/TGMLoader.php:72
+#: app/handlers/TGMLoader.php:73
+msgid "Install Coupons+ extensions"
+msgstr ""
+
+#. translators: extensions list
+#: app/handlers/TGMLoader.php:75
+msgid "Installing extension: %s"
+msgstr ""
+
+#. translators: extensions list
+#: app/handlers/TGMLoader.php:77
+msgid "Updating extension: %s"
+msgstr ""
+
+#: app/handlers/TGMLoader.php:78
+msgid "Something went wrong with the plugin API."
+msgstr ""
+
+#. translators: extension name
+#: app/handlers/TGMLoader.php:80
+#: app/handlers/TGMLoader.php:86
+msgid "You have a Coupons+ extension available: %1$s."
+msgid_plural "You have Coupons+ extensions available: %1$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: extension name
+#: app/handlers/TGMLoader.php:92
+msgid "The following plugin needs to be updated to its latest version to ensure maximum compatibility with this plugin: %1$s."
+msgid_plural "The following plugins need to be updated to their latest version to ensure maximum compatibility with this plugin: %1$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: extension name
+#: app/handlers/TGMLoader.php:97
+msgid "There is an update available for: %1$s."
+msgid_plural "There are updates available for the following plugins: %1$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: extension name
+#: app/handlers/TGMLoader.php:102
+msgid "The following required plugin is currently inactive: %1$s."
+msgid_plural "The following required plugins are currently inactive: %1$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: extension name
+#: app/handlers/TGMLoader.php:107
+msgid "The following recommended plugin is currently inactive: %1$s."
+msgid_plural "The following recommended plugins are currently inactive: %1$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/handlers/TGMLoader.php:111
+msgid "Begin installing plugin"
+msgid_plural "Begin installing plugins"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/handlers/TGMLoader.php:115
+msgid "Begin updating plugin"
+msgid_plural "Begin updating plugins"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/handlers/TGMLoader.php:119
+msgid "Begin activating plugin"
+msgid_plural "Begin activating plugins"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/handlers/TGMLoader.php:123
+msgid "Return to Required Plugins Installer"
+msgstr ""
+
+#: app/handlers/TGMLoader.php:124
+msgid "Plugin activated successfully."
+msgstr ""
+
+#: app/handlers/TGMLoader.php:125
+msgid "The following plugin was activated successfully:"
+msgstr ""
+
+#. translators: plugin name
+#: app/handlers/TGMLoader.php:127
+msgid "No action taken. Plugin %1$s was already active."
+msgstr ""
+
+#. translators: plugin name
+#: app/handlers/TGMLoader.php:129
+msgid "Plugin not activated. A higher version of %s is needed for this plugin. Please update the plugin."
+msgstr ""
+
+#. translators: plugin name
+#: app/handlers/TGMLoader.php:131
+msgid "All plugins installed and activated successfully. %1$s"
+msgstr ""
+
+#: app/handlers/TGMLoader.php:132
+msgid "Dismiss this notice"
+msgstr ""
+
+#: app/handlers/TGMLoader.php:133
+msgid "There are one or more required or recommended plugins to install, update or activate."
+msgstr ""
+
+#: app/handlers/TGMLoader.php:134
+msgid "Please contact the administrator of this site for help."
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:35
+msgid "Get X (Same product types)"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:40
+msgid "Apply the discount to the same type of product as the filtered items."
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:45
+msgid "This offer uses the filtered items as the qualifier for the offer. This means the items matching your filters are what a customer must buy to unlock the offer, and they will not be discounted themselves. The discount will be applied to the cheapest additional items of the same type in the cart."
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:46
+msgid "For example: If you create a \"Buy 1, Get 1 Free\" offer for Category A. If a customer adds just one $25 shirt from this category, the offer will automatically add a second, identical $25 shirt to the cart and make it free. However, if the customer manually adds 2 qualifying shirts before applying the coupon, no extra item will be added and the discount will be applied to the cheapest"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:47
+msgid "Setting a quantity in your filters is required for this offer"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:67
+msgid "Free"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:68
+msgid "Percentage Off (%)"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:69
+msgid "Fixed Discount ($)"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:70
+msgid "Fixed Price"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:79
+msgid "Automatically add them to the cart"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetX.php:80
+msgid "Manually add them to the cart by the customer"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:49
+msgid "Get Y"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:71
+msgid "Advanced Filters"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:75
+msgid "Specific products and quantities"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:76
+msgid "Combinations, cat., brands, attributes, etc."
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:181
+msgid "You've unlocked an exclusive offer!"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:183
+msgid "Notification Message"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:184
+#: app/offers/builtIn/BuyXGetY.php:194
+msgid "* (default)"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:191
+msgid "Select Reward"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:201
+msgid "Shop"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:202
+msgid "URL"
+msgstr ""
+
+#: app/offers/builtIn/BuyXGetY.php:205
+msgid "Button Type"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:48
+msgid "Discount"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:53
+msgid "Sets a discount on some items or the whole cart."
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:61
+msgid "Type"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:71
+msgid "Filtered items"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:72
+msgid "Cart subtotal"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:83
+msgid "Congratulations! You've unlocked savings on select items - shop eligible products to get your discount"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:90
+msgid "With no limit"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:91
+msgid "Limit to:"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:94
+msgid "Disable limit"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:95
+msgid "Set limit"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:103
+msgid "Fixed quantity"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:104
+msgid "1/2 the items"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:105
+msgid "Pattern: X every Y"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:114
+msgid "Apply to"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:115
+#: app/offers/builtIn/Discount.php:124
+msgid "items"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:123
+msgid "Of Every"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:137
+msgid "Disable maximum amount"
+msgstr ""
+
+#: app/offers/builtIn/Discount.php:138
+msgid "Set maximum amount to discount"
+msgstr ""
+
+#: app/offers/builtIn/ShippingDiscount.php:33
+msgid "Shipping Discount"
+msgstr ""
+
+#: app/offers/builtIn/ShippingDiscount.php:38
+msgid "Applies a discount to the cart's shipping total regardless of the shipping method selected."
+msgstr ""
+
+#: app/offers/builtIn/ShippingDiscount.php:53
+msgid "Percentage"
+msgstr ""
+
+#: app/offers/builtIn/ShippingDiscount.php:54
+msgid "Amount"
+msgstr ""
+
+#: app/presets/BuiltIn.php:21
+msgid "BOGOS & 2 for 1s"
+msgstr ""
+
+#: app/presets/BuiltIn.php:135
+msgid "New Customers Only"
+msgstr ""
+
+#: app/presets/BuiltIn.php:193
+msgid "Shipping Discounts"
+msgstr ""
+
+#: app/presets/BuiltIn.php:247
+msgid "Bundle Pricing"
+msgstr ""
+
+#: app/presets/BuiltIn.php:291
+msgid "Tiered Discounts"
+msgstr ""
+
+#: app/presets/BuiltIn.php:376
+msgid "Multi Discounts"
+msgstr ""
+
+#: app/presets/BuiltIn.php:391
+msgid "Time & Date"
+msgstr ""
+
+#: app/presets/BuiltIn.php:436
+msgid "Location Discounts"
+msgstr ""
+
+#: app/presets/BuiltIn.php:482
+msgid "Payment Method Discounts"
+msgstr ""
+
+#: app/Quantities/AmountValidator.php:21
+msgid "Exactly"
+msgstr ""
+
+#: app/Quantities/AmountValidator.php:23
+msgid "Minimum"
+msgstr ""
+
+#: app/Quantities/AmountValidator.php:25
+msgid "In range"
+msgstr ""
+
+#: app/Quantities/AmountValidator.php:34
+msgid "From"
+msgstr ""
+
+#: app/Quantities/AmountValidator.php:40
+msgid "To"
+msgstr ""
+
+#: app/validators/FieldValidator.php:20
+msgid "Name"
+msgstr ""
+
+#: app/validators/FieldValidator.php:25
+msgid "Text"
+msgstr ""
+
+#: app/validators/FieldValidator.php:26
+msgid "Number"
+msgstr ""
+
+#: app/validators/FieldValidator.php:27
+msgid "Field Exists"
+msgstr ""
+
+#: app/validators/FieldValidator.php:30
+msgid "Data"
+msgstr ""
+
+#: app/validators/InclusionValueValidator.php:26
+#: app/validators/InclusionValueValidator.php:40
+msgid "Values"
+msgstr ""
+
+#: app/validators/StringValidator.php:19
+msgid "Value"
+msgstr ""
+
+#: app/validators/StringValidator.php:23
+msgid "Is"
+msgstr ""
+
+#: app/validators/StringValidator.php:24
+msgid "Not"
+msgstr ""
+
+#: app/validators/StringValidator.php:28
+msgid "Starts with"
+msgstr ""
+
+#: app/validators/StringValidator.php:29
+msgid "Doesn't start with"
+msgstr ""
+
+#: app/validators/StringValidator.php:31
+msgid "Ends with"
+msgstr ""
+
+#: app/validators/StringValidator.php:32
+msgid "Doesn't end with"
+msgstr ""
+
+#: app/validators/StringValidator.php:38
+msgid "Contains"
+msgstr ""
+
+#: app/validators/StringValidator.php:39
+msgid "Doesn't contain"
+msgstr ""

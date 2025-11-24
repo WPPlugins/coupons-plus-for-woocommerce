@@ -1,0 +1,434 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-10-27T18:56:26+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+
+#: BuiltInPresets.jsx:21
+msgid "Example:"
+msgstr ""
+
+#: BuiltInPresets.jsx:38
+msgid "Use preset"
+msgstr ""
+
+#: BuiltInPresets.jsx:47
+msgid "Built–in"
+msgstr ""
+
+#: BuiltInPresets.jsx:63
+msgid "By importing this preset, your current settings will be overriden. Are you sure want to continue?"
+msgstr ""
+
+#: CardHeader.jsx:35
+msgid "remove"
+msgstr ""
+
+#: ChangelogPanel.jsx:45
+msgid "Changelog"
+msgstr ""
+
+#: Column.jsx:51
+msgid "Column"
+msgstr ""
+
+#: Column.jsx:53
+msgid "Mode: "
+msgstr ""
+
+#: Column.jsx:65
+msgid "Remove column"
+msgstr ""
+
+#: Column.jsx:65
+msgid "Remove"
+msgstr ""
+
+#: Column.jsx:104
+msgid "Row prop: rowData isnt an array (and it needs to be, fallbacking to an empty array)"
+msgstr ""
+
+#: columns/ANDColumn.jsx:39
+msgid "AND"
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:45
+#: columns/ORColumn.jsx:39
+#: Rows.jsx:43
+msgid "OR"
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:70
+msgid "Execution order changed!"
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:74
+msgid "The execution order of the * column has changed on -new- coupons. By default, now contexts that use filters are executed from bottom-to-top, this solves the problem of having to add the highest amounts first on previous versions. You can now start from lowest to highest amount (filters) and it will work as expected."
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:77
+msgid "This change only applies to filters. Conditions did not have this limitation and as a result they remain unchanged."
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:84
+msgid "This change only applies to new coupons. Old coupons that have * columns remain unchanged."
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:90
+msgid "Before (Coupons+ 2.2.2 and lower)"
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:91
+msgid "Executed from top to bottom."
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:94
+msgid "Old tiered column"
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:100
+msgid "After (Coupons+ 3 and higher)"
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:101
+msgid "Executed from bottom to top."
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:104
+msgid "New tiered column"
+msgstr ""
+
+#: columns/offerColumns/TieredOffersColumn.jsx:109
+msgid "Got it"
+msgstr ""
+
+#: conditionsOrFilters/ConditionOrFilter.js:10
+msgid "Any"
+msgstr ""
+
+#: conditionsOrFilters/conditions/CheckoutField.jsx:27
+#: conditionsOrFilters/conditions/CustomUserMeta.jsx:27
+msgid "No"
+msgstr ""
+
+#: conditionsOrFilters/conditions/CustomerOrderHistory.jsx:42
+msgid "Has"
+msgstr ""
+
+#: conditionsOrFilters/conditions/CustomerOrderHistory.jsx:55
+msgid "orders"
+msgstr ""
+
+#: conditionsOrFilters/conditions/CustomerOrderHistory.jsx:84
+#: conditionsOrFilters/conditions/CustomerPurchaseHistory.jsx:53
+#: conditionsOrFilters/conditions/CustomerPurchaseHistory.jsx:82
+#: conditionsOrFilters/offers/Discount.jsx:157
+#: conditionsOrFilters/offers/ExtraProduct.jsx:60
+msgid "items"
+msgstr ""
+
+#: conditionsOrFilters/conditions/CustomerPurchaseHistory.jsx:40
+msgid "Has purchased"
+msgstr ""
+
+#: conditionsOrFilters/conditions/CustomerType.jsx:26
+msgid "Guests & W/Account"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Date.jsx:65
+msgid "From"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Date.jsx:78
+msgid "To"
+msgstr ""
+
+#: conditionsOrFilters/conditions/GrouppedSubtotal.jsx:127
+#: conditionsOrFilters/filters/InCategories.jsx:47
+msgid "Search categories..."
+msgstr ""
+
+#: conditionsOrFilters/conditions/GrouppedSubtotal.jsx:127
+#: conditionsOrFilters/filters/InTags.jsx:50
+msgid "Search tags..."
+msgstr ""
+
+#: conditionsOrFilters/conditions/GrouppedSubtotal.jsx:128
+msgid "Enter the name of a category/tag..."
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:27
+msgid "Anywhere"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:63
+msgid "Region Type"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:88
+msgid "Please type 3 or more letters to search..."
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:88
+msgid "Nothing found."
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:112
+msgid "Where to verify location?"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:113
+msgid "Billing Address"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:125
+msgid "Shipping Address"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:137
+msgid "IP (Geolocation)"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Location.jsx:137
+msgid "(Countries only)"
+msgstr ""
+
+#: conditionsOrFilters/conditions/PaymentMethod.jsx:27
+#: conditionsOrFilters/conditions/ShippingZone.jsx:27
+#: conditionsOrFilters/conditions/UserRole.jsx:27
+msgid "All"
+msgstr ""
+
+#: conditionsOrFilters/conditions/Time.jsx:40
+msgid "Unit"
+msgstr ""
+
+#: conditionsOrFilters/conditions/UserRole.jsx:59
+msgid "All other customers MUST be logged in with a valid account."
+msgstr ""
+
+#: conditionsOrFilters/filters/InCategories.jsx:48
+msgid "Enter the name of a category..."
+msgstr ""
+
+#: conditionsOrFilters/filters/InTags.jsx:51
+msgid "Enter the name of a tag..."
+msgstr ""
+
+#: conditionsOrFilters/filters/Products.jsx:65
+#: conditionsOrFilters/offers/ExtraProduct.jsx:90
+msgid "Product..."
+msgstr ""
+
+#: conditionsOrFilters/filters/Products.jsx:66
+#: conditionsOrFilters/offers/ExtraProduct.jsx:91
+msgid "Enter the name of a product..."
+msgstr ""
+
+#: conditionsOrFilters/filters/Products.jsx:121
+msgid "ANY Variations..."
+msgstr ""
+
+#: conditionsOrFilters/filters/Products.jsx:122
+msgid "Enter the name of a variation..."
+msgstr ""
+
+#: conditionsOrFilters/offers/Discount.jsx:126
+msgid "Apply to:"
+msgstr ""
+
+#: conditionsOrFilters/offers/ExtraProduct.jsx:60
+msgid "item"
+msgstr ""
+
+#: conditionsOrFilters/offers/ExtraProduct.jsx:134
+msgid "At"
+msgstr ""
+
+#: conditionsOrFilters/offers/ExtraProduct.jsx:136
+msgid "% off"
+msgstr ""
+
+#: Context.jsx:59
+msgid "No Conditions or Filters!"
+msgstr ""
+
+#: ContextPopup.jsx:20
+#: ContextPopup.jsx:87
+msgid "Filters"
+msgstr ""
+
+#: ContextPopup.jsx:20
+#: ContextPopup.jsx:87
+msgid "Conditions"
+msgstr ""
+
+#: ContextPopup.jsx:95
+msgid "Select a Filter"
+msgstr ""
+
+#: ContextPopup.jsx:98
+msgid "A column may only have conditions or filters but not both"
+msgstr ""
+
+#: ContextPopup.jsx:99
+msgid "If you want to add a condition, create a new column to the right"
+msgstr ""
+
+#: ContextPopup.jsx:115
+#: OffersSelector.jsx:110
+msgid "Documentation"
+msgstr ""
+
+#: ContextPopup.jsx:119
+msgid "Read the guide on using conditions and filters to unlock the power of Coupons+"
+msgstr ""
+
+#: CouponPanel.jsx:7
+msgid "coupon"
+msgstr ""
+
+#: CouponURLsPanel.jsx:41
+msgid "Coupon URLs extension needs to be installed!"
+msgstr ""
+
+#: CouponURLsPanel.jsx:42
+msgid "Coupons+ works great  with the free Coupon URLs extension. Click on the button bellow to install it."
+msgstr ""
+
+#: CouponURLsPanel.jsx:53
+msgid "Install extension"
+msgstr ""
+
+#: CouponURLsPanel.jsx:60
+msgid "URL"
+msgstr ""
+
+#: DashboardManager.jsx:44
+msgid "Edit with"
+msgstr ""
+
+#: DashboardManager.jsx:169
+msgid "Back to Classic"
+msgstr ""
+
+#: DashboardManager.jsx:173
+msgid "Code"
+msgstr ""
+
+#: DashboardManager.jsx:181
+msgid "save"
+msgstr ""
+
+#: ExtraOptions.jsx:10
+msgid "Tools"
+msgstr ""
+
+#: ImportExportPresets.jsx:33
+msgid "Coupon Rows"
+msgstr ""
+
+#: ImportExportPresets.jsx:55
+msgid "Import"
+msgstr ""
+
+#: ImportExportPresets.jsx:63
+msgid "Export current"
+msgstr ""
+
+#: ImportExportPresets.jsx:70
+msgid "Custom Import & Export"
+msgstr ""
+
+#: ImportExportPresets.jsx:77
+msgid "Please enter a preset to import"
+msgstr ""
+
+#: NewColumnSelector.jsx:13
+msgid "Regular"
+msgstr ""
+
+#: NewColumnSelector.jsx:14
+#: OffersSelector.jsx:39
+#: Rows.jsx:93
+msgid "Offers"
+msgstr ""
+
+#: NewColumnSelector.jsx:38
+msgid "Select Column Type"
+msgstr ""
+
+#: NewColumnSelector.jsx:57
+msgid "Column Type"
+msgstr ""
+
+#: NoPreconditions.jsx:12
+msgid "No Preconditions"
+msgstr ""
+
+#: NoPreconditions.jsx:13
+msgid "Optionally add Preconditions to test before applying offers."
+msgstr ""
+
+#: OfferFilters.jsx:17
+msgid "Cart Items"
+msgstr ""
+
+#: OffersSelector.jsx:114
+msgid "Read the guide on using Coupons+ offers"
+msgstr ""
+
+#: options/AutoApplyOptions.jsx:20
+msgid "Apply coupon automatically? (BETA)"
+msgstr ""
+
+#: options/AutoApplyOptions.jsx:21
+msgid "Applies the coupon automatically to the cart when the requirements are met."
+msgstr ""
+
+#: PresetsPanel.jsx:13
+msgid "presets"
+msgstr ""
+
+#: RepeaterFields.jsx:48
+msgid "Add Product"
+msgstr ""
+
+#: Rows.jsx:69
+msgid "No Rows!"
+msgstr ""
+
+#: Rows.jsx:70
+msgid "Nothing here, yet!"
+msgstr ""
+
+#: Rows.jsx:72
+msgid "Coupons+ is made of:"
+msgstr ""
+
+#: Rows.jsx:75
+msgid "Rows"
+msgstr ""
+
+#: Rows.jsx:81
+msgid "Columns"
+msgstr ""
+
+#: Rows.jsx:87
+msgid "Conditions/Filters"
+msgstr ""
+
+#: Rows.jsx:96
+msgid "Add a new row or select a preset to get started."
+msgstr ""
+
+#: Rows.jsx:109
+msgid "Use a preset"
+msgstr ""
