@@ -14,7 +14,10 @@ export type CardType = {
     notes: string[],
     // escaped individually
     fields: Record<string, Field>,
-    defaultOptions: object
+    defaultOptions: object,
+    supports: {
+        recursiveness: boolean,
+    }
 }
 
 export interface Field {

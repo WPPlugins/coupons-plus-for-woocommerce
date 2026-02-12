@@ -3,7 +3,7 @@ import {atom, useAtom} from "jotai";
 import {ComponentRuntimeDataWithParentType} from "../components";
 import React from "react";
 import {Note} from "../cards";
-import {set} from "lodash";
+import {merge, set} from "lodash";
 import {produce} from "immer";
 import {OfferData, useNodesStore} from "../store";
 import {atomsStore, PopupWindowState, SelectActionContextOffers, SelectActionPopupWindowStateAtom} from "../atoms";
@@ -12,6 +12,8 @@ import {getOffersPopupWindowContext} from "../../OffersBranch";
 import {useBranch} from "../TreeHooks";
 import {BuyXGetXMeta} from "../cards/BuyXGetX";
 import {__} from "../../globals";
+import {useOpenPopupsCount} from "../hooks";
+import {getPopupStackDimensionCalculators} from "../ulitilies";
 
 
 const SelectedOfferAtom = atom<OfferData | Omit<OfferData, 'id'> | null>(null)
@@ -30,7 +32,7 @@ export const incompatibleOffersFromInsideTiers = [
     BuyXGetXMeta.id
 ];
 
-
+let offersTestableisOpen = false
 // @ts-ignore
 export const SelectOffersNew: Action = {
     id: 'select-offers',
@@ -50,19 +52,28 @@ export const SelectOffersNew: Action = {
             id: 2, // BECAUSE 1 IS THE MAIN SELECT ACTIONS SCREEN
             title: '',
             content: ({screenNavigation, close}) => {
+                if (offersTestableisOpen ) {
+                    return
+                }
                 const openTestablesPopup = useOpenTestablesPopupWindow();
                 const branch = useBranch(targetBranchId)
                 const addBranchOffer = useNodesStore(store => store.addBranchOffer)
+                const popupsCount = useOpenPopupsCount()
 
+                offersTestableisOpen = true
                 // @ts-ignore
                 openTestablesPopup({
                     // @ts-ignore
-                    context: {
-                        ...getOffersPopupWindowContext([
+                    context: merge(
+                        {
+
+                            data: getPopupStackDimensionCalculators( popupsCount)
+                        },
+                        getOffersPopupWindowContext([
                             // exclude get x if innside another branch (aka in tiers) bc get x is not supported in tiers currently
                             ...(branch?.isInsideAnotherBranch() ? incompatibleOffersFromInsideTiers : [])
-                        ]),
-                    },
+                        ])
+                    ),
                     onClose: (data) => {
                         const {status, components} = data
 
@@ -75,6 +86,7 @@ export const SelectOffersNew: Action = {
                             // this usually happens when the user hit "back" or the "x" button on the popup
                             screenNavigation.prev()
                         }
+                        offersTestableisOpen = false
                         /*// @ts-ignore
                         const saver = new TestablesSaver(context)
                         // @ts-ignore

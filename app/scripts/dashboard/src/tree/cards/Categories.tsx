@@ -18,6 +18,20 @@ export const CategoriesMeta: ComponentMeta = IncompatibleWithAnyProducts({
     id: 'InCategories',
     type: 'filters',
     category: 'common',
+    priority: 20,
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => true,
+    description: ({suggestedScope}) => {
+        if (!suggestedScope) {
+            return ''
+        } else if(suggestedScope === 'bogo') {
+            return __('Select the categories that the customer must buy to be eligible for the BOGO offer.')
+        } else if (suggestedScope === 'item_discounts') {
+            return __('Select the categories that will be discounted.')
+        } else if (suggestedScope === 'cart_discounts') {
+            return __('Select the categories that will trigger the cart discount when purchased.')
+        }
+
+    },
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -35,7 +49,7 @@ export const CategoriesMeta: ComponentMeta = IncompatibleWithAnyProducts({
     }),
     fieldsMap: inclusionValueValidatorFieldsMap('filters', 'InCategories', (options => ({
         SelectStateProps: {
-            afterValues: () => options.inclusionType === 'allowed' && <ToolTip
+            afterValues: () => false && options.inclusionType === 'allowed' && <ToolTip
                 id={'category-any'}
                 title={__('Want to take at least one item of each category?')}
                 content={[

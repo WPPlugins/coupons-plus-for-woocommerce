@@ -1,5 +1,5 @@
 import React, {FC, useState} from "react";
-import {useTreeDashboardAvailableDimensions} from "../hooks";
+import {useIsMobile, useTreeDashboardAvailableDimensions} from "../hooks";
 import {EmulatedCrossBackground} from "./EmulatedBackground";
 import {__} from "../../globals";
 import {FeaturedPreset, FeaturedPresetProps, Preset} from "./FeaturedPreset";
@@ -15,6 +15,7 @@ export type PresetsProps = {}
 
 export const TreePresets: FC<PresetsProps> = ({}) => {
     const {leftOffset, rightOffset, edgeOffset} = useTreeDashboardAvailableDimensions()
+    const isMobile = useIsMobile()
     const [selectedTabIndex, setSelectedTabIndex] = useState(0)
     const [tabs] = useState<{ id: string, label: string }[]>([
         {
@@ -73,14 +74,22 @@ export const TreePresets: FC<PresetsProps> = ({}) => {
 
     let selectedId = tabs[selectedTabIndex]?.id || 'custom';
 
-    return <div className={'w-full h-full relative overflow-y-scroll'} style={{
-        paddingLeft: leftOffset,
-        paddingRight: rightOffset,
-        paddingTop: edgeOffset,
+    // Mobile-friendly padding values - minimal padding to maximize screen usage
+    const mobilePaddingLeft = 8
+    const mobilePaddingRight = 8
+    const mobilePaddingTop = edgeOffset + 60  // Account for mobile top bar
+
+    return <div className={classNames('w-full h-full relative overflow-y-scroll', {
+        'bg-white': isMobile,
+    })} style={{
+        paddingLeft: isMobile ? mobilePaddingLeft : leftOffset,
+        paddingRight: isMobile ? mobilePaddingRight : rightOffset,
+        paddingTop: isMobile ? mobilePaddingTop : edgeOffset,
+        paddingBottom: isMobile ? 100 : 0,  // Account for mobile bottom nav
     }}>
-        <EmulatedCrossBackground gap={25} size={8} opacity={0.6}/>
+        {!isMobile && <EmulatedCrossBackground gap={25} size={8} opacity={0.6}/>}
         {/* White center overlay that fades out so pattern only visible near the sides */}
-        <div className={'pointer-events-none absolute inset-0 z-10'} style={{background: overlayGradient}}/>
+        {!isMobile && <div className={'pointer-events-none absolute inset-0 z-10'} style={{background: overlayGradient}}/>}
         <div className={'relative z-20 space-y-8 h-full'}>
             <Presets />
         </div>

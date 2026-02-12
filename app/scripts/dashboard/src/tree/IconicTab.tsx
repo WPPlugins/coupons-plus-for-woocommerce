@@ -9,7 +9,7 @@ export type IconicTabProps = {
 
 export const IconicTab: FC<IconicTabProps> = ({icon, label, isSelected}) => {
     return <div className={classNames('flex items-center space-x-2')}>
-        <div className={classNames(' rounded-[10px] p-[6px]', {
+        <div className={classNames(' rounded-[8px] p-[4px]', {
             'bg-purple-tint-90': isSelected,
             'bg-gray-400': !isSelected,
         })}>

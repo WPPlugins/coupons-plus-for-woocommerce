@@ -1,23 +1,15 @@
-import {CardRenderer, CardRendererContext, CardRendererParameters} from "../CardRenderers";
+import {CardRenderer, CardRendererContext} from "../CardRenderers";
 import {getCardComponentData} from "../cards";
-import {ComponentMeta, getComponentMetaData} from "../ComponentsMeta";
+import {ComponentMeta} from "../ComponentsMeta";
 import {IncompatibleWithAnyProducts} from "../IncompatibleWithAnyProducts";
-import {MultiSelectProps} from "../fields/MultiSelect";
-import {Note} from "../../Note";
 import {ToolTip} from "../../ToolTip";
 import {__} from "../../globals";
-import {useTestableData} from "../hooks";
-import {useTestable} from "../TestableHooks";
-import {test} from "vitest";
 import {usingTestableOptions} from "./CardHelpers";
-import testable from "../../Testable";
-import classNames from "classnames";
 import {iconWithClassName} from "../IconWithClassName";
 import {inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions} from "./InclusionValueValidator";
 import {InclusionValueValidatorList} from "./InclusionValueValidatorList";
 import {colors} from "../Colors";
 import React from "react";
-import {color} from "motion";
 import {request} from "../Color";
 
 export type BrandsOptions = InclusionValueValidatorOptions
@@ -25,6 +17,19 @@ export const BrandsMeta: ComponentMeta = IncompatibleWithAnyProducts({
     id: 'InBrands',
     type: 'filters',
     category: 'common',
+    priority: 30,
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => true,
+    description: ({suggestedScope}) => {
+        if (!suggestedScope) {
+            return ''
+        } else if(suggestedScope === 'bogo') {
+            return __('Select the brands that the customer must buy to be eligible for the BOGO offer.')
+        } else if (suggestedScope === 'item_discounts') {
+            return __('Select the brand that will be discounted.')
+        } else if (suggestedScope === 'cart_discounts') {
+            return __('Select the brand that will trigger the cart discount when purchased.')
+        }
+    },
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -45,7 +50,7 @@ export const BrandsMeta: ComponentMeta = IncompatibleWithAnyProducts({
     }),
     fieldsMap: inclusionValueValidatorFieldsMap('filters', 'InBrands', (options => ({
         SelectStateProps: {
-            afterValues: () => options.inclusionType === 'allowed' && <ToolTip
+            afterValues: () => false && options.inclusionType === 'allowed' && <ToolTip
                 id={'category-any'}
                 title={__('Want to take at least one item of each brand?')}
                 content={[

@@ -2,37 +2,30 @@ import {ComponentMeta} from "../ComponentsMeta";
 import {iconWithClassName} from "../IconWithClassName";
 import {CardRenderer} from "../CardRenderers";
 import {__, CouponsPlus} from "../../globals";
-import {usingOfferOptions} from "./CardHelpers";
-import {FieldItem, FieldType} from "../fields";
-import {Number} from "../fields/Number";
+import {usingOfferOptions, withPrefix} from "./CardHelpers";
+import {FieldType} from "../fields";
 import {TabsProps} from "../fields/tabs";
-import {InclusionValueValidatorOptions} from "./InclusionValueValidator";
-import {CustomProductOptionValue, CustomProductsFieldLabel, ProductsFieldProps} from "./Products";
-import {MultiSelectProps} from "../fields/MultiSelect";
+import {CustomProductOptionValue, CustomProductsFieldLabel} from "./Products";
 import {merge} from "lodash";
-import {MultiSelectSearch, MultiSelectSearchProps, SelectOption} from "../fields/MultiSelectSearch";
+import {SelectOption} from "../fields/MultiSelectSearch";
 import {fieldsCacheContainer} from "../FieldsCache";
-import {convertDictToArrayOfOptions} from "./FieldHelpers";
 import {AdvancedGetYItemsMapField} from "./AdvancedGetYItemsMapField";
-import {TextProps} from "../fields/Text";
 import {ProductDiscountOptions} from "./BuyXGetX";
 import {DiscountValue} from "./DiscountValue";
 import {CardItemSecondaryValue} from "../CardItemSecondaryValue";
 import {DiscountOptions} from "./Discount";
-import {ContextCardItem} from "../ContextCardItem";
 import {Testables} from "../testables";
 import {useNodesStore} from "../store";
 import {colors} from "../Colors";
-import {Card} from "../Card";
 import {BuyXGetYProductsFields} from "./BuyXGetYProductsFields";
 import {ComponentCategory} from "../components";
 import {WhenNotInCartCustomFields} from "./WhenNotInCartCustomFields";
-import {data} from "autoprefixer";
 import {NonImplementedMessage} from "../actions/NonImplementedMessage";
-import {Context} from "../Context";
 import {TestableComposite} from "../TestableComposite";
 import React from "react";
 import {hover} from "../Color";
+import {BaseOfferOptions} from "./OfferTypes";
+import {RepeatingLabel} from "./Recusrive";
 
 export type ProductData = (ProductDiscountOptions & {
     id: string,
@@ -53,7 +46,7 @@ export type NotInCartNotification = {
         }
     }
 };
-export type BuyXGetYOptions<Data extends ProductData | AdvancedData = ProductData> = {
+export type BuyXGetYOptions<Data extends ProductData | AdvancedData = ProductData> = BaseOfferOptions & {
     mode: 'products' | 'advanced',
     data: ProductData | AdvancedData,
     whenNotInCart: {
@@ -67,6 +60,8 @@ export const BuyXGetYMeta: ComponentMeta = {
     type: 'offers',
     fieldsTitlePrefix: false,
     category: ComponentCategory.BOGO,
+    listTitle: withPrefix(__('BOGO:')),
+    titlePrefix: <span className={'text-gray-450'}>{__('BOGO:')}</span>,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -308,7 +303,7 @@ export const BuyXGetYRenderer: CardRenderer = {
         </div>;
 
     }),
-    OutsideComputedValue: usingOfferOptions<BuyXGetYOptions>(({mode, data}, {color},) => {
+    OutsideComputedValue: usingOfferOptions<BuyXGetYOptions>(({mode, data, __BASE__: {isRecursive} }, {color},) => {
         const contextsWithChildrenIDs = useNodesStore(store => {
             if (mode !== 'advanced') {
                 return []
@@ -322,46 +317,54 @@ export const BuyXGetYRenderer: CardRenderer = {
         })
 
         if (mode === 'products') {
-            let productsList = ((data as ProductData) ?? [])?.map(({id, quantity, discount, missingItemsInCart}) => {
+            let productsList = ((data as ProductData) ?? [])?.map(({id, quantity, discount, missingItemsInCart}, index, itemsArray) => {
                 const productDiscountOptions = {
                     quantity,
                     discount
                 }
 
-                return <div
-                    className="w-[max-content] flex items-center space-x-2">
-                    <span
-                        className="leading-5 px-1 rounded-6 bg-gray-250 bg-opacity-30 text-gray-700 font-medium">{quantity}</span>
-                    <span className="font-medium text-gray-500">{' x '}</span>
-                    <CustomProductsFieldLabel id={id} label={''} size={'small'} value={{
-                        type: 'product',
-                        // @ts-ignore
-                        option: fieldsCacheContainer.get('products').get<SelectOption<CustomProductOptionValue>>(id)?.value?.option ?? {}
-                    }}/>
-                    <span className="flex leading-5 px-1 rounded-6 bg-blue-normal bg-opacity-10 text-blue-shade-100">
+                return <div className={'flex flex-col gap-1'}>
+                    <div className="w-[max-content] flex items-center space-x-2">
+                        <span
+                            className="leading-5 px-1 rounded-6 bg-gray-250 bg-opacity-30 text-gray-700 font-medium">{quantity}</span>
+                        <span className="font-medium text-gray-500">{' x '}</span>
+                        <CustomProductsFieldLabel id={id} label={''} size={'small'} value={{
+                            type: 'product',
+                            // @ts-ignore
+                            option: fieldsCacheContainer.get('products').get<SelectOption<CustomProductOptionValue>>(id)?.value?.option ?? {}
+                        }}/>
+                        <span
+                            className="flex leading-5 px-1 rounded-6 bg-blue-normal bg-opacity-10 text-blue-shade-100">
                         <DiscountValue productDiscountOptions={productDiscountOptions} size={'small'}/>
                     </span>
-                    <span className="flex leading-5 px-1 rounded-6 bg-gray-250 bg-opacity-40 text-gray-350">
+                        <span className="flex leading-5 px-1 rounded-6 bg-gray-250 bg-opacity-40 text-gray-350">
                         {missingItemsInCart.mode === 'auto-add' ? __('Auto') : __('Manual')}
                     </span>
+                    </div>
+                    {index + 1 !== itemsArray.length && <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="text-gray-650 ml-1 min-w-3 min-h-3 max-w-3 max-h-3">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>}
                 </div>
             });
 
-            return <div className="px-[10px] py-2">
-                {productsList?.length ? <div className="space-y-1">{productsList}</div> :
-                    <div className={`flex items-center gap-1 ${colors.gray.text(40)}`}>
-                        <div
-                            className="min-w-3 min-h-3 max-w-3 max-h-3 rounded-full bg-gray-300 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
-                                 className="min-w-2 min-h-2 max-w-2 max-h-2 text-white">
-                                <path fillRule="evenodd"
-                                      d="M14 13.25a.75.75 0 0 0-.75-.75h-6.5V4.56l.97.97a.75.75 0 0 0 1.06-1.06L6.53 2.22a.75.75 0 0 0-1.06 0L3.22 4.47a.75.75 0 0 0 1.06 1.06l.97-.97v8.69c0 .414.336.75.75.75h7.25a.75.75 0 0 0 .75-.75Z"
-                                      clipRule="evenodd"/>
-                            </svg>
-                        </div>
-                        <span
-                            className={`text-smaller-1`}>{__('Click card to select products')}</span>
-                    </div>}
+            return <div className="space-y-2">
+                <div className="px-[10px] py-2">
+                    {productsList?.length ? <div className="space-y-1">{productsList}</div> :
+                        <div className={`flex items-center gap-1 ${colors.gray.text(40)}`}>
+                            <div
+                                className="min-w-3 min-h-3 max-w-3 max-h-3 rounded-full bg-gray-300 flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
+                                     className="min-w-2 min-h-2 max-w-2 max-h-2 text-white">
+                                    <path fillRule="evenodd"
+                                          d="M14 13.25a.75.75 0 0 0-.75-.75h-6.5V4.56l.97.97a.75.75 0 0 0 1.06-1.06L6.53 2.22a.75.75 0 0 0-1.06 0L3.22 4.47a.75.75 0 0 0 1.06 1.06l.97-.97v8.69c0 .414.336.75.75.75h7.25a.75.75 0 0 0 .75-.75Z"
+                                          clipRule="evenodd"/>
+                                </svg>
+                            </div>
+                            <span
+                                className={`text-smaller-1`}>{__('Click card to select products')}</span>
+                        </div>}
+                </div>
+                {isRecursive && <div className={"pl-2 text-gray-550"}><RepeatingLabel/></div> }
             </div>
         } else if (mode === 'advanced') {
             return <div className="space-y-1 py-1">

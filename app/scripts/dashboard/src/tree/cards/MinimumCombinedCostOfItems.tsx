@@ -8,6 +8,7 @@ import {usingTestableOptions} from "./CardHelpers";
 import {iconWithClassName} from "../IconWithClassName";
 import {NumberProps} from "../fields/Number";
 import {getWithCurrency} from "../fields/Currency";
+import {ComponentCategory} from "../components";
 
 export type MinimumCombinedCostOfItemsOptions = AmountValidatorOptions
 
@@ -16,6 +17,8 @@ export const MinimumCombinedCostOfItemsMeta: ComponentMeta = {
     id: type,
     type: 'filters',
     fieldsTitlePrefix: false,
+    category: ComponentCategory.Filter_Price,
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => ['bogo'].includes(suggestedScope),
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid

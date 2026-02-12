@@ -32,12 +32,15 @@ export const BottomButtons: FC<BottomButtonsProps> = ({
 
     const isLast = currentScreenId === screensLength;
 
-    return <div ref={ref} className="--absolute mt-2 bottom-0 py-4 flex items-center space-x-2"
+    return <div ref={ref} className="--absolute mt-2 bottom-0 py-4 flex flex-col-reverse items-center gap-2 border-t-px border-gray-150"
                 style={{width: contentWidth}}>
         {/*secondary, is always custom and is optional*/}
-        {buttons?.[1] && <Button preset={'gray'} size={'large'} onClick={() => buttons[1].onClick?.()}>
-            {buttons[1].label}
-        </Button>}
+        {buttons?.[1] && <div className="flex flex-col gap-1 items-center w-full">
+            <Button preset={'gray'} size={'large'} onClick={() => buttons[1].onClick?.()}>
+                {buttons[1].label}
+            </Button>
+            <p className="text-smaller-1 text-gray-350">{__('Select more specific products by combining this with another filter')}</p>
+        </div>}
         {/*primary, can be custom or fallback to default ("next", etc.)*/}
         <Button preset="blue" size="large" className="w-full" onClick={() => {
             if (buttons && buttons[0].onClick) {
@@ -45,7 +48,7 @@ export const BottomButtons: FC<BottomButtonsProps> = ({
             } else if (!isLast) {
                 next()
             }
-        }}>{buttons ? buttons[0].label : isLast ? __('Finish') : __('Next')}</Button>
+        }}>{buttons ? buttons[0].label : isLast ? __('Apply') : __('Next')}</Button>
     </div>
 
 }

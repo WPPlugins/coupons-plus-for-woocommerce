@@ -296,30 +296,31 @@ Class Collection implements ArrayRepresentation, JsonSerializable
 
     public function map(Callable $callable)
     {
-        (object) $mappedCollection = new static([]);
-        (object) $stop = new Stopper;
+        (array) $mappedElements = [];
+        (boolean) $isClosure = $callable instanceof \Closure;
 
-        foreach ($this->elements as $key => $value) {
+        if ($isClosure) {
+            (object) $stop = new Stopper;
 
-            if ($callable instanceof \Closure) {
-                $value = $callable($value, $key, $stop);
-            } else {
-                $value = call_user_func_array($callable, [$value]);
+            foreach ($this->elements as $key => $value) {
+                $mappedElements[$key] = $callable($value, $key, $stop);
+
+                if ($stop->shouldStop()) {
+                    break;
+                }
             }
-
-            $mappedCollection->add($key, $value);
-
-            if ($stop->shouldStop()) {
-                break;
+        } else {
+            foreach ($this->elements as $key => $value) {
+                $mappedElements[$key] = $callable($value);
             }
         }
 
-        return $mappedCollection;
+        return new static($mappedElements);
         /*
         if ($useKeys) {
             return new static(array_map($callable, array_values($this->elements), array_keys($this->elements)));
         }
-        
+
         return new static(array_map($callable, $this->elements));*/
     }
 
@@ -501,27 +502,24 @@ Class Collection implements ArrayRepresentation, JsonSerializable
 
     protected function getFilteredElements(Callable $callable, $limit = 0)
     {
-        (object) $filteredElements = new static([]);
+        (array) $filteredElements = [];
         (integer) $numberOfFilteredElements = 0;
+        (boolean) $passesKeyToCallback = (($callable instanceof Closure) || ($callable instanceof Invokable));
 
         foreach ($this->elements as $key => $value) {
-            if ($callable instanceof Closure || $callable instanceof Invokable) {
-                (boolean) $canBeIncluded = $callable($value, $key);
-            } else {
-                (boolean) $canBeIncluded = $callable($value);
-            }
+            (boolean) $canBeIncluded = $passesKeyToCallback ? $callable($value, $key) : $callable($value);
 
             if ($canBeIncluded) {
-                $filteredElements->add($key, $value);
+                $filteredElements[$key] = $value;
                 $numberOfFilteredElements++;
-            }
 
-            if ($limit > 0 && $numberOfFilteredElements === $limit) {
-                break;
+                if ($limit > 0 && $numberOfFilteredElements === $limit) {
+                    break;
+                }
             }
         }
 
-        return $filteredElements;   
+        return new static($filteredElements);
     }
 
     public function shift()
@@ -763,6 +761,39 @@ Class Collection implements ArrayRepresentation, JsonSerializable
         }
 
         return false;
+    }
+
+    /**
+     * Flatten a multi-dimensional array/collection into a single level.
+     * Preserves all duplicate values.
+     *
+     * @param int $depth Maximum depth to flatten. Default is infinite (PHP_INT_MAX)
+     * @return Collection
+     */
+    public function flatten($depth = null) : Collection
+    {
+        $depth = $depth ?? PHP_INT_MAX;
+
+        return $this->flattenRecursive($this->elements, $depth);
+    }
+
+    protected function flattenRecursive($array, $depth) : Collection
+    {
+        $result = [];
+
+        foreach ($array as $item) {
+            if ($item instanceof Collection) {
+                $item = $item->asArray();
+            }
+
+            if (is_array($item) && $depth > 0) {
+                $result = array_merge($result, $this->flattenRecursive($item, $depth - 1)->asArray());
+            } else {
+                $result[] = $item;
+            }
+        }
+
+        return new static($result);
     }
 
     public function get($key)

@@ -13,6 +13,9 @@ import {TestableCompositeRemoveButton} from "./TestableCompositeRemoveButton";
 import {PlaceholderContext} from "./PlaceholderContext";
 import {motion, AnimatePresence} from 'motion/react';
 import {TestableGroupSeparator} from "./TestableGroupSeparator";
+import {useSuggestedScopeForTestableId} from "./getSuggestedScopeForTestable";
+import {__} from "../globals";
+import {LeftFloatingMarker} from "./LeftFloatingMarker";
 
 export type TestableCompositeProps =
     Pick<TestableCompositeData, 'id'>
@@ -51,6 +54,7 @@ export const TestableComposite: FC<TestableCompositeProps> = ({
     // soft highlighted means a lighter, color used for general hovering
     const [isHardHighlighted, setIsHardHighlighted] = useState(false)
     const contextsParentRef = useRef<HTMLDivElement>(null);
+    const suggestedScope = useSuggestedScopeForTestableId(originalID)
 
     if (!data) {
         return
@@ -122,6 +126,7 @@ export const TestableComposite: FC<TestableCompositeProps> = ({
                     setHoveredTestableCompositeID('')
                 }}
     >
+        {isRoot && suggestedScope === 'bogo' && (<LeftFloatingMarker prefix={__('BOGO')} label={__('Buy')} /> )}
         {children.length > 1 && <div
             className={classNames('absolute border-[3px] rounded-[26px] !ml-[50%] translate-x-[-50%] transition-colors duration-500 ', {
                 [`${request(color)?.border(10)} border-opacity-80`]: shouldBeHardHighlighted ? false : !isHovered,

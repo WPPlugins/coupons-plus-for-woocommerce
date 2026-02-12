@@ -17,7 +17,7 @@ class EmptyOffersOnErrorFinderFromBranch extends FindableOffersFromBranchComposi
         try {
             (object) $offers = $this->findableOffersFromBranch->findOffers(...func_get_args());            
         } catch (Throwable $e) {
-            (object) $offers = new OffersDataSet([]);
+            (object) $offers = new OffersDataSet();
         }
 
         return $offers;

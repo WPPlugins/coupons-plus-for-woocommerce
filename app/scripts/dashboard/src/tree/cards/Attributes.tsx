@@ -17,6 +17,8 @@ export const AttributesMeta: ComponentMeta = IncompatibleWithAnyProducts({
     type: 'filters',
     //fieldsTitlePrefix: false,
     category: 'common',
+    priority: 40,
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => true,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -36,7 +38,9 @@ export const AttributesMeta: ComponentMeta = IncompatibleWithAnyProducts({
 
     }),
     fieldsMap: [
-        inclusionValueValidatorFieldsMap('filters', type,)[0],
+        [
+            {id: 'inclusionType', renderType: FieldType.Tab, fieldProps: {size: 'normal'}},
+        ],
         [
             {
                 id: 'expectedValues',

@@ -12,4 +12,5 @@ interface CouponModel
     public function isValid() : bool;
     public function hasConfigurationContent() : bool; //aka: hasRows | hasTrees
     public function getOffers();
+    public function getOffersForOrder(\WC_Order $order): Offers;
 }

@@ -12,17 +12,18 @@ import {
 } from "./store";
 import {CardRenderer, cardRenderers} from "./CardRenderers";
 import {CardRendererCategoryType, CardRendererFromCardComponentDataDecorator} from "./CardRenderer";
-import {useAtomValue, useSetAtom} from "jotai";
+import {useAtom, useAtomValue, useSetAtom} from "jotai";
 import {
-    atomsStore,
-    DocumentDimensionsAtom,
+    AddNewTreePopupWindowIsOpen,
+    atomsStore, BuyXGetYNotInCartNotificationWindowStateAtom, BuyXGetYSpecificProductWindowStateAtom,
+    DocumentDimensionsAtom, ExamplesContext, ExamplesPopupWindowStateAtom,
     getDefaultClosedPopupWindowState,
     HorizontalOffsetAtom,
     leftSidebarWidthAtom,
     rightSidebarWidthAtom,
     SelectActionContext,
     SelectActionPopupWindowStateAtom,
-    sidebarEdgeOffsetAtom,
+    sidebarEdgeOffsetAtom, TestablesPopupWindowsAtom,
     VerticalOffsetAtom
 } from "./atoms";
 import {Testables} from "./testables";
@@ -240,6 +241,18 @@ export const closeSelectActionsPopupWindow = () => {
     atomsStore.set(SelectActionPopupWindowStateAtom, getDefaultClosedPopupWindowState())
 }
 
+export const useOpenExamplesPopupWindow = () => {
+    const setExamplesPopupWindowState = useSetAtom(ExamplesPopupWindowStateAtom)
+
+    return (id: ExamplesContext['id']) => {
+        setExamplesPopupWindowState({
+            isOpen: true,
+            context: {id}
+        })
+    }
+}
+
+
 export const useTreeDashboardAvailableDimensions = () => {
     const leftSidebarWidth = useAtomValue(leftSidebarWidthAtom)
     const rightSidebarWidth = useAtomValue(rightSidebarWidthAtom)
@@ -292,4 +305,42 @@ export const useViewPortDimensionsStyle = () => {
         height: `calc(100vh - ${topBarOffset}px)`,
         width: `calc(100vw - ${leftMenuOffset}px)`,
     }
+}
+
+/**
+ * Hook to detect if the current viewport is mobile-sized (below md breakpoint: 768px)
+ */
+export const useIsMobile = (): boolean => {
+    const [isMobile, setIsMobile] = useState(false)
+
+    useLayoutEffect(() => {
+        const mediaQuery = window.matchMedia('(max-width: 767px)')
+
+        const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
+            setIsMobile(e.matches)
+        }
+
+        // Set initial value
+        handleChange(mediaQuery)
+
+        // Listen for changes
+        mediaQuery.addEventListener('change', handleChange)
+
+        return () => {
+            mediaQuery.removeEventListener('change', handleChange)
+        }
+    }, [])
+
+    return isMobile
+}
+
+
+export const useOpenPopupsCount = () => {
+    const testablePopUps = useAtomValue(TestablesPopupWindowsAtom)
+    const [{isOpen: selectIsOpen}] =  useAtom(SelectActionPopupWindowStateAtom)
+    const [addNewTreeIsOpen, setIsOpen] = useAtom(AddNewTreePopupWindowIsOpen)
+    const [getYProductsWindowContext, ] = useAtom(BuyXGetYSpecificProductWindowStateAtom)
+    const [getYNotificationWindowContext, ] = useAtom(BuyXGetYNotInCartNotificationWindowStateAtom)
+
+    return testablePopUps.length + (selectIsOpen ? 1: 0) + (addNewTreeIsOpen? 1 : 0) + (getYProductsWindowContext? 1 : 0) + (getYNotificationWindowContext? 1 : 0)
 }

@@ -19,6 +19,7 @@ import {getIdWithoutAnySuffix, getIdWithoutLastSuffix, Testables} from "./tree/t
 import {StepAnchorBranch, StepAnchorData} from "./StepAnchorBranch";
 import {BranchAddNodeButtonNodeBranch, BranchAddNodeButtonNodeData} from "./BranchAddNodeButtonNode";
 import {SelectActionBranch, SelectActionNodeData} from "./SelectActionBranch";
+import {SelectActionSplitBranch} from "./SelectActionSplitBranch";
 import {TieredBaseNode} from "./TieredBaseNode";
 import {TieredSubchildNode} from "./TieredSubchildNode";
 import {BranchData, BranchNode, CenteredId, StateBranchNode} from "./tree/StateBranchNode";
@@ -68,6 +69,7 @@ export const nodeTypes = {
     "tree.root.anchor": RootTreeAnchor,
     "testable.group": TestableCompositeRenderer,
     "branch.select-action": SelectActionBranch,
+    "branch.select-action-split": SelectActionSplitBranch,
     "branch.offers": OffersBranch,
     //"branch-first-passing-node": TreeNode,
     "branch.tiered.testable.base": TieredBaseNode,
@@ -1077,6 +1079,7 @@ const ProductFiltersFlow = () => {
                                 }
                                 break;
                             case 'branch.select-action':
+                            case 'branch.select-action-split':
                             case 'branch.offers':
                                 if ((targetRenderNode as StateBranchNode).isInsideAnotherBranch()) {
                                     direction = 'horizontal'

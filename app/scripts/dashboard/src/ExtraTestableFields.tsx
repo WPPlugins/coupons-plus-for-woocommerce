@@ -10,6 +10,7 @@ import {NULL} from "sass";
 import {QuantityDecision} from "./TestablesPopupWindow";
 import {getCardRendererFromType} from "./tree/cards";
 import {TestableData} from "./tree/store";
+import {withDecodedEntities} from "./helpers";
 
 export type ExtraTestableFieldsProps = {
     componentRuntimeData: ComponentRuntimeDataWithParentType[],
@@ -75,7 +76,7 @@ const getExtraComponentsAvailable = (componentRuntimeData: ComponentRuntimeDataW
 
     return filtersCompatibleWithCurrentSelection.map(componentMeta => ({
         type: componentMeta.id,
-        name: getComponentMetaData(componentMeta).name,
+        name: withDecodedEntities(getComponentMetaData(componentMeta)).name,
         prename: componentMeta?.prename?.(componentRuntimeData) || 'Any',
         action: componentMeta?.action?.(componentRuntimeData) === ComponentAction.Exclude ? 'Exclude' : 'Select',
     }))

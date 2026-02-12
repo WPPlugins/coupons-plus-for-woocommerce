@@ -10,6 +10,7 @@ use JsonSerializable;
 class NodeData implements Abilities\NodeData, JsonSerializable
 {
     protected ?Branch $parentBranch = null;
+    protected int $virtualInstanceIndex = 0;
     private $testableGroupData;
     private $branch;
 
@@ -68,5 +69,15 @@ class NodeData implements Abilities\NodeData, JsonSerializable
     public function jsonSerialize() : array
     {
         return get_object_vars($this);
+    }
+
+    public function setVirtualInstanceIndex(int $index): void
+    {
+        $this->virtualInstanceIndex = $index;
+    }
+
+    public function getID(): string
+    {
+        return $this->getTestable()->getID();
     }
 }

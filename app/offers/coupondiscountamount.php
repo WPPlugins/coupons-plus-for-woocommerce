@@ -4,8 +4,7 @@ namespace CouponsPlus\App\Offers;
 
 USE WC_Coupon;
 use CouponsPlus\App\Coupon\Coupon;
-use CouponsPlus\App\Coupon\CouponOffersTracker;
-use CouponsPlus\App\Coupon\Tree\Factories\CouponFromClassicCouponFactory;
+use CouponsPlus\App\Coupon\CouponRegistry;
 
 #[\AllowDynamicProperties]
 Abstract Class CouponDiscountAmount
@@ -25,7 +24,7 @@ Abstract Class CouponDiscountAmount
     public function __construct(WC_Coupon $coupon)
     {
         $this->classicCoupon = $coupon;
-        $this->coupon = (new CouponFromClassicCouponFactory(CouponOffersTracker::getInstance()))->create($coupon);
+        $this->coupon = CouponRegistry::getInstance()->get($coupon);
 
         /**
          * classes are required to specifcy they hooks ()

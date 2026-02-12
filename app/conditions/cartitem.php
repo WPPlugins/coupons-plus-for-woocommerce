@@ -42,6 +42,12 @@ Abstract Class CartItem implements Comparable
         $this->productUtilities = new ProductUtilities($this->product);
     }
 
+    public function __clone()
+    {
+        $this->state = clone $this->state;
+        $this->uID = spl_object_hash($this).random_int(10000, 10000000);
+    }
+
     /**
      * NOT the same as the item's key
      * This is just to identify item instances.
@@ -136,6 +142,16 @@ Abstract Class CartItem implements Comparable
         return $this;
     }
 
+    public function withState(array $newState) : CartItem
+    {
+        (object) $newCartItem = clone $this;
+
+        foreach ($newState as $key => $value) {
+            $newCartItem->setState($key, $value);
+        }
+
+        return $newCartItem;
+    }
     public function setCanBeExcluded(bool $canBeExcluded)
     {
         $this->canBeExcluded = $canBeExcluded;
@@ -144,6 +160,14 @@ Abstract Class CartItem implements Comparable
     public function canBeExcluded() : bool
     {
         return $this->canBeExcluded;
+    }
+
+    /**
+     * Only by key, qty is ignored
+     */
+    public function belongsToTheSameLineItem(CartItem $cartItem) : bool
+    {
+        return $this->getState('key') === $cartItem->getState('key');
     }
 
     public function isTheSameAs(/*CartItem*/ $cartItem) : bool

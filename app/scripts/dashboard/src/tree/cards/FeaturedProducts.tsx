@@ -5,6 +5,7 @@ import {__, CouponsPlus} from "../../globals";
 import {usingTestable} from "./CardHelpers";
 import {iconWithClassName} from "../IconWithClassName";
 import {FieldType} from "../fields";
+import {TabsProps} from "../fields/tabs";
 
 export type FeaturedProductsOptions = {
     type: 'include' | 'exclude',
@@ -14,6 +15,7 @@ export const FeaturedProductsMeta: ComponentMeta = IncompatibleWithAnyProducts({
     id: type,
     type: 'filters',
     //category: 'common', no category so "other"
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => ['bogo'].includes(suggestedScope),
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -32,7 +34,7 @@ export const FeaturedProductsMeta: ComponentMeta = IncompatibleWithAnyProducts({
     }),
     fieldsMap: [
         [
-            {id: 'type', renderType: FieldType.Tab},
+            {id: 'type', renderType: FieldType.Tab, fieldProps: {direction: 'vertical'} as TabsProps},
         ]
     ]
 })

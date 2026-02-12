@@ -17,7 +17,7 @@ class ORInclusiveTestableGroup implements FilterableGroup
 {
     public bool $canRecordSource = true;
 
-    public function filter(Collection $testables, ItemsSet $passsedItems): ItemsSet
+    public function filter(Collection $testables, ItemsSet $passedItems): ItemsSet
     {
         (object) $filteredItems = new ItemsSet([]);
 
@@ -31,9 +31,10 @@ class ORInclusiveTestableGroup implements FilterableGroup
 
         /** @var TestableComposite $testable */
         foreach ($testables->asArray() as $testable) {
-            (object) $filteredItemsForThisTestable = $testable->filterSet($passsedItems);
+            (object) $filteredItemsForThisTestable = $testable->filterSet($passedItems);
             if ($filteredItemsForThisTestable->getItems()->haveAny()) {
                 $filteredItems->addItems($filteredItemsForThisTestable, $testable);
+                $filteredItems->addGroup($filteredItemsForThisTestable);
             }
         }
 

@@ -16,4 +16,5 @@ interface TestableGroupData extends WithTestableParent, WithNodeData, WithFilter
      */
     public function getMode() : StringManager; // filter/test(condition) 
     public function getChildren() : Collection; //TestableGroup[] | TestableData[]
+    public function getId() : string;
 }

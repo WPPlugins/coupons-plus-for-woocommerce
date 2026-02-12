@@ -18,7 +18,7 @@ Class AmountValidator
         return new Collection([
             'quantity' => [
                 'type' => Types::STRING()->allowed([
-                    __('Exactly', 'coupons-plus-for-woocommerce') => 'equals',
+                    __('Fixed', 'coupons-plus-for-woocommerce') => 'equals',
                     //_ _('At least', 'coupons-plus-for-woocommerce') => 'minimum',
                     __('Minimum', 'coupons-plus-for-woocommerce') => 'minimum',
                     __('Maximum', 'coupons-plus-for-woocommerce') => 'maximum',

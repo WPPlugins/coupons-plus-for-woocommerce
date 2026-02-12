@@ -65,6 +65,10 @@ class ProductUtilities
 
         (object) $originalId = $translationIds->get($this->product->get_id($context = 'edit'));
 
+        if ($originalId->first() === $this->product->get_id()) {
+            return $this->product;
+        }
+
         return wc_get_product($originalId->first()) ?: $this->product;
     }
 

@@ -23,10 +23,12 @@ class CartModifier
      * Null because in the admin area, the cart is not available. and we don't want to throw an error.
      */
     protected ?WC_Cart $cart = null;
+    protected bool $sendModifiedSignal;
 
-    public function __construct()
+    public function __construct(bool $sendModifiedSignal = true)
     {
         $this->cart = WC()->cart;
+        $this->sendModifiedSignal = $sendModifiedSignal;
     }
 
     /**
@@ -37,11 +39,15 @@ class CartModifier
     {
         $modifier($this->cart);
 
-        throw new CartModifiedException();
+        if ($this->sendModifiedSignal) {
+            throw new CartModifiedException();
+        }
     }
 
     /**
      * Adds an item to the cart from an existing item in the cart.
+     *
+     * @throws CartModifiedException
      */
     public function addFromCart(CartItem $itemToAdd, int $quantity, string $componentId): void
     {
@@ -50,12 +56,17 @@ class CartModifier
             try {
                 AutoAddedItems::registerItems($itemToAdd, $quantity, $componentId);
 
+                $product = $itemToAdd->getProduct();
+                $productId = $itemToAdd->getState('product_id') ?: ($product->get_parent_id() ?: $product->get_id());
+                $variationId = $itemToAdd->getState('variation_id') ?: ($product->is_type('variation') ? $product->get_id() : 0);
+                $variation = $itemToAdd->getState('variation') ?: ($product->is_type('variation') ? $product->get_variation_attributes() : []);
+
                 if (
                     !$this->cart->add_to_cart(
-                        (int) $itemToAdd->getState('product_id'),
+                        (int) $productId,
                         $quantity,
-                        (int) $itemToAdd->getState('variation_id'),
-                        (array) $itemToAdd->getState('variation')
+                        (int) $variationId,
+                        (array) $variation
                     )
                 ) {
                     throw new RuntimeException;

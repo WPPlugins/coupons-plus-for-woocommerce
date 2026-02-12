@@ -2,15 +2,16 @@
 
 namespace CouponsPlus\App\Coupon\Tree\Finders;
 
+use WC_Coupon;
 use CouponsPlus\Original\Environment\Env;
-use CouponsPlus\App\Coupon\Tree\Testable\PathRecorderFilterableSet;
-use CouponsPlus\App\Coupon\Tree\Factories\DataStructureFromJSONFactory;
-use CouponsPlus\App\Coupon\Tree\Testable\ItemsSetSorterFromBranchFilterableSet;
-use CouponsPlus\App\Coupon\Tree\Factories\TestableGroupDataFromStandardObjectFactory;
 use CouponsPlus\App\Factory\FactoryOverloader;
 use CouponsPlus\Original\Collections\Collection;
-use WC_Coupon;
-use CouponsPlus\App\Coupon\Tree\Data\Transformers\PartialTestableMergerTransformerFromRelations;
+use CouponsPlus\App\Coupon\Tree\Testable\PathRecorderFilterableSet;
+use CouponsPlus\App\Coupon\Tree\Testable\ItemSetUsingBranchFilterableSet;
+use CouponsPlus\App\Coupon\Tree\Factories\MultiOffersBranchNodeVirtualizer;
+use CouponsPlus\App\Coupon\Tree\Testable\ItemsSetSorterFromBranchFilterableSet;
+use CouponsPlus\App\Coupon\Tree\Factories\ConditionFilterOrOfferFromDataFactory;
+use CouponsPlus\App\Coupon\Tree\OfferItemsSetFilters\OffersItemsSetResolverFromData;
 
 class ProductionGroveOffersDataFinderFactory
 {
@@ -28,8 +29,10 @@ class ProductionGroveOffersDataFinderFactory
 
         (object) $nodeOffersFinder = new RuntimeNodeOffersFinder(
             new PathRecorderFilterableSet(
-                new ItemsSetSorterFromBranchFilterableSet(
-                    $itemsSetFiltererFromData
+                new ItemSetUsingBranchFilterableSet(
+                    new ItemsSetSorterFromBranchFilterableSet(
+                        $itemsSetFiltererFromData
+                    )
                 )
             ),
             new EmptyOffersOnEmptyItemsSetOffersFinderFromBranch(
@@ -44,7 +47,9 @@ class ProductionGroveOffersDataFinderFactory
                              */
                             Env::getWithPrefix('Grove.Offers.Finders'),
                             [
-                                    new LeavesBranchRuntimeOffersFinder,
+                                    new LeavesBranchRuntimeOffersFinder(
+                                        new OffersItemsSetResolverFromData(new ConditionFilterOrOfferFromDataFactory($this->coupon))),
+
                                 ],
                                 $itemsSetFiltererFromData
                             )
@@ -59,8 +64,12 @@ class ProductionGroveOffersDataFinderFactory
         /** @noinspection JsonEncodingApiUsageInspection */
         (object) $dataStructureFromJsonFactory = (new ProductionDataStructureFromJSONFactory())->create($partialRelationsSource);
 
+        (object) $treesVirtualizer = new MultiOffersBranchNodeVirtualizer(
+            $dataStructureFromJsonFactory->createFromSource($groveJsonSource, $version)
+        );
+
         return new GroveOffersDataFinder(
-            $dataStructureFromJsonFactory->createFromSource($groveJsonSource, $version),
+            $treesVirtualizer->virtualize(),
             $nodeOffersFinder
         );
     }

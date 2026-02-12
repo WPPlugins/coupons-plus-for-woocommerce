@@ -12,12 +12,14 @@ use CouponsPlus\Original\Characters\StringManager;
 use CouponsPlus\Original\Collections\MappedObject;
 use CouponsPlus\App\Coupon\Tree\Cart\CartModifier;
 use CouponsPlus\Original\Collections\Mapper\Types;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 use CouponsPlus\App\Coupon\Tree\Notifications\Notification;
 use CouponsPlus\App\Coupon\Tree\Cart\CartModifiedException;
 use CouponsPlus\App\Coupon\Tree\Notifications\Notifications;
 use CouponsPlus\App\Coupon\Tree\Notifications\Buttons\ShopURL;
 use CouponsPlus\App\Coupon\Tree\Notifications\Buttons\DirectURL;
 use CouponsPlus\App\Coupon\Tree\Sets\Factories\PriceSorterFactory;
+use CouponsPlus\App\Coupon\Tree\Abilities\OffersItemsSetResolvable;
 use CouponsPlus\App\Coupon\Tree\Notifications\Buttons\ButtonFactory;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\ItemsSetToDiscount;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\CartItemsToDiscountFinder;
@@ -25,6 +27,7 @@ use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\ItemsSetToDiscountCollection;
 use CouponsPlus\App\Coupon\Tree\Factories\ConditionFilterOrOfferFromDataFactory;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\ItemSetToDiscountHandlerComposite;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\CartAdderItemSetToDiscountHandler;
+use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\ItemsToDiscountToOfferItemsAdapter;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\AvailableItemSetToDiscountCollectionHandler;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\ItemSetToDiscountCollectionHandlerComposite;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\ProductsInCartFinderStrategyAbstractFactory;
@@ -37,7 +40,7 @@ use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\CannotBeAutomaticallyAddedBut
  * This is a simple BOGO for the same type of item.
  */
 #[\AllowDynamicProperties]
-Class BuyXGetY extends Offer
+Class BuyXGetY extends Offer implements OffersItemsSetResolvable
 {
     public const TYPE = 'BuyXGetY';
     protected CartModifier $cartModifier;
@@ -46,7 +49,7 @@ Class BuyXGetY extends Offer
 
     public static function getName() : string
     {
-        return __('Get Y', 'coupons-plus-for-woocommerce');
+        return __('Different Products', 'coupons-plus-for-woocommerce');
 /*        return __ ('Get Y (Different products)', 'coupons-plus-for-woocommerce');*/
     }
 
@@ -225,6 +228,9 @@ Class BuyXGetY extends Offer
                 new SpecificProductsInCartFinderStrategyFactory,
             ])->concat(apply_filters(Env::getWithPrefix('GetY.strategyFactories'), new Collection([])))->asArray());
 
+        /**
+         * This finds all the items in the cart that may be eligible to use for the discount.
+         */
         $this->cartItemsToDiscountFinder = new CartItemsToDiscountFinder(
             $productsInCartFinderStrategyFactory->create(
                 $this->options->mode,
@@ -240,7 +246,7 @@ Class BuyXGetY extends Offer
              */
             new IncompleteItemSetToDiscountCollectionHandler(
                 new ItemSetToDiscountHandlerComposite([
-                        new CartAdderItemSetToDiscountHandler(new CartModifier),
+                        /*new CartAdderItemSetToDiscountHandler(new CartModifier),*/
                         new CannotBeAutomaticallyAddedButCanBeAddedManuallyNotificationRegistrarItemSetToDiscountHandler(
                             new Notification(
                                 $this->getID(), // this is enough because each offer has a unique ID regardless of the coupon. There cannot be two offers with the same ID in the same or different coupons. ids are global.
@@ -261,31 +267,42 @@ Class BuyXGetY extends Offer
         ]);
     }
 
+    public function resolveItemsToUse(ItemsSet $filteredItems): OfferItems
+    {
+        $itemSetsToDiscount = $this->cartItemsToDiscountFinder->findItemsToDiscount($filteredItems);
+
+        // convert the itemstodisount to cart items if they are found or if the aren't found but their mode is "auto-apply"
+        // all of these sets are PER a single passed $itemsset, so for the offeriitems:
+        //      +used to make the offer eiligible: $filteredItems -always this one and only one per run.
+        //      +itemstodisocunt: the ones converted from the $itemSetsToDiscount
+        // we also need to use this one when querying the cart: ItemsSet::createFromAllEligibleCartItemsDuringDiscovery()
+        // so as to exclude the items in recurisive mode.
+        (object) $offerItemsAdapter = new ItemsToDiscountToOfferItemsAdapter($filteredItems);
+
+        return $offerItemsAdapter->adapt($itemSetsToDiscount);
+    }
+
     /**
+     * @param ItemsSet $itemsSet
+     * @param OfferItems $offerItems
      * @throws CartModifiedException
      * @throws Exception
      */
     public function apply(ItemsSet $itemsSet)
     {
         /**
-         * Here the resolver may add items to the cart (ending the execution of the instance of this offer after the process).
-         * Hence, why it's called 'resolve' and not juts 'get'.
-         *
-         * After a cart item has been added, a new instance of the engine will run, and the process
-         * will be repeated until there are no more items that can be added.
-         *
-         * After that resolver will now get al the items to discount from the cart because the required items are already in the cart.
-         * If they aren't, and they cannot be added, the resolver will return empty sets for those.
-         *
-         * Then the notifications are handled based on the missing items.
-         * And discounts will be applied to eligible items.
+         * I dont know why now but the offerdata is passing the opposite items: the itemsused are passed as the ones to discount and the items to discount are passed as the ones used.
          */
-        $itemSetsToDiscount = $this->cartItemsToDiscountFinder->findItemsToDiscount($itemsSet);
-
+        $filteredItems = $itemsSet->getOfferItems()->getItemsUsedToMakeTheOfferEligibleOnly();
+        /**
+         * So, unfortunately, we do have to run this twice.
+         * For now, at least, let me get a poc and then we can optimize later.
+         */
+        (object) $itemsSetToDiscountCollection = $this->cartItemsToDiscountFinder->findItemsToDiscount($filteredItems);
         /**
          * This handler deals with addition to the cart, notifications, discount registrations, etc.
          */
-        $this->itemsSetToDiscountHandler->handle($itemSetsToDiscount);
+        $this->itemsSetToDiscountHandler->handle($itemsSetToDiscountCollection);
     }
 
     private function registerSetDiscounts(ItemsSetToDiscountCollection $itemsToDiscount)

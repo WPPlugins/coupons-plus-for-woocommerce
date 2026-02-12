@@ -18,14 +18,12 @@ class FilterableGroupFactory implements FilterableGroupFactoryInterface
     public function create(string $type, $testableGroupData) : FilterableGroup
     {
         switch ($type) {
-            case 'AND':
-                $testableGroup = new ANDTestableGroup;
-                break;
             case 'OR':
                 $testableGroup = new ORInclusiveTestableGroup;
                 break;
+            case 'AND':
             default:
-                $testableGroup = new ANDTestableGroup;
+            $testableGroup = new ANDTestableGroup;
                 break;
         }
 

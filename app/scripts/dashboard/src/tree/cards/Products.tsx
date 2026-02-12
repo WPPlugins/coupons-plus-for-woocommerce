@@ -1,24 +1,22 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {__, CouponsPlus} from '../../globals';
-import {CardRenderer, CardRendererContext} from "../CardRenderers";
+import {CardRenderer} from "../CardRenderers";
 import {ComponentMeta} from "../ComponentsMeta";
 import {QuantityMeta} from "./Quantity";
 import {ComponentAction, ComponentRuntimeData} from "../components";
-import {findTestable, TestableData, useNodesStore} from "../store";
-import {useTestableData} from "../hooks";
 import {IncompatibleWithAnyProducts} from "../IncompatibleWithAnyProducts";
 import {inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions} from "./InclusionValueValidator";
-import {ToolTip} from "../../ToolTip";
-import {MultiSelectSearchProps, SelectOption} from "../fields/MultiSelectSearch";
+import {SelectOption} from "../fields/MultiSelectSearch";
 import {usingTestableOptions} from "./CardHelpers";
 import {CartItemSecondaryValueProps} from "../CardItemSecondaryValue";
 import {CategoriesOptions} from "./Categories";
 import {iconWithClassName} from "../IconWithClassName";
-import {fieldsCache, fieldsCacheContainer} from "../FieldsCache";
+import {fieldsCacheContainer} from "../FieldsCache";
 import classNames from "classnames";
 import {ColorOptionWithCustomTint, request} from "../Color";
 import {colors} from "../Colors";
 import {merge} from "lodash";
+import {FieldType} from "../fields";
 
 const type = CouponsPlus?.components?.filters?.Products?.type;
 export type ProductsOptions = Pick<InclusionValueValidatorOptions, 'inclusionType'> & {
@@ -133,32 +131,38 @@ export const ProductsMeta: ComponentMeta = IncompatibleWithAnyProducts({
     id: type,
     type: 'filters',
     category: 'common',
+    priority: 10,
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => ['bogo', 'item_discounts', 'cart_discounts'].includes(suggestedScope),
+    description: ({suggestedScope}) => {
+        if (suggestedScope === 'bogo') {
+            return __('Select the products that the customer must buy to be eligible for the BOGO offer.')
+        } else if (suggestedScope === 'item_discounts') {
+            return __('Select the products that will be discounted.')
+        } else if (suggestedScope === 'cart_discounts') {
+            return __('Select the products that will trigger the cart discount when purchased.')
+        }
+    },
     prename: (filters) => onlyHasQuantityFilter(filters) ? 'No Specific' : 'No Excluded',
     action: (filters) => onlyHasQuantityFilter(filters) ? ComponentAction.Select : ComponentAction.Exclude,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
             return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                <path
-                    d="M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3H3.375Z"/>
-                <path fillRule="evenodd"
-                      d="m3.087 9 .54 9.176A3 3 0 0 0 6.62 21h10.757a3 3 0 0 0 2.995-2.824L20.913 9H3.087Zm6.163 3.75A.75.75 0 0 1 10 12h4a.75.75 0 0 1 0 1.5h-4a.75.75 0 0 1-.75-.75Z"
-                      clipRule="evenodd"/>
+                <path d="M12.378 1.602a.75.75 0 0 0-.756 0L3 6.632l9 5.25 9-5.25-8.622-5.03ZM21.75 7.93l-9 5.25v9l8.628-5.032a.75.75 0 0 0 .372-.648V7.93ZM11.25 22.18v-9l-9-5.25v8.57a.75.75 0 0 0 .372.648l8.628 5.033Z" />
             </svg>
         }
         // outline
-        return <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5}
-                    stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round"
-                  d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/>
+        return <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
         </svg>
     }),
-    fieldsMap: inclusionValueValidatorFieldsMap(
+    fieldsMap: [
+        ...inclusionValueValidatorFieldsMap(
         'filters',
         type,
         options => ProductsFieldProps(),
         'ids'
-    ),
+    )],
 })
 
 type ProductsTestableData = { inclusionType: 'allowed' | 'forbidden' }

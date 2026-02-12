@@ -7,6 +7,7 @@ use CouponsPlus\App\Conditions\CardExportableData;
 use CouponsPlus\App\Conditions\FiltersRegistrator;
 use CouponsPlus\App\Conditions\SubsetSumFilter;
 use CouponsPlus\App\Coupon\Abilities\DashboardCard;
+use CouponsPlus\App\Coupon\ComponentOptionsRegistry;
 use CouponsPlus\App\Export\Abilities\ExportableData;
 use CouponsPlus\Original\Cache\MemoryCache;
 use CouponsPlus\Original\Collections\Collection;
@@ -48,23 +49,16 @@ Abstract Class Filter implements ItemsSetFilter, DashboardCard
     public function __construct(/*array|string*/ $options)
     {
         $this->cache = new MemoryCache;
-        /*(object) $categoriesFilter = new InCategories($options);
 
-        (object) $newset = $categoriesFilter->filterSet($itemsSet);
-
-        (object) $set = new CompositeSet($categoriesFilter, $productsFilter);
-
-        (object) $newSet = $set->filterSet($itemsSet);
-*/
-
-        (object) $JSONMapper = new JSONMapper(
+        $this->options = ComponentOptionsRegistry::getInstance()->getOrCreate(
+            static::class,
+            $options,
             array_merge(
                 static::getOptions()->asArray(), 
                 $this->getDefaultOptions()->asArray()
             )
         );
 
-        $this->options = $JSONMapper->smartMap($options);
 
         if (method_exists($this, 'onOptionsLoaded')) {
             $this->onOptionsLoaded();

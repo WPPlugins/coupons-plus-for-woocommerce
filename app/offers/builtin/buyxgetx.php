@@ -8,12 +8,15 @@ use Exception;
 use CouponsPlus\App\Coupon\CardData;
 use CouponsPlus\App\Conditions\ItemsSet;
 use CouponsPlus\App\Conditions\CartItem;
+use CouponsPlus\App\Conditions\PendingCartItem;
 use CouponsPlus\App\Coupon\Tree\Cart\CartModifier;
 use CouponsPlus\Original\Collections\MappedObject;
 use CouponsPlus\App\Coupon\Tree\Cart\AutoAddedItem;
 use CouponsPlus\App\Coupon\Tree\Cart\AutoAddedItems;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 use CouponsPlus\App\Coupon\Tree\Cart\CartModifiedException;
 use CouponsPlus\App\Conditions\BuiltIn\Filters\NumberOfItems;
+use CouponsPlus\App\Coupon\Tree\Abilities\OffersItemsSetResolvable;
 use CouponsPlus\App\Coupon\Tree\Sets\Factories\PriceSorterFactory;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\Original\Collections\Collection;
@@ -29,7 +32,7 @@ use function CouponsPlus\App\Coupon\Tree\TestableHooks\excludingTestableTypes;
  * This is a simple BOGO for the same type of item.
  */
 #[\AllowDynamicProperties]
-Class BuyXGetX extends Offer
+Class BuyXGetX extends Offer implements OffersItemsSetResolvable
 {
     public const TYPE = 'BuyXGetX';
 
@@ -37,7 +40,8 @@ Class BuyXGetX extends Offer
 
     public static function getName() : string
     {
-        return __('Get X (Same product types)', 'coupons-plus-for-woocommerce');
+        //return __('Get X (Same product)', 'coupons-plus-for-woocommerce');
+        return __('Same Product', 'coupons-plus-for-woocommerce');
     }
 
     public static function getDescription() : string
@@ -65,11 +69,11 @@ Class BuyXGetX extends Offer
         return new Collection([
             'quantityType' => Types::STRING()->withDefault('fixed')->allowed([
                 __('Fixed Quantity', 'coupons-plus-for-woocommerce') => 'fixed',
-                __('Same Quantity', 'coupons-plus-for-woocommerce') => 'duplicate',
+                __('Duplicate Quantity', 'coupons-plus-for-woocommerce') => 'duplicate',
             ])->meta([
                 'alternativeLabels' => [
                     'fixed' => __('Specific quantity', 'coupons-plus-for-woocommerce'),
-                    'duplicate' => __('Twice the eligible items', 'coupons-plus-for-woocommerce'),
+                    'duplicate' => __('Duplicate the eligible items', 'coupons-plus-for-woocommerce'),
                 ],
                 'labelDescriptions' => [
                     'duplicate' => [__('Will duplicate the eligible items in the cart. For example, if the customer added 1 eligible item, another item will be added. If the customer added 5, another extra 5 items will be automatically added to the cart.', 'coupons-plus-for-woocommerce')],
@@ -106,27 +110,20 @@ Class BuyXGetX extends Offer
         $this->cartModifier = new CartModifier;
     }
 
-    public function setCoupon(\WC_Coupon $coupon)
-    {
-        parent::setCoupon(...func_get_args());
-    }
 
     /**
+     * @param ItemsSet $itemsSet
+     * @param OfferItems $offerItems
      * @throws CartModifiedException
      * @noinspection PhpDocMissingThrowsInspection
      */
-    public function apply(ItemsSet $itemsSet)
+    public function apply(ItemsSet $itemsSet): void
     {
-        /**
-         * Get the items to apply the discount to.
-         * (!) Execution may end early if we need to add products to the cart.
-         */
-        $itemsToDiscount = $this->resolveItemsToDiscount($itemsSet);
         /**
          * So at this point we have the correct items in the cart, and in the correct quantity.
          * Now we just need to register the discounts to them.
          */
-        $this->registerDiscounts($itemsToDiscount);
+        $this->registerDiscounts($itemsSet);
     }
 
     /**
@@ -134,11 +131,18 @@ Class BuyXGetX extends Offer
      * Will add the items to the cart if we need to.
      * @throws CartModifiedException|Exception
      */
-    private function resolveItemsToDiscount(ItemsSet $itemsSetPassedToThisOffer) : ItemsSet
+    public function resolveItemsToUse(ItemsSet $filteredItems) : OfferItems
     {
+        $itemsSetPassedToThisOffer = $this->prePickOneGroup($filteredItems);
+
+        /**
+         * Get the items to apply the discount to.
+         * (!) Execution may end early if we need to add products to the cart.
+         */
         if ($this->options->quantityType->is('duplicate')) {
             $itemsToDiscountInCart = $this->resolveDuplicate($itemsSetPassedToThisOffer);
         } else {
+            // here instead of throwing an exception, let's return the cart item that shall be added to the cart and then pass it along offer items
             $itemsToDiscountInCart = $this->resolveFixed($itemsSetPassedToThisOffer);
         }
 
@@ -146,8 +150,47 @@ Class BuyXGetX extends Offer
          * Ok so if we are here it means this instance of the offer did not need to add anything to the cart.
          */
         // we have the correct quantity because of the method getItemsToDiscountFromExistingCartItems()
-        return $itemsToDiscountInCart;
+        return new OfferItems(
+            $itemsToDiscountInCart,
+            /**
+             * The filtered items passed to this offer are the ones used to make the offer eligible, so we return them as-is.
+             */
+            $itemsSetPassedToThisOffer
+        );
     }
+
+    /**
+     * Currently only generated by the ORInclusive testable group type. Any other testable group type generate a single itemsset
+     */
+    protected function prePickOneGroup(ItemsSet $itemsSetPassedToThisOffer): ItemsSet
+    {
+        $groups = $itemsSetPassedToThisOffer->getGroups();
+
+        if ($groups->haveAny()) {
+            // we got groups, so lets pick the one that is the most expensive
+            (object) $mostExpensive = [
+                'amount' => 0.00,
+                'index' => 0,
+            ];
+            /** @var ItemsSet $group */
+            foreach ($groups->asArray() as $index => $group) {
+                if (bccomp($group->getTotalCost(), $mostExpensive['amount'], 2) > 0) {
+                    $mostExpensive['amount'] = $group->getTotalCost();
+                    $mostExpensive['index'] = $index;
+                }
+            }
+
+            /** @var ItemsSet $itemsToUse */
+            $itemsToUse = $groups->get($mostExpensive['index']) ?? $groups->first();
+            /**
+             * In the same instance so that we preserve the source path
+             */
+            $itemsSetPassedToThisOffer->setItems($itemsToUse->getItems());
+        }
+
+        return $itemsSetPassedToThisOffer;
+    }
+
 
     protected function resolveFixed(ItemsSet $itemsSetPassedToThisOffer) : ItemsSet
     {
@@ -155,22 +198,28 @@ Class BuyXGetX extends Offer
         // from those items, we need to figure out if we need to add more to the cart BASED on the quantity
         $itemsInTheCartToDiscountQuantity = $itemsToDiscountInCart->getTotalQuantity();
 
-        if ($itemsInTheCartToDiscountQuantity < $this->options->quantity && $this->options->missingItemsInCart->mode->is('auto-add')) {
+        if ($itemsInTheCartToDiscountQuantity <  $this->options->quantity && $this->options->missingItemsInCart->mode->is('auto-add')) {
             /**
              * So what if we have 0 eligible items in the cart besides the ones eligible from the "buy" side?
              * we get the cheapest one from the 'buy' side (the passed itemsset to this offer), ONLY if we have 0 eligible items in
              * the cart.
              */
             $itemsToAddToTheCart = $itemsInTheCartToDiscountQuantity === 0? $itemsSetPassedToThisOffer : $itemsToDiscountInCart;
-
+            $remainingQuantity = $this->options->quantity - $itemsInTheCartToDiscountQuantity;
             /**
              * Execution of this offer instance will finish after adding the product to the cart
              * A new instance of the engine will run after the cart changes, and this offer will run again.
              */
-            $this->addMissingQuantityToCart(
+            /*$this->addMissingQuantityToCart(
                 $itemsToAddToTheCart,
                 $this->options->quantity - $itemsInTheCartToDiscountQuantity
+            );*/
+            (object) $itemToAddToCart = PendingCartItem::create(
+                $this->getCheapestToAddToCart($itemsToAddToTheCart),
+                $remainingQuantity
             );
+
+            $itemsToDiscountInCart->addItem($itemToAddToCart);
         }
 
         return $itemsToDiscountInCart;
@@ -181,17 +230,17 @@ Class BuyXGetX extends Offer
         /**
          * Run the same origin filters but now ordered by cheapest
          */
-        $cheapestEligibleInTheCart = usingSorter(
+        return usingSorter(
             $this->priceSorterFactory->create(PriceSorterFactory::CHEAPEST),
             function () use ($itemsSetPassedToThisOffer): ItemsSet {
                 /**
                  * Run the same origin filters but without the NumberOfItems filter
                  */
-                return excludingTestableTypes([NumberOfItems::TYPE],
+                $cheapestEligibleInTheCart = excludingTestableTypes([NumberOfItems::TYPE],
                     function () use ($itemsSetPassedToThisOffer): ItemsSet {
                         // so probably here we may want to exclude other items in the set, like discounted items
                         // so ItemsSet::createFromAllCartItems() may probably have to look like ItemsSet::createFromAllAvailableCartItems() or smth like that
-                        $allCartItemsExcludingThePassedItems = ItemsSet::createFromAllCartItems()->without(
+                        $allCartItemsExcludingThePassedItems = ItemsSet::createFromAllEligibleCartItemsDuringDiscovery()->without(
                             $itemsSetPassedToThisOffer
                         );
                         $excluded = $itemsSetPassedToThisOffer->getSourcePath()
@@ -200,17 +249,17 @@ Class BuyXGetX extends Offer
 
                         return $excluded;
                     });
+                    /**
+                     * Ok so we got the items to discount from existing items in the cart,
+                     * fill the qty required as much as possible
+                     */
+                    // don't do selectQuantityOrdered() here because we already have the items ordered by cheapest from the code above
+                    return $cheapestEligibleInTheCart->selectQuantityOrdered(
+                        'maximum',
+                        // this HAS to be maximum, otherwise if we have an incomplete qty in the cart, the items would be ignored, and we don't want that, we want to get as many as possible bellow the required qty, with no minimum
+                        $this->options->quantity
+                    );
             }
-        );
-        /**
-         * Ok so we got the items to discount from existing items in the cart,
-         * fill the qty required as much as possible
-         */
-        // don't do selectQuantityOrdered() here because we already have the items ordered by cheapest from the code above
-        return $cheapestEligibleInTheCart->selectQuantity(
-            'maximum',
-            // this HAS to be maximum, otherwise if we have an incomplete qty in the cart, the items would be ignored, and we don't want that, we want to get as many as possible bellow the required qty, with no minimum
-            $this->options->quantity
         );
     }
 
@@ -226,12 +275,7 @@ Class BuyXGetX extends Offer
      */
     private function addMissingQuantityToCart(ItemsSet $itemsToDiscountInCart, int $remainingQuantity)
     {
-        /**
-         * WE NEED TO ORDER THEM BY CHEAPEST HERE BECAUSE The itemsset **MIGHT** be the original itemsset passed to this offer, which is ordered by most expensive
-         */
-        $itemsToDiscountInCart->setItemsSorter($this->priceSorterFactory->create(PriceSorterFactory::CHEAPEST));
-
-        $cheapest = $itemsToDiscountInCart->selectQuantityOrdered('maximum', 1)->getItems()->first();
+        $cheapest = $this->getCheapestToAddToCart($itemsToDiscountInCart);
 
         /**
          * todo: so we need to check stock here
@@ -359,9 +403,14 @@ Class BuyXGetX extends Offer
                 $quantityAddedByUser = $quantityInTheCart < $quantityAddedByUs ? $quantityInTheCart : $quantityInTheCart - $quantityAddedByUs;
 
                 if ($quantityAddedByUs < $quantityAddedByUser) {
-                    // we have a reminder to duplicate
-                    $cartItemPassedToThisOffer->setState('quantity', $quantityInTheCart - $quantityAddedByUs);
-                    $itemsToDuplicate->push($cartItemPassedToThisOffer);
+                    /**
+                     * IMPORTANT:
+                     * USE withState() here to create a new instance of the cart item with the adjusted quantity,
+                     * otherwise we may affect other parts of the code that may be using the same instance of the cart item.
+                     */
+                    $itemsToDuplicate->push($cartItemPassedToThisOffer->withState([
+                        'quantity' => $quantityInTheCart - $quantityAddedByUs
+                    ]));
                 } else if ($quantityAddedByUser * 2 !== $quantityInTheCart) {
                     // the user seems to have removed or changed somehow the quantities in the cart, so let's adjust them becuase we always want double the quantity
                     $this->cartModifier->modify(function (WC_Cart $cart) use (
@@ -396,5 +445,21 @@ Class BuyXGetX extends Offer
         return $itemsSetPassedToThisOffer->withVirtualItemsRolledBackIfPossible()->without(
             ItemsSet::automaticallyAddedByOffer($this->id)
         );*/
+    }
+
+    /**
+     * @param ItemsSet $itemsToDiscountInCart
+     * @return Collection|mixed|null
+     */
+    private function getCheapestToAddToCart(ItemsSet $itemsToDiscountInCart)
+    {
+        /**
+         * WE NEED TO ORDER THEM BY CHEAPEST HERE BECAUSE The itemsset **MIGHT** be the original itemsset passed to this offer, which is ordered by most expensive
+         */
+        $itemsToDiscountInCart->setItemsSorter($this->priceSorterFactory->create(PriceSorterFactory::CHEAPEST));
+
+        $cheapest = $itemsToDiscountInCart->selectQuantityOrdered('maximum', 1)->getItems()->first();
+
+        return $cheapest;
     }
 }

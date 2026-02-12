@@ -1,7 +1,7 @@
 import React, { FC, ReactNode, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useDashboardDimensions } from "./tree/hooks";
+import { useDashboardDimensions, useViewPortDimensionsStyle } from "./tree/hooks";
 import { PopupWindowHeader } from "./PopupWindowHeader";
 import { BottomButtons, ButtonMeta } from "./BottomButtons";
 import { PopupWindowContent, PopupWindowContentProps } from "./PopupWindowContent";
@@ -12,13 +12,14 @@ export type NavigationDirection = "forwards" | "backwards";
 export interface ScreenProps {
     id: number;
     title: string | (() => ReactNode);
-    description?: string | (() => ReactNode);
+    icon?: () => ReactNode;
+    description?: string | ReactNode | (() => ReactNode);
     content: PopupWindowContentProps['content'];
     contentWidth?: () => number;
     showBottomNavigation?: boolean | (() => boolean);
     //When going back to THIS screen
     primaryBottom?: () => ButtonMeta;
-    secondaryBottom?: () => ButtonMeta;
+    secondaryBottom?: () => ButtonMeta | undefined;
     onBackToThisScreen?: () => void;
     backTo?: () => null | {
         id: number,
@@ -41,6 +42,9 @@ export type PopupWindowProps = ScreenNavigation & {
     canGoBack?: (to: number) => boolean,
     showBackNavigation?: boolean,
     zIndex?: number,
+    customTop?: (existingTop: number) => number,
+    customWidth?: (existingWidth: number) => number,
+    headerCenteredContent?: ReactNode,
 }
 
 export const PopupWindow: FC<PopupWindowProps> = ({
@@ -53,9 +57,13 @@ export const PopupWindow: FC<PopupWindowProps> = ({
     screenId: currentScreenId,
     setCurrentScreenId,
     showBackNavigation,
-    zIndex = 1000000
+    zIndex = 1000000,
+    customTop,
+    customWidth,
+    headerCenteredContent,
 }) => {
     const { width, height, y, x } = useDashboardDimensions()
+    const { left: wpAdminLeftOffset } = useViewPortDimensionsStyle()
     const [headerHeight, setHeaderHeight] = useState(0)
     const [footerHeight, setFooterHeight] = useState(0)
     //const [currentScreenId, setCurrentScreenId] = useState<number | null>(defaultScreenId || 1)
@@ -116,6 +124,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
     const {
         title,
         description,
+        icon,
         content,
         showBottomNavigation = true,
         contentWidth,
@@ -132,28 +141,49 @@ export const PopupWindow: FC<PopupWindowProps> = ({
 
     const canShowBottomNavigation = !!(typeof showBottomNavigation === 'function' ? showBottomNavigation() : showBottomNavigation);
 
-    console.log('popup updated', id)
-
+    let top = 16 * 3
+    let defaultWidth = 132 * 4
+    const renderedTop = customTop?.(top) ?? top
+    const renderedWidth = customWidth?.(defaultWidth) ?? defaultWidth;
     return createPortal(
         <AnimatePresence>
             {isOpen && (
-                <motion.div
-                    key="popup-backdrop"
-                    className="fixed top-0 left-0 flex justify-center"
-                    style={{
-                        top: y,
-                        left: x,
-                        width,
-                        height: height,
-                        zIndex,
-                        background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.8) 55%, rgba(0,0,0,0) 100%)',
-                        backdropFilter: 'blur(25px)',
-                    }}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                >
+                <>
+                    {/* Blurred backdrop overlay */}
+                    <motion.div
+                        key="popup-overlay"
+                        className="fixed inset-0"
+                        style={{
+                            left: wpAdminLeftOffset,
+                            zIndex: zIndex - 1,
+                      //      backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                            //backdropFilter: 'blur(52px)',
+                        }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        onClick={() => onClose('fail')}
+                    />
+                    <motion.div
+                        key="popup-backdrop"
+                        className="fixed flex justify-center rounded-[38px] border-px border-gray-150"
+                        style={{
+                            top: renderedTop,
+                            left: wpAdminLeftOffset + ((window.innerWidth - wpAdminLeftOffset) / 2),
+                            transform: 'translateX(-50%)',
+                            width: renderedWidth,
+                            height: height - (renderedTop / 2),
+                            zIndex,
+                            background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.75) 55%, rgba(255,255,255,.45) 100%)',
+                            backdropFilter: 'blur(25px)',
+                            boxShadow: '0 16px 290px rgba(0, 0, 0, 0.08)'
+                        }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                    >
                     <motion.div
                         className="relative w-[calc(100%-80px)] h-full flex flex-col items-center mx-10"
                         initial={{ opacity: 0, scale: 0.96, y: 20 }}
@@ -171,6 +201,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                             setCurrentScreenId={navigateToScreen}
                             title={title}
                             description={description}
+                            icon={icon?.()}
                             screensLength={screensArray.length}
                             onClose={onClose.bind(null, 'fail')}
                             canGoBack={canGoBack}
@@ -193,6 +224,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                                 setHeaderHeight(height)
                             }}
                             showNavigationButtons={showBackNavigation}
+                            centeredContent={headerCenteredContent}
                         />
                         <PopupWindowContent height={height - (headerHeight + footerHeight + 40)}
                             content={content}
@@ -212,7 +244,8 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                                     setFooterHeight(height)
                                 }} contentWidth={contentWidth && contentWidth()} />}
                     </motion.div>
-                </motion.div>
+                    </motion.div>
+                </>
             )}
         </AnimatePresence>,
         document.body

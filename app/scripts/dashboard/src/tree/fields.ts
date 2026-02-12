@@ -10,6 +10,7 @@ export enum FieldType {
     Button = 'button',
     BooleanButton = 'boolean-button',
     BooleanTab = 'boolean-tab',
+    DualBooleanTab = 'dual-boolean-tab',
     Custom = "custom",
     Text = 'text',
     MultiLineText = 'multi-line-text',

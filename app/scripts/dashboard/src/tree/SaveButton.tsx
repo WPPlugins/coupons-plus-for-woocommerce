@@ -15,9 +15,10 @@ import 'ldrs/react/Superballs.css'
 
 
 export type SaveButtonProps = {
+    compact?: boolean;
 }
 
-export const SaveButton: FC<SaveButtonProps> = ({}) => {
+export const SaveButton: FC<SaveButtonProps> = ({compact = false}) => {
     const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
@@ -29,7 +30,13 @@ export const SaveButton: FC<SaveButtonProps> = ({}) => {
     }, []);
 
     return <EmulatedButton
-        className={`text-2x w-full font-semibold ${colors.blue.background(100)} ${colors.blue.text(10)} border-px border-blue-shade-100 rounded-full ---rounded-2 px-8 py-1 h-9 flex items-center text-center justify-center gap-2 transition-all duration-200 hover:scale-[1.02] focus:scale-[.90] active:scale-[.90] scale-100 active:ring-[2px] active:ring-blue-normal active:ring-offset-4 active:ring-opacity-20   `}
+        className={classNames(
+            `font-semibold ${colors.blue.background(100)} ${colors.blue.text(10)} border-px border-blue-shade-100 rounded-full flex items-center text-center justify-center gap-2 transition-all duration-200 hover:scale-[1.02] focus:scale-[.90] active:scale-[.90] scale-100 active:ring-[2px] active:ring-blue-normal active:ring-offset-4 active:ring-opacity-20`,
+            {
+                'text-2x w-full px-8 py-1 h-9': !compact,
+                'text-1x px-5 py-1 h-8': compact,
+            }
+        )}
         onClick={() => {
             if (!isSaving) {
                 setIsSaving(true);

@@ -18,4 +18,10 @@ interface NodeData
 
     public function getParent() : ?Branch;
     public function setParent(?Branch $parent) : void;
+    /*
+     * For virtualized branches, this is the index # of the instance
+     * eg: if a branch is virtualized to create 3 instances, the first instance will have index 0, the second 1, and the third 2.
+     */
+    public function setVirtualInstanceIndex(int $index) : void;
+    public function getID() : string;
 }

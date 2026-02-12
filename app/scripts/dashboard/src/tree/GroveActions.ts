@@ -44,7 +44,7 @@ export class GroveActions {
         parentBranchId?: string, position?: number, newTieredBranchData?: {
             baseTestable: Omit<TestableData, 'id'>,
             tierType: TierType
-        }
+        }, extraData?: {suggestedScope?: string}
     }) {
         // where to add the tree node?
         if (options?.parentBranchId) {

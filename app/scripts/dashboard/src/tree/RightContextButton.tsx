@@ -16,6 +16,7 @@ export type RightContextButtonProps = ColorOptionWithCustomTint & {
     uppercased?: boolean,
     labelSize?: string,
     direction?: 'horizontal' | 'vertical',
+    scope?: 'offer' | 'testables' // default is testables
 }
 
 export const RightContextButton: FC<RightContextButtonProps> = ({
@@ -29,13 +30,15 @@ export const RightContextButton: FC<RightContextButtonProps> = ({
                                                                     bringButtonToFrontOnHover = true,
                                                                     uppercased = true,
                                                                     labelSize,
-                                                                    direction = 'horizontal'
+                                                                    direction = 'horizontal',
+                                                                    scope = 'testables'
                                                                 }) => {
     const [buttonIsHovered, setButtonIsHovered] = React.useState(false)
 
-    if (!CouponsPlus.implementations.engine.testableComposite) {
+    if (scope === 'testables' && !CouponsPlus.implementations.engine.testableComposite) {
         return null
     }
+
     return <div className={classNames("flex items-center", {
         'flex-col': direction === 'vertical',
         'flex-row': direction === 'horizontal',

@@ -13,7 +13,8 @@ export type NumberInputProps = {
     fieldType: NumberFieldType, // even this, but this is enough for single ranges (no extra instances)
     value: number,
     onChange: (value: number) => void,
-    type?: 'currency' | 'percentage' | 'free',
+    type?: 'currency' | 'percentage' | 'free' | 'custom',
+    customRenderer?: ReactNode, // for 'custom' === type (unexpected yoda)
     labels?: {
         top?: string,
         bottom?: string,
@@ -43,6 +44,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                                                       labels,
                                                       input,
                                                       size = 'normal',
+                                                      customRenderer
                                                   }) => {
     const [pressed, setPressed] = useState<ButtonAction | null>(null);
     const [focused, setFocused] = useState<boolean>(false);
@@ -94,6 +96,8 @@ export const NumberInput: FC<NumberInputProps> = ({
         small: 'text-3x',
     }
 
+    const isCustomRender = type === 'custom' || type === 'free';
+
     return <>
         {labels?.beforeSymbol}
         {input?.top && <input.top/>}
@@ -104,7 +108,7 @@ export const NumberInput: FC<NumberInputProps> = ({
             })}>
             {labels?.top && <p className={`text-gray-500 ${labels?.lineHeight?.top}`}>{labels.top}</p>}
             <div className="flex items-center space-x-3">
-                {type !== 'free' && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                {!isCustomRender && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                          className={classNames('p-[2px] bg-gray-200 bg-opacity-40 rounded-full', {
                                              'min-w-4 min-h-4 max-w-4 max-h-4': size === 'normal',
                                              'min-w-[14px] min-h-[14px] max-w-[14px] max-h-[14px]': size === 'small',
@@ -131,7 +135,8 @@ export const NumberInput: FC<NumberInputProps> = ({
                     {labels?.inputLeft}
                     {(type === 'currency' ? renderCurrencyValue : v => v)(<>
                         {type === 'free' && <span>{__('FREE')}</span>}
-                        {type !== 'free' && <input key={numberId} ref={inputRef}
+                        {type === 'custom' && customRenderer}
+                        {!isCustomRender && <input key={numberId} ref={inputRef}
                                                    type="number"
                                                    className={classNames("px-0 h-8 !min-h-[auto] border-none text-gray-750 font-bold bg-transparent focus:border-transparent focus:shadow-none no-spin-button", {
                                                        [`${fontSizes[size]}`]: size === 'normal',
@@ -161,7 +166,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                     {type === 'percentage' && <span>%</span>}
                     {labels?.inputRight}
                 </div>
-                {type !== 'free' && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                {!isCustomRender && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                          className={classNames('p-[2px] bg-gray-200 bg-opacity-40 rounded-full', {
                                              'min-w-4 min-h-4 max-w-4 max-h-4': size === 'normal',
                                              'min-w-[14px] min-h-[14px] max-w-[14px] max-h-[14px]': size === 'small',

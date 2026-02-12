@@ -35,7 +35,8 @@ export type ImportableDataFormatServer = ExportableDataFormat & Required<Pick<Ex
 export type ExportedTree = {
     id: string,
     testable: TestableCompositeDataWithChildren,
-    branch: BranchData
+    branch: BranchData,
+    extraData?: any
 }
 
 /**
@@ -46,7 +47,8 @@ export type ExportedTree = {
 export type ExportedTreePreset = {
     // no id
     testable: Omit<TestableCompositeDataWithChildren, 'id'>,
-    branch: Omit<BranchData, 'id'>
+    branch: Omit<BranchData, 'id'>,
+    extraData?: any
 }
 
 export class AppImporter {

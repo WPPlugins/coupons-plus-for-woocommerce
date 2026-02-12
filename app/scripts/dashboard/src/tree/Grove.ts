@@ -15,20 +15,23 @@ import {TierType} from "./tiers";
 export type TreeNodeData = {
     id: string,
     testableId: string,
-    branch: BranchData
+    branch: BranchData,
+    extraData?: any,
 }
 
 export type NestedTreeNodeData<ChildrenType extends object = any> = {
     id: string,
     testable: NestedTestableNodeData,
     branch: NestedBranchData<ChildrenType>,
-    parentBranchTestableId?: string
+    parentBranchTestableId?: string,
+    extraData?: any
 }
 
 export type NestedTreeNodeDataWithoutIds<ChildrenType extends object = any> = {
     testable: Omit<NestedTestableNodeData, 'id'>,
     branch: Omit<NestedBranchData<ChildrenType>, 'id'>,
-    parentBranchTestableId?: string
+    parentBranchTestableId?: string,
+    extraData?: any
 }
 
 export type GroveData = TreeNodeData[]
@@ -236,7 +239,7 @@ export class Grove {
         const {testableNode, branch} = this.treeNodeFactory.createComponentsFromStateTreeNodeData(tree)
 
         const treeNode = TreeNode.createTemporaryFromComponentsWithoutAncestors(
-            testableNode, branch, this, tree.id
+            testableNode, branch, this, tree.id, tree.extraData
         );
 
         if (treeNode.branchNode.isTiered()) {

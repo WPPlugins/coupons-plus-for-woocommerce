@@ -21,7 +21,7 @@ export class TestablesSaver {
         this.context = context;
     }
 
-    add(filters: ComponentRuntimeDataWithParentType[]) {
+    add(filters: ComponentRuntimeDataWithParentType[], extraData?: {suggestedScope?: string}) {
         const {
             addTreeNode,
             addTestables,
@@ -42,7 +42,6 @@ export class TestablesSaver {
         if (this.context.data.targetType === 'ghost') {
             // just add them directly to the memory, not to the tree
             addTestable(wrapTestablesInDefaultGroup(selectedFilters), id => {
-                console.log('should have added filters!', id,)
             })
         } else if (this.context.data.targetType === 'root') {
 
@@ -73,7 +72,8 @@ export class TestablesSaver {
                         }))
                     ]
                 ),
-                branch: generateDefaultNestedSelectActionsBranchData()
+                branch: generateDefaultNestedSelectActionsBranchData(),
+                extraData
             })
         } else {
             const testablesManager = new Testables({testables, testableRelations, testablePartials})

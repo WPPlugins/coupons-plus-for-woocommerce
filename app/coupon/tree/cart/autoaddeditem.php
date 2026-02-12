@@ -17,7 +17,7 @@ class AutoAddedItem
      */
     public function __construct($cartItem, int $quantity, string $componentId)
     {
-        $this->cartItemKey = $cartItem instanceof CartItem? $cartItem->getState('key') : $cartItem;
+        $this->cartItemKey = $cartItem instanceof CartItem? ($cartItem->getState('key') ?: $cartItem->getProduct()->get_id()) : $cartItem;
         $this->quantity = $quantity;
         $this->componentId = $componentId;
     }

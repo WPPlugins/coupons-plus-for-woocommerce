@@ -63,7 +63,18 @@ class RowsCouponModel implements CouponModel
     public function getOffers()
     {
         return $this->getRows()->findOffers(ItemsSet::createFromAllCartItems());
-    } 
+    }
+
+    /**
+     * Get offers evaluated against order items instead of cart items.
+     * Used when applying coupons in admin order editing context.
+     */
+    public function getOffersForOrder(\WC_Order $order): Offers
+    {
+        $orderItemsSet = ItemsSet::createFromOrderItems($order);
+
+        return $this->getRows()->findOffers($orderItemsSet);
+    }
 
     public function hasRows() : bool
     {

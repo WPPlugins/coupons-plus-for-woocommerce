@@ -21,6 +21,8 @@ export enum ComponentCategory {
     Time = 'time',
     BOGO = 'bogo',
     Pro = 'pro',
+    Filter_Price = 'filter_price', // specifically for filters, because we might have "price" for conditions and that carries a different context
+    Suggested = 'suggested',
 }
 
 export const componentCategories: Record<ComponentCategory, { label: string }> = {
@@ -53,6 +55,12 @@ export const componentCategories: Record<ComponentCategory, { label: string }> =
     },
     [ComponentCategory.Pro]: {
         label: __('Pro'),
+    },
+    [ComponentCategory.Filter_Price]: {
+        label: __('Price'),
+    },
+    [ComponentCategory.Suggested]: {
+        label: __(''),
     },
 }
 

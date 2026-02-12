@@ -8,7 +8,7 @@ use CouponsPlus\Original\Collections\Collection;
 #[\AllowDynamicProperties]
 Class VirtualCartItem extends CartItem
 {
-    private $quantity = 0;
+    private int $quantity = 0;
 
     public function __construct(...$arguments)
     {

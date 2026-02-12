@@ -55,7 +55,7 @@ class CartItemsToDiscountFinder
                 $all = $testableComposite
                     ->filterSet(
                     // from all cart items
-                        ItemsSet::createFromAllCartItems()
+                        ItemsSet::createFromAllEligibleCartItemsDuringDiscovery()
                             // without the items passed to this offer (the "buy" part of the BOGO)
                             ->without($itemsSetPassedToThisOffer)
                             // without the items already selected for discount
@@ -63,17 +63,23 @@ class CartItemsToDiscountFinder
                     );
 
                 // a new variable here for debugging (breakpoints)
-                return $all->selectQuantityOrdered('maximum', $productToDiscount->getDiscountOptions()->quantity);
+                $quantityDiscount = $productToDiscount->getDiscountOptions()->quantity;
+
+                if (is_int($quantityDiscount)) {
+                    return $all->selectQuantityOrdered('maximum', $quantityDiscount);
+                }
+                // this is a mapped object with any, fixed, max, etc
+                // currently we only support any so let's do that
+                // and js like that we should support discounting any number of specific products
+                return $all->selectQuantityOrdered('minimum', 1);
             });
 
             // let's add them to the set, regardless of if we have all the required quantity or not (because empty checks may be used by code somewhere else)
-            $itemsSetToDiscount = new ItemsSetToDiscount(
-                $items,
-                $productToDiscount
-            );
-
             $setsToDiscount->addSet(
-                $itemsSetToDiscount
+                new ItemsSetToDiscount(
+                    $items,
+                    $productToDiscount
+                )
             );
 
         }

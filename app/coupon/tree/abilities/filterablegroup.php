@@ -7,5 +7,5 @@ use CouponsPlus\Original\Collections\Collection;
 
 interface FilterableGroup
 {
-    public function filter(Collection $testables, ItemsSet $passsedItems): ItemsSet;
+    public function filter(Collection $testables, ItemsSet $passedItems): ItemsSet;
 }

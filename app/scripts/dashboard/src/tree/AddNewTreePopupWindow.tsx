@@ -18,7 +18,7 @@ export const AddNewTreePopupWindow: FC<AddNewTreePopupWindowProps> = ({}) => {
     useEffect(() => {
         if (isOpen && currentDashboardSection === TreeDashboardSection.Presets) {
             // let's close it, the user has decided to select a preset, so let's close this popup
-            setIsOpen(false)
+            //setIsOpen(false)
         }
 
     }, [isOpen, currentDashboardSection])

@@ -26,6 +26,7 @@ use CouponsPlus\App\Conditions\ConditionsRegistrator;
 use CouponsPlus\App\Coupon\Tree\Data\Abilities\PreloadableData;
 use CouponsPlus\App\Coupon\Columns\OfferColumns\SimpleOfferColumn;
 use CouponsPlus\App\Conditions\BuiltIn\Conditions\Time\UnitsOfTime;
+use CouponsPlus\App\Coupon\Tree\Abilities\OffersItemsSetResolvable;
 
 #[\AllowDynamicProperties]
 Class DashboardData
@@ -170,7 +171,7 @@ Class DashboardData
                         // escaped individually
                         'fields' => $Filter::getOptions(),
                         // escaped individually
-                        'defaultOptions' => $Filter::exportDefault()
+                        'defaultOptions' => $Filter::exportDefault(),
                     ];
                 }),
                 'offers' => OffersRegistrator::get()->all()->map(function(string $Offer) : array {
@@ -181,10 +182,13 @@ Class DashboardData
                         'useCases' => $Offer::getUseCases(),
                         'notes' => $Offer::getNotes(),
                         // escaped individually
-                        'fields' => $Offer::getOptions(),
+                        'fields' => $Offer::getAllOptionsMap(),
                         // escaped individually
                         'defaultOptions' => $Offer::exportDefault(),
-                        'iconURL' => esc_url($Offer::getIconUrl())
+                        'iconURL' => esc_url($Offer::getIconUrl()),
+                        'supports' => [
+                            'recursiveness' => is_a($Offer, OffersItemsSetResolvable::class, $allowString = true)
+                        ]
                     ];
                 }),
                 'columns' => ColumnsRegistrator::get()->all()->map(function(string $Column) : array {

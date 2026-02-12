@@ -17,6 +17,7 @@ import {ActionType, RightContextButtonProps} from "./RightContextButton";
 import {motion} from 'motion/react';
 import {TestablesSaver} from "./TestablesSaver";
 import {useOpenTestablesPopupWindow} from "./useOpenTestablesPopupWindow";
+import {getSuggestedScopeForTestable} from "./getSuggestedScopeForTestable";
 
 export type ContextProps =
 /*
@@ -35,6 +36,7 @@ export type ContextProps =
     onRemoveClick?: (id: string | TestableData) => void,
     activeItemIds?: string[]
 }
+
 
 export const Context: FC<ContextProps> = ({
                                               id,
@@ -149,7 +151,10 @@ export const Context: FC<ContextProps> = ({
                                                     id={typeof id === 'object' ? id.id : id}
                                                     data={typeof id === 'object' ? id : undefined}
                                                     active={activeItemIds.includes(typeof id === 'object' ? id.id : id)}
-                                                    onClick={() => {
+                                                    onClick={async () => {
+                                                        const testableId = typeof id === 'object' ? id.id : id;
+                                                        const suggestedScope = await getSuggestedScopeForTestable(testableId);
+
                                                         if (onItemClick) {
                                                             onItemClick(id)
                                                             return
@@ -161,7 +166,10 @@ export const Context: FC<ContextProps> = ({
                                                                 componentType: testableType,
                                                                 targetType: 'testableComposite',
                                                                 mode: 'edit',
-                                                                targetId: id
+                                                                targetId: id,
+                                                                extraData: {
+                                                                    suggestedScope,
+                                                                }
                                                             }
                                                         } as PopupWindowStateContext<TreeContextData>
 

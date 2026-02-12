@@ -124,7 +124,9 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
             return $sumOfAllDiscounts;
         }
 
-        (boolean) $itsTheItemWeWant = $this->cartItemKey === $cartItemArray['key'];
+        // Handle both cart items (arrays) and order items (WC_Order_Item_Product objects)
+        $itemKey = $this->extractItemKey($cartItemArray);
+        (boolean) $itsTheItemWeWant = $this->cartItemKey === $itemKey;
         (boolean) $itsTheCouponWeWant = $coupon->get_code($context = 'edit') == $this->classicCoupon->get_code($context = 'edit');
 
         $discountState = DiscountState::getInstance();
@@ -190,5 +192,31 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
     public function getSumOfDiscountsForThisCartItem() : float
     {
         return DiscountState::getInstance()->getSumOfCartItemDiscounts($this->cartItemKey);
+    }
+
+    /**
+     * Extracts the item key from either a cart item array or an order item object.
+     * Cart items use 'key' index, while order items use get_id().
+     *
+     * @param array|\WC_Order_Item_Product|null $item
+     * @return string|null
+     */
+    protected function extractItemKey($item): ?string
+    {
+        if ($item === null) {
+            return null;
+        }
+
+        // Order item context (WC_Order_Item_Product)
+        if ($item instanceof \WC_Order_Item_Product) {
+            return (string) $item->get_id();
+        }
+
+        // Cart item context (array with 'key')
+        if (is_array($item) && isset($item['key'])) {
+            return $item['key'];
+        }
+
+        return null;
     }
 }

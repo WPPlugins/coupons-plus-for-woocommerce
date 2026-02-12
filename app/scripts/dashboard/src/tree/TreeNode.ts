@@ -52,6 +52,7 @@ export class TreeNode<Branch extends BranchNode = StateBranchNode> implements Be
     // @ts-ignore
     branchNode: Branch & Partial<BeforeAddingToGroveHook> & Partial<AfterRemovingFromGroveHook> & Partial<RemovedFromTreeNodeHook> & Partial<AddedToTreeNodeHook> & FlowDataCreator;
     public parentBranchNode?: StateBranchNode;
+    public suggestedScope?: string
 
     private constructor(
         private _testableNode: TestableNodeWithBranchAndFlow & Partial<BeforeAddingToGroveHook> & Partial<AfterRemovingFromGroveHook>,
@@ -78,7 +79,7 @@ export class TreeNode<Branch extends BranchNode = StateBranchNode> implements Be
      * **DO NOT** use this for reading because it is not context-aware. it is not aware of the apps's state.
      * For runtime tree nodes, use Grove.get<TreeNode>(id)
      */
-    static createTemporaryFromComponentsWithoutAncestors(testableNode: TestableNodeWithBranchAndFlow, branchNode: BranchNode, grove: Grove, id?: string): TreeNode {
+    static createTemporaryFromComponentsWithoutAncestors(testableNode: TestableNodeWithBranchAndFlow, branchNode: BranchNode, grove: Grove, id?: string, extraData?: any): TreeNode {
         // ok so the
         const treeNode = new TreeNode(
             testableNode,
@@ -88,6 +89,10 @@ export class TreeNode<Branch extends BranchNode = StateBranchNode> implements Be
 
         testableNode.setBranch(branchNode);
         treeNode.setBranchNode(branchNode)
+
+        if (extraData?.suggestedScope) {
+            treeNode.suggestedScope = extraData.suggestedScope;
+        }
 
         return treeNode;
 
@@ -209,7 +214,10 @@ export class TreeNode<Branch extends BranchNode = StateBranchNode> implements Be
         return {
             id: this.id,
             testableId: this.testableNode.getId(),
-            branch: (this.branchNode as StateBranchNode).exportToState()
+            branch: (this.branchNode as StateBranchNode).exportToState(),
+            extraData: {
+                suggestedScope: this.suggestedScope,
+            }
         };
     }
 

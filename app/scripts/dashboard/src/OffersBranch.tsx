@@ -13,6 +13,7 @@ import {PopupWindowStateContext, TreeContextData} from "./tree/atoms";
 import {clone} from "lodash";
 import classNames from "classnames";
 import {incompatibleOffersFromInsideTiers} from "./tree/actions/SelectOffersNew";
+import {LeftFloatingMarker} from "./tree/LeftFloatingMarker";
 
 export type OffersBranchData = RenderedNodeDataInBranch & {
     renderedNodeType: 'branch-offers',
@@ -54,9 +55,11 @@ function OffersCard({isFirst, shiftedOffers, branchId, offer, color, onNewOfferC
                        let itsTheOnlyOffer = isFirst && !hasMoreThanOneOffer;
                        let itHasMoreOffersAndThisIsntTheFirstOffer = hasMoreThanOneOffer && !isFirst;
                        let isTheLast = shiftedOffers.length === index + 1;
+
                        return (itsTheOnlyOffer || (itHasMoreOffersAndThisIsntTheFirstOffer && isTheLast)) &&
                            <div className={'absolute right-[-2px] translate-x-full top-1/2 translate-y-[-50%]'}>
                                <RightContextButton type={'add'}
+                                                   scope={'offer'}
                                                    color={{
                                                        color: colors.gray,
                                                        tint: (color, type, context) => {
@@ -127,8 +130,10 @@ export const OffersBranch: FC<{ data: OffersBranchData } & NodeProps> = ({id}) =
     }
 
     const isInsideBranch = branch.isInsideAnotherBranch()
+    const suggestedScope = branch.getTreeNode().suggestedScope
 
-    return <div className={'flex items-start space-x-1'}>
+    return <div className={'flex items-start gap-1'}>
+        {suggestedScope === 'bogo' && <LeftFloatingMarker prefix={__('BOGO')} label={__('Get')} />}
         <div className={isInsideBranch ? 'relative flex items-center' : ''}>
             <OffersCard isFirst
                         shiftedOffers={offers}

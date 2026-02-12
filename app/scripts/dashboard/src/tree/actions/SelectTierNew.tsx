@@ -20,6 +20,8 @@ import {QuantityMeta} from "../cards/Quantity";
 import {ComponentMeta, ComponentsMeta, getComponentMeta, getComponentMetaData} from "../ComponentsMeta";
 import {__, CouponsPlus} from "../../globals";
 import {NonImplementedMessage} from "./NonImplementedMessage";
+import {useOpenPopupsCount} from "../hooks";
+import {getPopupStackDimensionCalculators} from "../ulitilies";
 
 
 const SelectedOfferAtom = atom<OfferData | Omit<OfferData, 'id'> | null>(null)
@@ -63,6 +65,7 @@ export const pickByPaths = (obj: any, pathsToInclude: string[]): any => {
     return result;
 }
 
+let testableisOpen = false
 const isNotImplemented = CouponsPlus.implementations.branches.tiered === false
 // @ts-ignore
 export const selectTierNew: Action = {
@@ -85,7 +88,11 @@ export const selectTierNew: Action = {
             title: '',
             showBottomNavigation: () => !isNotImplemented,
             content: ({screenNavigation, close, width}) => {
+                if (testableisOpen) {
+                    return
+                }
                 const openTestablesPopup = useOpenTestablesPopupWindow();
+                const popupsCount = useOpenPopupsCount()
 
                 if (isNotImplemented) {
                     return <div className="max-w-100">
@@ -107,10 +114,12 @@ export const selectTierNew: Action = {
                         mainWindow: {
                             title: __('What will the tiers be based on?'),
                             description: '',
-                        }
+                        },
+                        ...getPopupStackDimensionCalculators(popupsCount)
                     }
                 } as PopupWindowStateContext<TreeContextData>;
 
+                testableisOpen = true
                 // we need: component type: filter, condition, etc
                 openTestablesPopup({
                     // @ts-ignore
@@ -155,6 +164,9 @@ export const selectTierNew: Action = {
                             // this usually happens when the user hit "back" or the "x" button on the popup
                             screenNavigation.prev()
                         }
+                        setTimeout(() => {
+                            testableisOpen = false
+                        }, 500)
                     }
                 })
                 return

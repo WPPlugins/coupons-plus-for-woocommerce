@@ -17,6 +17,7 @@ import {cloneDeep, set} from "lodash";
 import {produce} from "immer";
 import {NodesStore, OfferData, useNodesStore} from "../store";
 import {generate} from "shortid";
+import {withDecodedEntities} from "../../helpers";
 import {
     atomsStore,
     PopupWindowState,
@@ -116,7 +117,7 @@ export const SelectOffers: Action = {
                         setSelectedOffers([offerToSelect])
                         to(3)
                     }}>
-                        {getComponentMetaData(['offers', offer.id]).name}
+                        {withDecodedEntities(getComponentMetaData(['offers', offer.id])).name}
                     </button>)}
                 </div>
             },
@@ -125,7 +126,7 @@ export const SelectOffers: Action = {
             id: 3,
             title: () => {
                 const [selectedOffer] = useAtom(SelectedOfferAtom)
-                return selectedOffer ? getComponentMetaData(['offers', selectedOffer.type]).name : 'Select Offer'
+                return selectedOffer ? withDecodedEntities(getComponentMetaData(['offers', selectedOffer.type])).name : 'Select Offer'
             },
             content: ({width, height}) => {
                 const [selectedOffer, setSelectedOffer] = useAtom(SelectedOfferAtom)

@@ -66,7 +66,7 @@ export const Number: FC<NumberProps> = ({
                 'hover:ring-[4px] hover:ring-gray-150 hover:ring-opacity-40 hover:ring-offset-[1px] ---ring-offset-transparent border-gray-150 border-[2px] py-1 px-1': border === true
             })}>
             {fieldMeta.type?.meta._allowed && <MultiSelectSearch size={'small'}
-                                                                 style={'transparent-gray'}
+                                                                 style={options.length > 1? 'gray' : 'transparent-gray'}
                                                                  options={options}
                                                                  selectedValue={
                                                                      options.find(({id}) => id === selectedType)

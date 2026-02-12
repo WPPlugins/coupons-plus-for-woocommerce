@@ -9,13 +9,13 @@ use CouponsPlus\App\Conditions\Abilities\TestableComposite;
 
 class SequentialTestableGroup implements FilterableGroup
 {
-    public function filter(Collection $testables, ItemsSet $passsedItems): ItemsSet
+    public function filter(Collection $testables, ItemsSet $passedItems): ItemsSet
     {
         /** @var TestableComposite $testable */
         foreach ($testables->asArray() as $testable) {
-            $passsedItems = $testable->filterSet($passsedItems);
+            $passedItems = $testable->filterSet($passedItems);
         }
 
-        return $passsedItems;
+        return $passedItems;
     }
 }

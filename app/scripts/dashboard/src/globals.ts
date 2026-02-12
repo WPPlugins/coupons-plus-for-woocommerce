@@ -54,7 +54,13 @@ export const CouponsPlus: {
 export const urls = CouponsPlus.urls
 export const isNew = !CouponsPlus?.state?.grove?.length
 export const cache = CouponsPlus?.cache || [];
-export const __ = (window as any).wp?.i18n?.__? text => (window as any).wp.i18n.__(text, (window as any).CouponsPlus.textDomain) : ((text: any) => text);
+export const __ = (text: string): string => {
+    const wpI18n = (window as any).wp?.i18n;
+    if (wpI18n && typeof wpI18n.__ === 'function') {
+        return wpI18n.__(text, (window as any).CouponsPlus?.textDomain) ?? text;
+    }
+    return text;
+};
 export const getRegisteredComponentsMeta = (window as any)?.CouponsPlusAPI?.getRegisteredComponents || (() => []);
 export const getRegisteredCardRenderers = (window as any)?.CouponsPlusAPI?.getRegisteredComponents || (() => {});
 export const hasProInstalled = CouponsPlus.implementations['Coupons+ Pro']

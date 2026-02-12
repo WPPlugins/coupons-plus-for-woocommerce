@@ -11,12 +11,12 @@ class BundlePrice implements DashboardCardData
 
     public static function getName() : string
     {
-        return __('Bundle Price', 'coupons-plus-for-woocommerce');
+        return __('Bundle Price / Multi-buy / Combo', 'coupons-plus-for-woocommerce');
     }
 
     public static function getDescription() : string
     {
-        return __('Set a single price for all the filtered items.', 'coupons-plus-for-woocommerce');
+        return __('Set a single price for all the filtered items. Can be used for bundle offers like 1 of product a + 2 of category b for $59, or for multi-buy offers like buy 2 for $99', 'coupons-plus-for-woocommerce');
     }
 
     static public function getUseCases(): Collection

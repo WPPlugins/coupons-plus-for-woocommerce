@@ -149,7 +149,7 @@ export class TestableCompositeNode implements TestableNodeWithBranchAndFlow, Mid
 
     topSpacing(): number {
         if (this.treeNode.isRoot()) {
-            return 100
+            return 112 - 4
         }
 
         return 50

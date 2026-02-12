@@ -81,9 +81,9 @@ export const BuyXGetYProductsFields: FC<BuyXGetYProductsFieldsProps> = ({options
                             </div>
                             <div className="absolute right-0 -top-1 -translate-y-full">
                                 <EmulatedButton onClick={remove.bind(this, index)}>
-                                    <div className="w-4 h-4 flex items-center justify-center rounded-full group bg-gray-150 hover:bg-gray-200 bg-opacity-80 hover:scale-[1.15] active:scale-[.96] transition-all ease">
+                                    <div className="w-4 h-4 flex items-center justify-center rounded-full group bg-gray-200 hover:bg-gray-250 bg-opacity-80 hover:scale-[1.15] active:scale-[.96] transition-all ease">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                                             className="w-3 h-3 text-gray-350 group-hover:text-gray-500">
+                                             className="w-3 h-3 text-gray-450 group-hover:text-gray-500">
                                             <path fillRule="evenodd"
                                                   d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z"
                                                   clipRule="evenodd"/>

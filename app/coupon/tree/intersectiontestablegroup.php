@@ -10,15 +10,15 @@ use CouponsPlus\App\Conditions\Abilities\TestableComposite;
 
 class IntersectionTestableGroup implements FilterableGroup
 {
-    public function filter(Collection $testables, ItemsSet $passsedItems): ItemsSet
+    public function filter(Collection $testables, ItemsSet $passedItems): ItemsSet
     {
         if ($testables->haveNone()) {
-            return $passsedItems;
+            return $passedItems;
         }
 
         return new ItemsSet(
-            $testables->map(function(TestableComposite $filter) use ($passsedItems) : Collection {
-                return $filter->filterSet($passsedItems)->getItems();
+            $testables->map(function(TestableComposite $filter) use ($passedItems) : Collection {
+                return $filter->filterSet($passedItems)->getItems();
             })->intersect()->asArray()
         );
     }

@@ -9,6 +9,8 @@ import {merge} from "lodash";
 import {BuyXGetYNotInCartNotificationWindowStateAtom} from "./atoms";
 import {BuyXGetYNotInCartNotificationConfigFields} from "./BuyXGetYNotInCartNotificationConfigFields";
 import {NotInCartNotification} from "./cards/BuyXGetY";
+import {getPopupStackDimensionCalculators} from "./ulitilies";
+import {useOpenPopupsCount} from "./hooks";
 
 export type BuyXGetYNotInCartNotificationPopupWindowProps = {
 }
@@ -16,6 +18,8 @@ export type BuyXGetYNotInCartNotificationPopupWindowProps = {
 export const BuyXGetYNotInCartNotificationPopupWindow: FC<BuyXGetYNotInCartNotificationPopupWindowProps> = ({}) => {
     const [windowContext, setWindowContext] = useAtom(BuyXGetYNotInCartNotificationWindowStateAtom)
     const dataRef = useRef<NotInCartNotification | null>(windowContext?.data || null);
+    const popupsCount = useOpenPopupsCount()
+    const stackDimensions = getPopupStackDimensionCalculators( popupsCount)
     let isOpen = !!windowContext;
 
     return <PopupWindow id="buy-x-get-y-notification"
@@ -48,5 +52,7 @@ export const BuyXGetYNotInCartNotificationPopupWindow: FC<BuyXGetYNotInCartNotif
                         defaultScreenId={1}
                         setCurrentScreenId={() => {}}
                         onClose={() => setWindowContext(null)}
+                        customTop={stackDimensions.top}
+                        customWidth={stackDimensions.width}
     />
 }

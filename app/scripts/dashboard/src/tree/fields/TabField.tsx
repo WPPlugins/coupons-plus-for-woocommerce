@@ -8,12 +8,12 @@ export type TabFieldProps = {
     selectedTabId: string
     field: Field,
     onChange: (id: string) => void,
-    format?: 'default' | 'booleanDictionary' | 'boolean',
+    format?: 'default' | 'booleanDictionary' | 'boolean' | 'dualBoolean',
     isBooleanTab?: boolean,
 } & Pick<TabsProps, 'onTabHover'|'onTabUnhover'| 'multiple' | 'direction'>;
 
 export const TabField: FC<TabFieldProps> = ({selectedTabId, field, onChange, onTabHover, onTabUnhover, format, ...props}) => {
-    const {meta} = field;
+    const meta = field?.meta;
     let tabs: TabsProps['tabs'] = []
 
     if (format === 'booleanDictionary') {
@@ -37,6 +37,22 @@ export const TabField: FC<TabFieldProps> = ({selectedTabId, field, onChange, onT
                 tabDescription: meta.description,
             }
         ] as  TabsProps['tabs']
+    } else if (format === 'dualBoolean') {
+        const booleanLabels = meta?.booleanLabels || {};
+        tabs = [
+            {
+                id: 'true',
+                label: booleanLabels?.true?.name || 'Yes',
+                subLabel: booleanLabels?.true?.subLabel,
+                tabDescription: booleanLabels?.true?.description ? [booleanLabels.true.description] : undefined,
+            },
+            {
+                id: 'false',
+                label: booleanLabels?.false?.name || 'No',
+                subLabel: booleanLabels?.false?.subLabel,
+                tabDescription: booleanLabels?.false?.description ? [booleanLabels.false.description] : undefined,
+            }
+        ] as TabsProps['tabs']
     } else {
         tabs = mapFromMeta(meta);
     }

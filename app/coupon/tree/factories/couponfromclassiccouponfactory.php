@@ -4,6 +4,7 @@ namespace CouponsPlus\App\Coupon\Tree\Factories;
 
 use CouponsPlus\App\Coupon\Coupon;
 use CouponsPlus\App\Coupon\CouponOffersTracker;
+use CouponsPlus\App\Coupon\CouponRegistry;
 use CouponsPlus\App\Coupon\RowsCouponModel;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Environment\Env;
@@ -38,9 +39,15 @@ class CouponFromClassicCouponFactory
     public function createCouponsPlusCouponsOnly(Collection $classicCoupons) : Collection
     {
         return $classicCoupons->filter(function(WC_Coupon $classicCoupon) : bool {
-            return $this->modelFactories->getTypes()->contain($this->findModelType($classicCoupon));
+            /**
+             * This one is important because when a coupon is renamed and it was in someones cart,
+             * wc will still feed this zombie to us even though it doesnt exist anymore
+             */
+            $couponActuallyExists = $classicCoupon->get_id(); // 0 on non existing coupons
+
+            return $couponActuallyExists && $this->modelFactories->getTypes()->contain($this->findModelType($classicCoupon));
         })->map(function(WC_Coupon $classicCoupon) : Coupon {
-            return $this->create($classicCoupon);
+            return CouponRegistry::getInstance()->get($classicCoupon);
         });
     }
 

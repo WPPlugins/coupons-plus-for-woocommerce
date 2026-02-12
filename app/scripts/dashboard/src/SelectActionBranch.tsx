@@ -22,7 +22,6 @@ export const SelectActionBranch: FC<{ data: SelectActionNodeData } & NodeProps> 
 
 
     if (!branch) {
-        console.error('SelectActionBranch: branch not found', id)
         return null;
     }
 

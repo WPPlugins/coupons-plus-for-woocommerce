@@ -12,7 +12,7 @@ export type MultiSelectProps<Option extends SelectOption> = {
     onRemovedValue: (value: Option) => void,
     SelectStateProps?: MultiSelectStateProps,
     SelectSearchProps?: Omit<MultiSelectSearchProps<Option>, 'options' | 'selectedValues' | 'onSelectedValue'>,
-    stateFirst?: boolean
+    stateFirst?: boolean,
 } & ({
     value?: SelectOption['id'][],
 } | {
@@ -48,7 +48,7 @@ export const MultiSelect = <Option extends SelectOption = SelectOption>({
                                                                             onRemovedValue,
                                                                             SelectStateProps,
                                                                             SelectSearchProps,
-                                                                            stateFirst
+                                                                            stateFirst = true
                                                                         }: MultiSelectProps<Option>) => {
     const values = Array.isArray(value) ? value : (value ? [value] : []);
 
@@ -88,7 +88,7 @@ export const MultiSelect = <Option extends SelectOption = SelectOption>({
     />;
 
     return <div
-        className="space-y-5 mt-6">
+        className="space-y-5 --mt-6 px-3 py-3 ---rounded-1 --border-px --boder-gray-200">
         {stateFirst && multiSelectState}
         <MultiSelectSearch<Option> {...SelectSearchProps || emptyProps}
                                    options={options}

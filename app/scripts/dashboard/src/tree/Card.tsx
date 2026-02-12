@@ -85,7 +85,7 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
             {beforeCardInsideContent}
             <div id={id} ref={hoverRef} className={classNames(`relative  p-px transition-all duration-300`, {
                 'scale-100 hover:scale-[1.03] active:scale-[.98]': scaleOnHover,
-                'rounded-[18px]': !outerRingRoundness,
+                'rounded-[24px]': !outerRingRoundness,
                 [outerRingRoundness || 'default-outerRingRoundness']: outerRingRoundness,
                 'border-[3px]': outerRing && !outerRingWidth,
                 [outerRingWidth || 'default-outer-wing-width']: outerRing && outerRingWidth,
@@ -100,7 +100,7 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
                     'border-none': !innerRing,
                     [request(color, 'card-border-inner').get('border.light.primary')]: !highlight,
                     [request(color).border(70)]: highlight,
-                    'rounded-[14px]': !roundness,
+                    'rounded-[20px]': !roundness,
                     [roundness ?? 'default-roundness']: roundness,
                 })}>
                     {children}

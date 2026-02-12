@@ -291,7 +291,7 @@ export class StateBranchNode<TestableNodeType extends TestableNode = TestableNod
                 // the actual branch node
                 this.treeNode.createRenderedNodeWithData({
                     id: this.getId(),
-                    type: this.isSelectAction() ? 'branch.select-action' : (this.isOffers() ? 'branch.offers' : 'branch.tiered'),
+                    type: this.isSelectAction() ? 'branch.select-action-split' : (this.isOffers() ? 'branch.offers' : 'branch.tiered'),
                 }),
                 // the tiered nodes (base testable and children)
                 ...(tieredFlowData.renderedNodes)
@@ -472,7 +472,11 @@ export class StateBranchNode<TestableNodeType extends TestableNode = TestableNod
                 return 24 * 4
             }
         } else if (this.treeNode.isRoot()) {
-            return 32 * 4
+            if (this.isSelectAction()) {
+                return 32
+            }
+
+            return 32 * 2
         }
 
         return 0

@@ -2,9 +2,10 @@ import {CardRendererParameters} from "../CardRenderers";
 import {useTestable} from "../TestableHooks";
 import React from "react";
 import {Testable} from "../Testable";
-import {OfferData, TestableData} from "../store";
+import {OfferData} from "../store";
 import {useOffer} from "../OfferHooks";
-import {test} from "vitest";
+import {type ComponentMeta} from "../ComponentsMeta";
+import {__} from "../../globals";
 
 export const usingTestable = <Options extends (object | false) = {}>(renderer: (testable: Testable<Options>, parameters: CardRendererParameters) => any) => (parameters: CardRendererParameters) => {
     const {id, localData, partialId} = parameters;
@@ -45,3 +46,10 @@ export const usingOfferOptions = <Options extends (object | false) = {}>(rendere
     // @ts-ignore
     return renderer(offerdata.options as Options, parameters, offerdata);
 })
+
+// to do: possible changing of the colors
+export const withPrefix = (prefix: string): ComponentMeta['listTitle'] => (preRenderedTitle) => <div className="flex items-center gap-1">
+    {/*<span className={'text-smaller-1 px-2 py-1 rounded-5 bg-blue-20 bg-opacity-40 text-blue-shade-200'}>{prefix}</span>*/}
+    <span className={'text-gray-450'}>{prefix}</span>
+    {preRenderedTitle}
+</div>

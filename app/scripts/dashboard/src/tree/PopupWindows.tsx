@@ -12,6 +12,7 @@ export type PopupWindowsProps = {}
  */
 export const PopupWindows: FC<PopupWindowsProps> = ({}) => {
     const testablePopups = useAtomValue(TestablesPopupWindowsAtom)
+
     return [
         ...testablePopups.map(data => <TestablesPopupWindow
             context={data.context}

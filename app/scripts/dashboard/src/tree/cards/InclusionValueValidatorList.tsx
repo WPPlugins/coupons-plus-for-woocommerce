@@ -1,10 +1,9 @@
 import React, {FC} from "react";
 import {fieldsCache} from "../FieldsCache";
-import {InclusionValueValidatorOptions} from "./InclusionValueValidator";
 import classNames from "classnames";
 
 export type InclusionValueValidatorListProps = {
-    options: InclusionValueValidatorOptions
+    options: any/*InclusionValueValidatorOptions*/
 }
 export const InclusionValueValidatorList: FC<InclusionValueValidatorListProps> = ({options: {inclusionType, expectedValues}}) => {
     return <div className={classNames('grid grid-cols-1 gap-0', {

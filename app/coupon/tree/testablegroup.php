@@ -10,10 +10,8 @@ use CouponsPlus\App\Coupon\Tree\Abilities\TestableCompositeCollection;
 
 class TestableGroup implements TestableComposite, TestableCompositeCollection
 {
-    /** @var FilterableGroup */
-    public $filterableGroup;
-    /** @var Collection */
-    public $testableGroups;
+    public FilterableGroup $filterableGroup;
+    public Collection $testableGroups;
 
     /**
      * @param FilterableGroup $filterableGroup
@@ -40,7 +38,7 @@ class TestableGroup implements TestableComposite, TestableCompositeCollection
         return $this->testableGroups;
     }
 
-    public function add(TestableComposite $testableComposite)
+    public function add(TestableComposite $testableComposite): void
     {
         $this->testableGroups->push($testableComposite);
     }

@@ -1,13 +1,12 @@
 import {FieldItem, FieldRow, FieldType} from "../fields";
-import {__, CouponsPlus} from "../../globals";
+import {CouponsPlus} from "../../globals";
 import React from "react";
 import {MultiSelectProps} from "../fields/MultiSelect";
-import {CardType, fieldMeta} from "../cards";
+//import {type CardType, type fieldMeta} from "../cards";
 import {PartialDeep} from "type-fest";
 import {ComponentMeta} from "../ComponentsMeta";
 import {merge} from "lodash";
-import {UpdateField} from "../../Fields";
-import {Wrapped} from "./FieldHelpers";
+import {InclusionValueValidatorFields} from "../InclusionValueValidatorFields";
 
 export type InclusionValueValidatorOptions<ExpectedValue = string> = {
     inclusionType: 'allowed' | 'forbidden' | 'allowed-except-forbidden',
@@ -25,7 +24,7 @@ export const inclusionValueValidatorFieldsMap = (
     selectExtraFieldProps?: FieldItem<PartialDeep<MultiSelectProps<any>>, InclusionValueValidatorOptions>['fieldProps'],
     expectedValuesKey: string = 'expectedValues',
     selectExtraFieldOptions: Record<string, any> = {},
-    fieldsBetween: FieldRow[] = [],
+    fieldsBetween: FieldRow[] = [], // unused I believe, so deprecated
     supportedComponents?: {
         inclusionType?: boolean,
         expectedValues?: boolean,
@@ -70,33 +69,128 @@ export const inclusionValueValidatorFieldsMap = (
     };
 
     return [
-        supportedComponents.inclusionType && [
-            {id: 'inclusionType', renderType: FieldType.Tab},
-        ],
-        ...fieldsBetween,
-        supportedComponents.expectedValues && [
+        [
             {
-                id: expectedValuesKey,
-                renderType: FieldType.MultiSelect,
-                // merge here is probably terrible for performance (re-renders) but it will have to do for now
-                fieldProps: (options: InclusionValueValidatorOptions) => {
+                id: 'inclusionType',
+                renderType: FieldType.Custom,
+                fieldProps: (options: InclusionValueValidatorOptions, onUpdate, {componentRuntimeData, field}) => {
+                    const componentMetaData = getComponentMetaData();
                     const inclusionTypeField = getInclusionTypeField();
-                    return merge({
-                            SelectSearchProps: {
-                                placeholder: () => {
-                                    if (options.inclusionType === 'allowed') {
-                                        return inclusionTypeField?.allowed?.placeholder || __('Search items to include...')
-                                    }
-                                    return inclusionTypeField?.forbidden?.placeholder || __('Search items to exclude...')
+                    const expectedValuesMeta = componentMetaData?.fields?.[expectedValuesKey]?.meta;
+                    const expectedValuesOptions = expectedValuesMeta?.__allowed || {};
+
+                    return {
+                        component: <InclusionValueValidatorFields
+                            type={type}
+                            id={id}
+                            selectExtraFieldProps={selectExtraFieldProps}
+                            selectExtraFieldOptions={selectExtraFieldOptions}
+                            supportedComponents={supportedComponents}
+                            options={options}
+                            componentRuntimeData={componentRuntimeData}
+                            onUpdate={onUpdate}
+                            inclusionTypeLabels={inclusionTypeField}
+                            expectedValuesKey={expectedValuesKey}
+                            expectedValuesOptions={expectedValuesOptions}
+                        />
+                    }
+                }
+            }
+        ],
+        ...[/*supportedComponents.inclusionType && [
+            {id: 'inclusionType', renderType: FieldType.Tab, fieldProps: {size: 'normal'}},
+        ],
+            ...fieldsBetween,
+            supportedComponents.expectedValues && [
+                {
+                    id: expectedValuesKey,
+                    renderType: FieldType.MultiSelect,
+                    // merge here is probably terrible for performance (re-renders) but it will have to do for now
+                    fieldProps: (options: InclusionValueValidatorOptions) => {
+                        const inclusionTypeField = getInclusionTypeField();
+                        return merge({
+                                SelectSearchProps: {
+                                    placeholder: () => {
+                                        if (options.inclusionType === 'allowed') {
+                                            return inclusionTypeField?.allowed?.placeholder || __('Search items to include...')
+                                        }
+                                        return inclusionTypeField?.forbidden?.placeholder || __('Search items to exclude...')
+                                    },
                                 },
+                                SelectStateProps: {
+                                    labels: {
+                                        above: inclusionTypeField?.[options.inclusionType]?.aboveList
+                                    },
+                                    defaultItemOptions: {
+                                        beforeLabel(): React.ReactNode {
+                                            if (options.inclusionType === 'forbidden') {
+                                                return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                                            fill="currentColor"
+                                                            className="min-w-[18px] min-h-[18px] max-w-[18px] max-h-[18px] text-gray-250">
+                                                    <path fillRule="evenodd"
+                                                          d="m6.72 5.66 11.62 11.62A8.25 8.25 0 0 0 6.72 5.66Zm10.56 12.68L5.66 6.72a8.25 8.25 0 0 0 11.62 11.62ZM5.105 5.106c3.807-3.808 9.98-3.808 13.788 0 3.808 3.807 3.808 9.98 0 13.788-3.807 3.808-9.98 3.808-13.788 0-3.808-3.807-3.808-9.98 0-13.788Z"
+                                                          clipRule="evenodd"/>
+                                                </svg>
+
+                                            }
+
+                                            return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                                        fill="currentColor"
+                                                        className="min-w-5 min-h-5 max-w-5 max-h-5 text-gray-250">
+                                                <path fillRule="evenodd"
+                                                      d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                                                      clipRule="evenodd"/>
+                                            </svg>
+                                        }
+                                    },
+                                }
                             },
-                            SelectStateProps: {
-                                labels: {
-                                    above: inclusionTypeField?.[options.inclusionType]?.aboveList
+                            (typeof selectExtraFieldProps === 'function' ? selectExtraFieldProps(options) : selectExtraFieldProps) || {}
+                        );
+                    },
+                    fieldOptions: selectExtraFieldOptions
+                } as FieldItem<MultiSelectProps<any>, InclusionValueValidatorOptions>,
+
+            ],
+            [
+                {
+                    id: 'enableExcludedSubsetValues',
+                    wrap: Wrapped,
+                    renderType: ({inclusionType, expectedValues, enableExcludedSubsetValues}) => {
+                        const supportsExcludingSubset = getSupportsExcludingSubset();
+                        return supportsExcludingSubset && inclusionType === 'allowed' && expectedValues.length && !enableExcludedSubsetValues && FieldType.Button;
+                    },
+                    fieldProps: {
+                        children: __('Exclude items...'),
+                        onClick: (updateField: UpdateField, onUpdate) => {
+                            updateField(true)
+                        }
+                    }
+                }
+            ],
+            [
+                {
+                    id: 'excludedSubsetValues',
+                    title: __('Excluding items'),
+                    renderType: ({inclusionType, excludedSubsetValues, enableExcludedSubsetValues}) => {
+                        const supportsExcludingSubset = getSupportsExcludingSubset();
+                        return (supportsExcludingSubset && enableExcludedSubsetValues && inclusionType === 'allowed' && FieldType.MultiSelect);
+                    },
+                    wrap: Wrapped,
+                    fieldProps: (options: InclusionValueValidatorOptions) => {
+                        const excludedSubsetValuesField = getExcludedSubsetValuesField();
+                        return merge({
+                                SelectSearchProps: {
+                                    placeholder: () => {
+                                        return excludedSubsetValuesField?.[options.inclusionType]?.placeholder
+                                    },
                                 },
-                                defaultItemOptions: {
-                                    beforeLabel(): React.ReactNode {
-                                        if (options.inclusionType === 'forbidden') {
+                                SelectStateProps: {
+                                    labels: {
+                                        above: excludedSubsetValuesField?.[options.inclusionType]?.aboveList
+                                    },
+                                    defaultItemOptions: {
+                                        beforeLabel(): React.ReactNode {
                                             return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                                         fill="currentColor"
                                                         className="min-w-[18px] min-h-[18px] max-w-[18px] max-h-[18px] text-gray-250">
@@ -104,81 +198,14 @@ export const inclusionValueValidatorFieldsMap = (
                                                       d="m6.72 5.66 11.62 11.62A8.25 8.25 0 0 0 6.72 5.66Zm10.56 12.68L5.66 6.72a8.25 8.25 0 0 0 11.62 11.62ZM5.105 5.106c3.807-3.808 9.98-3.808 13.788 0 3.808 3.807 3.808 9.98 0 13.788-3.807 3.808-9.98 3.808-13.788 0-3.808-3.807-3.808-9.98 0-13.788Z"
                                                       clipRule="evenodd"/>
                                             </svg>
-
                                         }
-
-                                        return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                                    fill="currentColor"
-                                                    className="min-w-5 min-h-5 max-w-5 max-h-5 text-gray-250">
-                                            <path fillRule="evenodd"
-                                                  d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
-                                                  clipRule="evenodd"/>
-                                        </svg>
-                                    }
-                                },
-                            }
-                        },
-                        (typeof selectExtraFieldProps === 'function' ? selectExtraFieldProps(options) : selectExtraFieldProps) || {}
-                    );
-                },
-                fieldOptions: selectExtraFieldOptions
-            } as FieldItem<MultiSelectProps<any>, InclusionValueValidatorOptions>,
-
-        ],
-        [
-            {
-                id: 'enableExcludedSubsetValues',
-                wrap: Wrapped,
-                renderType: ({inclusionType, expectedValues, enableExcludedSubsetValues}) => {
-                    const supportsExcludingSubset = getSupportsExcludingSubset();
-                    return supportsExcludingSubset && inclusionType === 'allowed' && expectedValues.length && !enableExcludedSubsetValues && FieldType.Button;
-                },
-                fieldProps: {
-                    children: __('Exclude items...'),
-                    onClick: (updateField: UpdateField, onUpdate) => {
-                        updateField(true)
-                    }
-                }
-            }
-        ],
-        [
-            {
-                id: 'excludedSubsetValues',
-                title: __('Excluding items'),
-                renderType: ({inclusionType, excludedSubsetValues, enableExcludedSubsetValues}) => {
-                    const supportsExcludingSubset = getSupportsExcludingSubset();
-                    return (supportsExcludingSubset && enableExcludedSubsetValues && inclusionType === 'allowed' && FieldType.MultiSelect);
-                },
-                wrap: Wrapped,
-                fieldProps: (options: InclusionValueValidatorOptions) => {
-                    const excludedSubsetValuesField = getExcludedSubsetValuesField();
-                    return merge({
-                            SelectSearchProps: {
-                                placeholder: () => {
-                                    return excludedSubsetValuesField?.[options.inclusionType]?.placeholder
-                                },
+                                    },
+                                }
                             },
-                            SelectStateProps: {
-                                labels: {
-                                    above: excludedSubsetValuesField?.[options.inclusionType]?.aboveList
-                                },
-                                defaultItemOptions: {
-                                    beforeLabel(): React.ReactNode {
-                                        return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                                    fill="currentColor"
-                                                    className="min-w-[18px] min-h-[18px] max-w-[18px] max-h-[18px] text-gray-250">
-                                            <path fillRule="evenodd"
-                                                  d="m6.72 5.66 11.62 11.62A8.25 8.25 0 0 0 6.72 5.66Zm10.56 12.68L5.66 6.72a8.25 8.25 0 0 0 11.62 11.62ZM5.105 5.106c3.807-3.808 9.98-3.808 13.788 0 3.808 3.807 3.808 9.98 0 13.788-3.807 3.808-9.98 3.808-13.788 0-3.808-3.807-3.808-9.98 0-13.788Z"
-                                                  clipRule="evenodd"/>
-                                        </svg>
-                                    }
-                                },
-                            }
-                        },
-                        (typeof selectExtraFieldProps === 'function' ? selectExtraFieldProps(options) : selectExtraFieldProps) || {}
-                    );
-                }
-            } as FieldItem<MultiSelectProps<any>, InclusionValueValidatorOptions>,
-        ],
+                            (typeof selectExtraFieldProps === 'function' ? selectExtraFieldProps(options) : selectExtraFieldProps) || {}
+                        );
+                    }
+                } as FieldItem<MultiSelectProps<any>, InclusionValueValidatorOptions>,
+            ],*/]
     ].filter(field => Array.isArray(field) ? field.length : true);
 }

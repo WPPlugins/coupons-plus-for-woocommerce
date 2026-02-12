@@ -28,7 +28,7 @@ class ItemsSetToDiscount
      */
     public function canFillTheRequiredQuantity() : bool
     {
-        return $this->itemsSet->getTotalQuantity() >= $this->productToDiscount->getDiscountOptions()->quantity;
+        return $this->productToDiscount->getDiscountOptions()->canFillQuantity($this->itemsSet->getTotalQuantity());
     }
 
     public function canPartiallyFillTheRequiredQuantity() : bool
@@ -36,8 +36,9 @@ class ItemsSetToDiscount
         if (!$this->itemsSet->getTotalQuantity()) {
             return false;
         }
+
         // ok so the itemsset does have items!
-        return $this->itemsSet->getTotalQuantity() < $this->productToDiscount->getDiscountOptions()->quantity;
+        return $this->areMissing();
 
     }
 
@@ -50,6 +51,38 @@ class ItemsSetToDiscount
             return 0;
         }
 
-        return $this->productToDiscount->getDiscountOptions()->quantity - $this->itemsSet->getTotalQuantity();
+        if (is_int($this->productToDiscount->getDiscountOptions()->quantity)) {
+            // should be changed later to support more types
+            return $this->productToDiscount->getDiscountOptions()->quantity - $this->itemsSet->getTotalQuantity();
+        }
+        // again to be changed later
+        return 0;
+    }
+
+    public function getItemSetWithExactQuantityRequired(): ItemsSet
+    {
+        if ($this->canFillTheRequiredQuantity()) {
+            // only get the actual quantity needed for discounting
+            if (is_int($this->productToDiscount->getDiscountOptions()->quantity)) {
+                if ($this->itemsSet->getTotalQuantity() === $this->productToDiscount->getDiscountOptions()->quantity) {
+                    return $this->itemsSet;
+                }
+            } else {
+                // this is advanced, and so the quantity varies, for now we only support "any"
+                return $this->itemsSet;
+            }
+        }
+
+        return new ItemsSet([]);
+    }
+
+    public function areMissing(): bool
+    {
+        if (is_int($this->productToDiscount->getDiscountOptions()->quantity)) {
+            return $this->itemsSet->getTotalQuantity() < $this->productToDiscount->getDiscountOptions()->quantity;
+        }
+
+        // should be changed later to support more types
+        return false;
     }
 }

@@ -19,6 +19,7 @@ use CouponsPlus\App\Offers\OffersSet;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\App\Coupon\Tree\IgnorableCardsTestableGroup;
 use CouponsPlus\App\Conditions\BuiltIn\Filters\NumberOfItems;
+use CouponsPlus\App\Coupon\Tree\BranchSubsetSumTestableGroup;
 
 class ContextFromTestableGroupDataFactory
 {
@@ -59,11 +60,13 @@ class ContextFromTestableGroupDataFactory
                 /**
                  * Then the subset filters (NumberOfItems)
                  */
-                new TestableGroup(
-                    new IgnorableCardsTestableGroup(
-                        new SequentialTestableGroup
-                    ),
-                    $this->getSubsetFilters($testables)
+                new BranchSubsetSumTestableGroup(
+                    new TestableGroup(
+                        new IgnorableCardsTestableGroup(
+                            new SequentialTestableGroup
+                        ),
+                        $this->getSubsetFilters($testables)
+                    )
                 )
             ]
         );
@@ -123,20 +126,6 @@ class ContextFromTestableGroupDataFactory
         $subsets = $testables->filter(function(Filter $testable) {
             return $testable->isSubset();
         });
-
-        /*$hasQuantitySubset = (boolean) $subsets->find(function(Filter $testable) {
-            return $testable instanceof NumberOfItems;
-        });
-
-        if (!$hasQuantitySubset) {
-            // let's add a min quantity so that sorting can take place
-            $subsets->push(new NumberOfItems([
-                'quantity' => [
-                    'type' => 'minimum',
-                    'amount' => 1,
-                ]
-            ]));
-        }*/
 
         return $subsets;
     }

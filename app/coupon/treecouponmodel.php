@@ -6,6 +6,7 @@ use Throwable;
 use Exception;
 use CouponsPlus\App\Offers\OffersSet;
 use CouponsPlus\App\Conditions\ItemsSet;
+use CouponsPlus\App\Coupon\CartContentFingerprint;
 use CouponsPlus\App\Coupon\Tree\Data\AppData;
 use CouponsPlus\App\Coupon\Tree\TestableGroup;
 use CouponsPlus\App\Offers\OffersSetCollection;
@@ -14,6 +15,7 @@ use CouponsPlus\App\Coupon\Tree\Data\AppDataLoader;
 use CouponsPlus\App\Coupon\Tree\PassThroughTestableGroup;
 use CouponsPlus\App\Coupon\Tree\Finders\GroveOffersDataFinder;
 use CouponsPlus\App\Coupon\Tree\Factories\OfferSetsFromDataFactory;
+use CouponsPlus\App\Coupon\Tree\Factories\MultiOffersBranchNodeVirtualizer;
 use CouponsPlus\App\Coupon\Tree\Finders\ProductionGroveOffersDataFinderFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\ConditionFilterOrOfferFromDataFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\StandaloneProductionTestableGroupFactory;
@@ -34,6 +36,15 @@ class TreeCouponModel implements CouponModel
     /** @var TestableGroup */
     protected $predatesTestableGroup;
 
+    /** @var OffersSetCollection|OffersSet|null */
+    private $cachedOffers = null;
+    /** @var string */
+    private string $cachedOffersFingerprint = '';
+    /** @var bool|null */
+    private ?bool $cachedPreconditionsResult = null;
+    /** @var string */
+    private string $cachedPreconditionsFingerprint = '';
+
     public function __construct(Coupon $coupon)
     {
         $appDataLoader = new AppDataLoader($coupon->getClassic());
@@ -43,7 +54,6 @@ class TreeCouponModel implements CouponModel
         $this->groveSourceJson = $this->appData->grove->getSource();
 
         (object) $groveOffersDataFinderFactory = new ProductionGroveOffersDataFinderFactory($coupon->getClassic());
-
         try {
             $this->groveOffersDataFinder = $groveOffersDataFinderFactory->create($this->groveSourceJson, $this->appData->partialRelations->getSource(), $this->appData->version);
         } catch (Throwable $e) {
@@ -69,6 +79,14 @@ class TreeCouponModel implements CouponModel
 
     public function isValid(): bool
     {
+        /**
+         * if we are adding products, the engine is shut off until we have added all products,
+         * so pass this **IF** this was already added to the cart so as to 'freeze' the state until the engine is re-run after the final product is added
+         */
+        if ($this->isFrozen()) {
+            return true;
+        }
+
         /** @var OffersSetCollection */
         (object) $offers = $this->getOffers();
 
@@ -80,16 +98,29 @@ class TreeCouponModel implements CouponModel
      */
     public function getOffers()
     {
+        if ($this->isFrozen()) {
+            return new OffersSet([]);
+        }
+
         if (!$this->precondtionsPassed()) {
             return new OffersSet([]);
+        }
+
+        $currentFingerprint = CartContentFingerprint::generate();
+
+        if ($this->cachedOffers !== null && $this->cachedOffersFingerprint === $currentFingerprint) {
+            return $this->cachedOffers;
         }
 
         (object) $offerSetsFromDataFactory = new OfferSetsFromDataFactory(
             new ConditionFilterOrOfferFromDataFactory($this->coupon->getClassic())
         );            
 
-        return $offerSetsFromDataFactory->create($this->findOffersData());
-    } 
+        $this->cachedOffers = $offerSetsFromDataFactory->create($this->findOffersData());
+        $this->cachedOffersFingerprint = $currentFingerprint;
+
+        return $this->cachedOffers;
+    }
 
     protected function getPreconditions() : TestableGroup
     {
@@ -98,17 +129,44 @@ class TreeCouponModel implements CouponModel
 
     public function precondtionsPassed() : bool
     {
+        $currentFingerprint = CartContentFingerprint::generate();
+
+        if ($this->cachedPreconditionsResult !== null && $this->cachedPreconditionsFingerprint === $currentFingerprint) {
+            return $this->cachedPreconditionsResult;
+        }
+
         $allCartItems = ItemsSet::createFromAllCartItems();
 
-        return $this->preconditionsTestableGroup->filterSet($allCartItems)->isValid() &&
+        $this->cachedPreconditionsResult = $this->preconditionsTestableGroup->filterSet($allCartItems)->isValid() &&
             $this->predatesTestableGroup->filterSet($allCartItems)->isValid();
+        $this->cachedPreconditionsFingerprint = $currentFingerprint;
+
+        return $this->cachedPreconditionsResult;
     }
 
     protected function findOffersData() : OffersSetCollection
     {
         return $this->groveOffersDataFinder->findOffers(ItemsSet::createFromAllCartItems());
     }
-    
+
+    /**
+     * Get offers evaluated against order items instead of cart items.
+     * Used when applying coupons in admin order editing context.
+     */
+    public function getOffersForOrder(\WC_Order $order): \CouponsPlus\App\Offers\Abilities\Offers
+    {
+        $orderItemsSet = ItemsSet::createFromOrderItems($order);
+
+        // Skip preconditions for order context - the coupon was already validated when originally applied
+        (object) $offerSetsFromDataFactory = new OfferSetsFromDataFactory(
+            new ConditionFilterOrOfferFromDataFactory($this->coupon->getClassic())
+        );
+
+        return $offerSetsFromDataFactory->create(
+            $this->groveOffersDataFinder->findOffers($orderItemsSet)
+        );
+    }
+
     protected function getRawGroveData() : array
     {
         return json_decode($this->getGroveSource()) ?: [];
@@ -117,5 +175,24 @@ class TreeCouponModel implements CouponModel
     protected function getGroveSource() : string
     {
         return $this->groveSourceJson;
+    }
+
+    /**
+     * @return bool
+     */
+    private function isFrozen(): bool
+    {
+        return GroveOffersDataFinder::isShutOff() && $this->coupon->isInCart();
+    }
+
+    /**
+     * Clears all cached results. Useful for testing.
+     */
+    public function clearCache(): void
+    {
+        $this->cachedOffers = null;
+        $this->cachedOffersFingerprint = '';
+        $this->cachedPreconditionsResult = null;
+        $this->cachedPreconditionsFingerprint = '';
     }
 }

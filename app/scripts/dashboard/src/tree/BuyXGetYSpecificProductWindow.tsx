@@ -10,6 +10,8 @@ import {MultiSelect} from "./fields/MultiSelect";
 import {BuyXGetYSpecificProductConfigFields} from "./BuyXGetYSpecificProductConfigFields";
 import {data} from "autoprefixer";
 import {merge} from "lodash";
+import {useOpenPopupsCount} from "./hooks";
+import {getPopupStackDimensionCalculators} from "./ulitilies";
 
 export type BuyXGetYSpecificProductWindowProps = {
 }
@@ -18,7 +20,8 @@ export const BuyXGetYSpecificProductWindow: FC<BuyXGetYSpecificProductWindowProp
     const [windowContext, setWindowContext] = useAtom(BuyXGetYSpecificProductWindowStateAtom)
     const dataRef = useRef<object>(windowContext?.data || {});
     const [canSave, setCanSave] = useState(false);
-
+    const popupsCount = useOpenPopupsCount()
+    const stackDimensions = getPopupStackDimensionCalculators( popupsCount)
     let isOpen = !!windowContext;
 
     let mode: 'new' | 'edit' = 'new'
@@ -65,6 +68,8 @@ export const BuyXGetYSpecificProductWindow: FC<BuyXGetYSpecificProductWindowProp
                                     defaultScreenId={1}
                                     setCurrentScreenId={() => {}}
                                     onClose={() => setWindowContext(null)}
+                                    customTop={stackDimensions.top}
+                                    customWidth={stackDimensions.width}
             />
     }
 }

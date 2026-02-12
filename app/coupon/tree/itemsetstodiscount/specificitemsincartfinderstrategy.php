@@ -31,10 +31,9 @@ class SpecificItemsInCartFinderStrategy implements ItemsInCartFinderStrategy
 
     public function map(): array
     {
-        return  [
+        return  array_merge([
             'id' => Types::INTEGER(),
             'isVariable' => Types::BOOLEAN(),
-            'quantity' => Types::INTEGER()->withDefault(1),
             'discount' => [
                 'type' => Types::STRING()->withDefault('free')->allowed(['free' ,'percentage' ,'amount' ,'fixed-price']),
                 'amount' => Types::FLOAT()
@@ -42,6 +41,24 @@ class SpecificItemsInCartFinderStrategy implements ItemsInCartFinderStrategy
             'missingItemsInCart' => [
                 'mode' => Types::STRING()->withDefault('auto-add')->allowed(['auto-add' ,'manual-add'])
             ]
+        ], static::getQuantityOptions());
+    }
+
+    public static function getQuantityOptions(): array
+    {
+        return [
+            'quantity' => Types::INTEGER()->withDefault(1),
+            'qtyType' => Types::STRING()->withDefault('simple')->allowed([
+                 'simple', // this is the default 'quantity' and is always 1
+                 'advanced' // this one is the "qty", it was added later after the initial implementation hence the disparate quantity vs qty
+             ]),
+            'qty' => [
+                'type' => Types::STRING()->withDefault('any')->allowed([
+                                                                              'any',
+                                                                              // soon: fixed, min, max, range
+                                                                          ]),
+                'amount' => Types::INTEGER()->withDefault(1)
+            ],
         ];
     }
 
@@ -69,7 +86,7 @@ class SpecificItemsInCartFinderStrategy implements ItemsInCartFinderStrategy
                 new ProductDiscountOptions(
                     new StringManager($data->discount->type),
                     $data->discount->amount,
-                    $data->quantity
+                    $data->qtyType->is('simple')? $data->quantity : $data->qty
                 ),
                 $data->isVariable,
                 new CartActions([

@@ -9,6 +9,7 @@ use CouponsPlus\App\Quantities\AmountValidator;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use CouponsPlus\App\Offers\CouponItemDiscountAmount;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 use CouponsPlus\App\Coupon\Tree\Factories\StandaloneProductionTestableGroupFactory;
 
 /**

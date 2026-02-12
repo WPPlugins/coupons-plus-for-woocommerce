@@ -3,7 +3,7 @@ import {useAtomValue} from "jotai";
 import {PermissionToLoadPresetsAtom} from "../atoms";
 import {__} from "../../globals";
 import {updatePreference} from "./preferences/preferences";
-import {useTreeDashboardAvailableDimensions} from "../hooks";
+import {useIsMobile, useTreeDashboardAvailableDimensions} from "../hooks";
 import {Tabs} from "../fields/tabs";
 import classNames from "classnames";
 import {motion, AnimatePresence} from "framer-motion";
@@ -16,17 +16,28 @@ export type TreePreferencesProps = {
 
 export const TreePreferences: FC<TreePreferencesProps> = ({}) => {
     const {leftOffset, rightOffset, edgeOffset} = useTreeDashboardAvailableDimensions()
+    const isMobile = useIsMobile()
     const connectPermissionEnabled = useAtomValue(PermissionToLoadPresetsAtom)
     const [preferenceLoading, setPreferenceLoading] = React.useState<boolean>(false);
 
-    return <div className={'w-full h-full relative overflow-y-scroll flex flex-col items-center'} style={{
-        paddingLeft: leftOffset,
-        paddingRight: rightOffset,
-        paddingTop: edgeOffset + 120,
+    // Mobile-friendly padding values
+    const mobilePaddingLeft = 16
+    const mobilePaddingRight = 16
+    const mobilePaddingTop = edgeOffset + 80  // Account for mobile top bar
+
+    return <div className={classNames('w-full h-full relative overflow-y-scroll flex flex-col items-center', {
+        'bg-white': isMobile,
+    })} style={{
+        paddingLeft: isMobile ? mobilePaddingLeft : leftOffset,
+        paddingRight: isMobile ? mobilePaddingRight : rightOffset,
+        paddingTop: isMobile ? mobilePaddingTop : (edgeOffset + 120),
+        paddingBottom: isMobile ? 100 : 0,  // Account for mobile bottom nav
     }}>
-        <EmulatedCrossBackground gap={25} size={8} opacity={0.6}/>
-        <SolidOverlayGradient leftOffset={leftOffset} rightOffset={rightOffset} />
-        <div className="relative z-20 px-5 py-4 border-[2px] border-gray-150 rounded-1 max-w-120 w-full space-y-7">
+        {!isMobile && <EmulatedCrossBackground gap={25} size={8} opacity={0.6}/>}
+        {!isMobile && <SolidOverlayGradient leftOffset={leftOffset} rightOffset={rightOffset} />}
+        <div className={classNames("relative z-20 px-5 py-4 border-[2px] border-gray-150 rounded-1 w-full space-y-7", {
+            'max-w-120': !isMobile,
+        })}>
             <div className="space-y-3">
                 <div className="flex items-center gap-3">
                     <div

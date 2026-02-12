@@ -9,7 +9,7 @@ import {NumberInput, NumberInputProps} from "./fields/NumberInput";
 import {getNumberContainerClasses} from "./fields/NumberFieldUtils";
 import {Tabs} from "./fields/tabs";
 import {mapFromMeta} from "./fields/TabHelpers";
-import {BuyXGetXOptions, ProductDiscountOptions} from "./cards/BuyXGetX";
+import {BuyXGetXOptions, ProductDiscountOptions, qtyType} from "./cards/BuyXGetX";
 import {BuyXGetYSpecificProductWindowContextData} from "./atoms";
 
 export type BuyXGetYSpecificProductConfigFieldsProps = {
@@ -17,14 +17,34 @@ export type BuyXGetYSpecificProductConfigFieldsProps = {
     onDataModified: (data: Required<Pick<BuyXGetYSpecificProductWindowContextData, 'data'>>['data']) => void
 }
 
+const qtyTypesOptions = [
+    {
+        id: 'simple',
+        value: 'simple',
+        label: __('Fixed Qty.'),
+    },
+    {
+        id: 'advanced',
+        value: 'advanced',
+        label: __('Any Qty.'),
+    }
+]
+
 export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConfigFieldsProps> = ({context, onDataModified}) => {
     const [productId, setProductId] = useState<string | null>(context?.data?.id ?? null);
     const [isVariable, setIsVariable] = useState<boolean>(context?.data?.isVariable ?? false);
     const [quantity, setQuantity] = useState<number>(context?.data?.quantity ?? 1);
+    const [qtyType, setQtyType] = useState<qtyType>(context?.data?.qtyType ?? 'simple');
     const [discountType, setDiscountType] = useState<BuyXGetXOptions['discount']['type']>(context?.data?.discount?.type ?? 'free');
     const [discountAmount, setDiscountAmount] = useState<number>(context?.data?.discount?.amount ?? 100);
     const [notInCartMode, setNotInCartMode] = useState<BuyXGetXOptions['missingItemsInCart']['mode']>(context?.data?.missingItemsInCart.mode ?? 'auto-add');
 
+    useEffect(() => {
+        // when type changes to advanced, change apply mode to manual
+        if (qtyType === 'advanced' && notInCartMode !== 'manual-add') {
+            setNotInCartMode('manual-add');
+        }
+    }, [qtyType])
     useEffect(() => {
         onDataModified({
             ...(context?.data || {}),
@@ -32,6 +52,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
             id: productId,
             isVariable,
             quantity,
+            qtyType,
             discount: {
                 type: discountType,
                 amount: discountAmount
@@ -40,7 +61,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
                 mode: notInCartMode
             }
         })
-    }, [productId, isVariable, quantity, discountType, discountAmount, notInCartMode])
+    }, [productId, isVariable, quantity, discountType, discountAmount, notInCartMode, qtyType])
 
     let inputtype = ({
         free: 'free',
@@ -71,8 +92,26 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
                                  value={quantity}
                                  onChange={setQuantity}
                                  fieldType={'text'}
+                                 type={qtyType == 'advanced' ? 'custom' : undefined}
+                                 customRenderer={<div className={"flex flex-col gap-0 items-center"}>
+                                     <div className={'--text-gray-400'}>{__('1+')}</div>
+                                     {qtyType === 'advanced' && <p className="text-smaller-2 text-gray-350 mt-0">{__('Manually only')}</p>}
+                                 </div>}
+                                 input={{
+                                     top:() => <div className="">
+                                         <MultiSelectSearch size={'small'}
+                                                                     style={'transparent-gray'}
+                                                                     options={qtyTypesOptions}
+                                                                     selectedValue={qtyType}
+                                                                     onSelectedValue={({id}) => {
+                                                                         setQtyType(id as qtyType)
+                                                                     }}
+                                        />
+                                     </div>
+
+                                 }}
                                  labels={{
-                                     top: __('Quantity'),
+                                     //top: __('Quantity'),
                                  }}
                     />
                 </div>
@@ -102,6 +141,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
                 <h2 className={'text-3x text-gray-700'}>{__('When these items aren\'t in the cart')}</h2>
                 <Tabs selectedTabId={notInCartMode} onTabSelect={setNotInCartMode}
                       tabs={mapFromMeta(CouponsPlus.components.offers.BuyXGetX.fields.missingItemsInCart.mode.meta)}
+                      disabledTabs={qtyType === 'advanced' ? ['auto-add'] : []}
                       direction={'vertical'} dimUnselected={true}/>
             </div>
         </div>}

@@ -3,15 +3,24 @@ import React from "react";
 import {iconWithClassName} from "../IconWithClassName";
 import {CardRenderer} from "../CardRenderers";
 import {__} from "../../globals";
-import {usingOfferOptions} from "./CardHelpers";
+import {usingOfferOptions, withPrefix} from "./CardHelpers";
 import {FieldType} from "../fields";
 import {NumberProps} from "../fields/Number";
 import {ComponentCategory} from "../components";
 import {CardItemSecondaryValue} from "../CardItemSecondaryValue";
 import {DiscountValue} from "./DiscountValue";
 import {ListItem} from "./ListItem";
+import {BaseOfferOptions} from "./OfferTypes";
+import {RepeatingLabel} from "./Recusrive";
 
+export type qtyType = 'simple' | 'advanced'
 export type ProductDiscountOptions = {
+    // new added in 1.1
+    qtyType: qtyType,
+    "qty": {
+        "type": "any", // currently only 'any' is supported
+        "amount": 1 // this is a placeholder for future advanced types
+    },
     quantity: number,
     discount: {
         type: 'free' | 'percentage' | 'amount' | 'fixed-price',
@@ -20,7 +29,7 @@ export type ProductDiscountOptions = {
     missingItemsInCart: {
         mode: 'auto-add' | 'manual-add'
     }
-}
+} & BaseOfferOptions
 // Safe interpolation utility to inject JSX elements into translated templates like __('{1} for {2}')
 // Only replaces exact numeric placeholder tokens; other text stays as plain text nodes.
 const interpolateElements = (template: string, replacements: Record<number, React.ReactNode>): React.ReactNode[] => {
@@ -41,7 +50,7 @@ export type BuyXGetXOptions = ProductDiscountOptions & {
     quantityType: 'fixed' | 'duplicate',
     missingItemsInCart: {
         mode: 'auto-add' | 'manual-add'
-    }
+    },
 }
 export const type = 'BuyXGetX'
 export const BuyXGetXMeta: ComponentMeta = {
@@ -49,6 +58,8 @@ export const BuyXGetXMeta: ComponentMeta = {
     type: 'offers',
     fieldsTitlePrefix: false,
     category: ComponentCategory.BOGO,
+    listTitle: withPrefix(__('BOGO:')),
+    titlePrefix: <span className={'text-gray-450'}>{__('BOGO:')}</span>,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -126,7 +137,7 @@ export const BuyXGetXMeta: ComponentMeta = {
     fieldsNotes: ({options}) => options.quantityType === 'fixed' ? [
         __('This offer uses the filtered items as the qualifier for the offer. This means the items matching your filters are what a customer must buy to unlock the offer, and they will not be discounted themselves. The discount will be applied to the cheapest additional items of the same type in the cart.'),
         __('For example: If you create a "Buy 1, Get 1 Free" offer for Category A. If a customer adds just one $25 shirt from this category, the offer will automatically add a second, identical $25 shirt to the cart and make it free. However, if the customer manually adds 2 qualifying shirts before applying the coupon, no extra item will be added and the discount will be applied to the cheapest'),
-        __('Setting a quantity in your filters is required for this offer')
+        /*__('Setting a quantity in your filters is required for this offer')*/
     ] : []
 }
 
@@ -167,8 +178,8 @@ export const BuyXGetXRenderer: CardRenderer = {
         </div>
 
     }),
-    OutsideComputedValue: usingOfferOptions<BuyXGetXOptions>(({quantityType, quantity, discount, missingItemsInCart}, {color,}) => {
-        return <ul className={`max-w-[160px] text-smaller-1 leading-3 text-gray-600
+    OutsideComputedValue: usingOfferOptions<BuyXGetXOptions>(({quantityType, quantity, discount, missingItemsInCart, __BASE__: {isRecursive}}, {color,}) => {
+        return <ul className={`max-w-[140px] text-smaller-1 leading-3 text-gray-600
          px-2 py-1`}>
             {quantityType === 'fixed' && <ListItem>
                 {(quantity === 1 ? __('* extra item of the same product type') : __('* extra items of the same product type')).replace('*', quantity)}
@@ -180,6 +191,7 @@ export const BuyXGetXRenderer: CardRenderer = {
             <ListItem>
                 {missingItemsInCart.mode === 'auto-add' || quantityType === 'duplicate'? __('Automatically added.') : __('Manually added.')}
             </ListItem>
+            {isRecursive && <RepeatingLabel /> }
         </ul>
     }),
 }

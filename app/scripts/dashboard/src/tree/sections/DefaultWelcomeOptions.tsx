@@ -6,9 +6,9 @@ export type DefaultWelcomeOptionsProps = {
 }
 
 export const DefaultWelcomeOptions: FC<DefaultWelcomeOptionsProps> = () => {
-    return <>
+    return <div className="relative space-y-6 flex flex-col items-center justify-center w-full h-full">
         <div className={"flex flex-col items-center spayce-y-2"}>
-            <h1 className="text-7x text-gray-800 font-medium">{__('When the customer buys....')}</h1>
+            <h1 className="text-8x text-gray-800 font-medium ">{__('When the customer buys....')}</h1>
         </div>
         <svg width="78" height="79" viewBox="0 0 78 79" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path fill-rule="evenodd" clip-rule="evenodd"
@@ -121,5 +121,5 @@ export const DefaultWelcomeOptions: FC<DefaultWelcomeOptionsProps> = () => {
             </svg>
 
         </div>
-    </>
+    </div>
 }

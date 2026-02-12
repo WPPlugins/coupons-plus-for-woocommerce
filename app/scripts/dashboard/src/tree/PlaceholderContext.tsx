@@ -10,6 +10,7 @@ import {PopupWindowStateContext, TestablesPopupWindowStateAtom, TreeContextData}
 import {useSetAtom} from "jotai";
 import {TestablesSaver} from "./TestablesSaver";
 import {useOpenTestablesPopupWindow} from "./useOpenTestablesPopupWindow";
+import {getSuggestedScopeForTestable} from "./getSuggestedScopeForTestable";
 
 export type PlaceholderContextProps = {
     testableCompositeId: string
@@ -19,14 +20,19 @@ export const PlaceholderContext: FC<PlaceholderContextProps> = ({testableComposi
     const color = colors.gray
     const openTestablePopupWindow = useOpenTestablesPopupWindow();
 
-    return <div className={'relative w-[max-content] space-y-2 left-1/2 -translate-x-1/2'} onClick={() => {
+    return <div className={'relative w-[max-content] space-y-2 left-1/2 -translate-x-1/2'} onClick={async () => {
+        const suggestedScope = await getSuggestedScopeForTestable(testableCompositeId);
+
         const context = {
             id: 'context-placeholder',
             scope: 'tree-node',
             data: {
                 componentType: 'filter',
                 targetType: 'testableComposite',
-                targetId: testableCompositeId
+                targetId: testableCompositeId,
+                extraData: {
+                    suggestedScope,
+                }
             }
         } as PopupWindowStateContext<TreeContextData>
 

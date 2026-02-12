@@ -25,9 +25,7 @@ class OfferSetsFromDataFactory
                 return $this->offerFromDataFactory->create('offer', $offerData);
             })->asArray());
 
-            //found the bug! here need to set the itemsset directly beacuse we aint want to lose the state (steps and source)
-            // so for a quick fix, i'm going to have the state passed to the itemsset here but ideally i'd like to set it on the offerset itself
-
+            $offersSet->setOfferData($offersDataSet);
             $offersSet->getItemsSet()->setItems($offersDataSet->getItemsSet());
 
             return $offersSet;

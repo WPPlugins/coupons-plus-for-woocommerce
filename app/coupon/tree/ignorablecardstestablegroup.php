@@ -11,7 +11,7 @@ use function CouponsPlus\App\Coupon\Tree\TestableHooks\useExcludedTestableTypes;
 
 class IgnorableCardsTestableGroup extends FilterableGroupDecorator implements FilterableGroup
 {
-    public function filter(Collection $testables, ItemsSet $passsedItems): ItemsSet
+    public function filter(Collection $testables, ItemsSet $passedItems): ItemsSet
     {
         $testableTypesToIgnore = useExcludedTestableTypes();
 
@@ -19,6 +19,6 @@ class IgnorableCardsTestableGroup extends FilterableGroupDecorator implements Fi
             return !$testableTypesToIgnore->have($testable->getType());
         });
 
-        return $this->filterableGroup->filter($allowedTestables, $passsedItems);
+        return $this->filterableGroup->filter($allowedTestables, $passedItems);
     }
 }

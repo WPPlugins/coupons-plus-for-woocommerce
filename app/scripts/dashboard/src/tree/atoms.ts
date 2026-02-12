@@ -7,6 +7,7 @@ import {ReactFlowInstance} from "@xyflow/react";
 import mitt from "mitt";
 import {PreloadedDynamicValues} from "./export/ComponentExporterImporter";
 import {NotInCartNotification, ProductData} from "./cards/BuyXGetY";
+import {PopupWindowProps} from "../PopupWindow";
 
 export type Prettify<T> = {
     [K in keyof T]: Prettify<T[K]>;
@@ -33,6 +34,8 @@ export const leftSidebarWidthAtom = atom<number>(50 * 4) // this doesn't really 
 export const rightSidebarWidthAtom = atom<number>(0)
 export const sidebarEdgeOffsetAtom = atom<number>(3 * 4) // again, doesn't change either but its here for consistency
 export const FloatingHeaderHeightAtom = atom<number>(9 * 4) // again currently doesn't change but its here for consistency and for future use because this might become dynamic so might as well start with an atom
+export const MobileSidebarOpenAtom = atom<boolean>(false)
+export const MobileOptionsPanelOpenAtom = atom<boolean>(false)
 export const CurrentDashboardSectionIdAtom = atom<TreeDashboardSection>(TreeDashboardSection.Offers)
 
 export const mainReactFlowInstanceAtom = atom<ReactFlowInstance | null>(null)
@@ -82,11 +85,20 @@ export type TreeContextData = Prettify<{
         supportedComponents?: string[], // eg: Categories.id, Brands.id, etc
         unsupportedComponents?: string[], // eg: Categories.id, Brands.id, etc
         supportsMultipleComponents?: boolean, // default is true
+        suggestedScopeExperienceSelector?: boolean,
+        suggested?: {
+            type: 'category' | 'component', // a whole category, 'like' BOGO or a specific component like 'BuyXGetY'
+            id: string, // possibly in the future that multiple ids can be supported
+        }
+        extraData?: any,
+        showTabs?: boolean,
         mainWindow?: {
             title?: string,
             description?: string,
         },
         onClose?: PopupWindowsState['onClose'],
+        top?: PopupWindowProps['customTop'],
+        width?: PopupWindowProps['customWidth']
     }
     &
     (
@@ -115,12 +127,13 @@ export type TreeContextData = Prettify<{
                 targetId: string, // an existing testable id because mode is 'edit',
             }))
         )>;
-export type PopupWindowsState = {
+export type PopupWindowsState<ExtraData = any> = {
     context: PopupWindowStateContext<TreeContextData>,
     onClose: (data: {
         status: 'success' | 'fail',
         components: ComponentRuntimeDataWithParentType[],
-        componentType: ComponentDataType
+        componentType: ComponentDataType,
+        extraData?: ExtraData,
     }) => void
 }
 export const TestablesPopupWindowsAtom = atom<PopupWindowsState[]>([/*{
@@ -180,9 +193,22 @@ export const getDefaultClosedPopupWindowState = <ContextType = SelectActionConte
     }
 }))
 
+export const getDefaultClosedExamplesPopupWindowState = (): PopupWindowState<ExamplesContext> => cloneDeep(({
+    isOpen: false, //false
+    context: {
+        id: ''
+    }
+}))
+
 export const SelectActionPopupWindowStateAtom = atom<PopupWindowState<SelectActionContext>>(
     getDefaultClosedPopupWindowState()
 )
+
+export type ExamplesContext = {
+    id: string
+}
+
+export const ExamplesPopupWindowStateAtom = atom<PopupWindowState<ExamplesContext>>(getDefaultClosedExamplesPopupWindowState())
 
 export const AddNewTreePopupWindowIsOpen = atom<boolean>(false)
 export type GetYProductDataToSave = Omit<BuyXGetYSpecificProductWindowContextData, 'onClose'>;

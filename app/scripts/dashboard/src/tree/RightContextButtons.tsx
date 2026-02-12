@@ -1,15 +1,16 @@
-import React, {FC, useLayoutEffect, useRef, useState} from "react";
+import React, {FC, useEffect, useLayoutEffect, useRef, useState} from "react";
 import {__} from "../globals";
 import {RightContextButton, RightContextButtonProps} from "./RightContextButton";
 import {TestableCompositeData} from "./store";
-import {useChildrenIds, useNodeData, useParentId} from "./testables";
+import {useChildrenIds} from "./testables";
 import classNames from "classnames";
-import {useMeasure} from "react-use";
 import {ColorOption} from "./Color";
-import {PopupWindowStateContext, TestablesPopupWindowStateAtom, TreeContextData} from "./atoms";
-import {useSetAtom} from "jotai";
+import {PopupWindowStateContext, TreeContextData} from "./atoms";
 import {TestablesSaver} from "./TestablesSaver";
 import {useOpenTestablesPopupWindow} from "./useOpenTestablesPopupWindow";
+import {getSuggestedScopeForTestable, useSuggestedScopeForTestableId} from "./getSuggestedScopeForTestable";
+import type {TreeNode} from "./TreeNode";
+import {SuggestedWrapper} from "./SuggestedWrapper";
 
 export type RightContextButtonsProps =
     ColorOption
@@ -36,12 +37,14 @@ export const RightContextButtons: FC<RightContextButtonsProps> = ({
     const ref = useRef<HTMLDivElement>(null);
     const [calculatedWidth, setCalculatedWidth] = useState<number | undefined>(undefined);
     const openTestablePopupWindow = useOpenTestablesPopupWindow();
+    const suggestedScope = useSuggestedScopeForTestableId(contextID)
 
     useLayoutEffect(() => {
         setCalculatedWidth(ref.current?.offsetWidth);
     }, [ref]);
 
     const openPopup = (type: TestableCompositeData['type']) => () => {
+
         const context = {
             id: 'context-right-button',
             scope: 'tree-node',
@@ -49,10 +52,12 @@ export const RightContextButtons: FC<RightContextButtonsProps> = ({
                 componentType: 'filter',
                 targetType: 'testableComposite',
                 targetId: contextID,
-                // @ts-ignore
                 groupType: type,
+                extraData: {
+                    suggestedScope,
+                }
             }
-        } as PopupWindowStateContext<TreeContextData>
+        } as unknown as PopupWindowStateContext<TreeContextData>
 
         openTestablePopupWindow({
             // @ts-ignore
@@ -90,13 +95,15 @@ export const RightContextButtons: FC<RightContextButtonsProps> = ({
                                 onRightButtonHoverStart={onRightButtonHoverStart}
                                 onRightButtonHoverEnd={onRightButtonHoverEnd}
             />
-            <RightContextButton type={'OR'}
-                                color={color}
-                                label={__('OR')}
-                                onClick={openPopup('OR')}
-                                onRightButtonHoverStart={onRightButtonHoverStart}
-                                onRightButtonHoverEnd={onRightButtonHoverEnd}
-            />
+            <SuggestedWrapper show={suggestedScope === 'or_inclusive'}>
+                <RightContextButton type={'OR'}
+                                    color={color}
+                                    label={__('OR')}
+                                    onClick={openPopup('OR')}
+                                    onRightButtonHoverStart={onRightButtonHoverStart}
+                                    onRightButtonHoverEnd={onRightButtonHoverEnd}
+                />
+            </SuggestedWrapper>
         </div>
     </div>;
 }

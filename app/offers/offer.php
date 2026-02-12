@@ -5,6 +5,7 @@ namespace CouponsPlus\App\Offers;
 use CouponsPlus\App\Conditions\CardExportableData;
 use CouponsPlus\App\Conditions\ItemsSet;
 use CouponsPlus\App\Coupon\Abilities\DashboardCard;
+use CouponsPlus\App\Coupon\ComponentOptionsRegistry;
 use CouponsPlus\App\Offers\Abilities\SchedulableOffer;
 use CouponsPlus\App\Offers\OffersRegistrator;
 use CouponsPlus\Original\Cache\MemoryCache;
@@ -14,10 +15,11 @@ use CouponsPlus\Original\Collections\MappedObject;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use WC_Cart;
 use WC_Coupon;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
+use CouponsPlus\App\Coupon\Tree\Abilities\OffersItemsSetResolvable;
 
 #[\AllowDynamicProperties]
-Abstract 
-Class Offer implements DashboardCard
+Abstract Class Offer implements DashboardCard
 {
     const ITEMS_SET_REQUIRED_ORDER = ''; // one of the below constants
     const ITEMS_SET_ORDER_CHEAPEST_FIRST = 'cheapest_first';
@@ -31,6 +33,10 @@ Class Offer implements DashboardCard
     protected string $id;
 
     abstract public static function getOptions() : Collection;
+
+    /**
+     * @param OfferItems $offerItems this one is for the ones that implement OffersItemsSetResolvable, I know I should have refactored the offers but i need to be pragmatic so redesigning and breaking stuff is not an option right now
+     */
     abstract public function apply(ItemsSet $itemsSet);
     abstract static public function getIconUrl() : string;
     public static function getNotes() : array { return []; }
@@ -42,13 +48,38 @@ Class Offer implements DashboardCard
         return static::TYPE;
     }
 
+    public static function supportsRecursion() : bool
+    {
+        return is_a(static::class, OffersItemsSetResolvable::class, true);
+    }
+
+    public static function getAllOptionsMap(): Collection
+    {
+        return static::getOptions()->concat([
+            '__BASE__' => [
+                'isRecursive' => Types::BOOLEAN()->withDefault(false)->meta([
+                    'booleanLabels' => [
+                        'false' => [
+                            'name' => __('Once per order', 'coupons-plus-for-woocommerce'),
+                            'description' => __('Apply the offer only once per order.', 'coupons-plus-for-woocommerce'),
+                        ],
+                        'true' => [
+                            'name' => __('Repeatedly', 'coupons-plus-for-woocommerce'),
+                            'description' => __('Apply the offer to as many eligible items as possible per order', 'coupons-plus-for-woocommerce'),
+                        ],
+                    ]
+                ]),
+            ]
+        ]);
+    }
+
     public static function createOptions($data) : MappedObject
     {
         (string) $Offer = OffersRegistrator::get()->all()->get(
             is_string($data)? json_decode($data)->type : $data->type
         );
 
-        (object) $offerJsonMapper = new JSONMapper($Offer::getOptions()->asArray());
+        (object) $offerJsonMapper = new JSONMapper($Offer::getAllOptionsMap()->asArray());
 
         return $offerJsonMapper->smartMap($data->options);
     }
@@ -76,9 +107,11 @@ Class Offer implements DashboardCard
     
     public function __construct(/*string|array*/ $options)
     {
-        (object) $JSONMapper = new JSONMapper($this->getOptions()->asArray());
-
-        $this->options = $JSONMapper->smartMap($options);
+        $this->options = ComponentOptionsRegistry::getInstance()->getOrCreate(
+            static::class,
+            $options,
+            static::getOptions()->asArray()
+        );
         $this->cache = new MemoryCache;
 
         $this->onOptionsLoaded();
@@ -127,9 +160,12 @@ Class Offer implements DashboardCard
 
     public static function exportDefault() : MappedObject
     {
-        (object) $offer = new static([]);
+        (object) $options = static::createOptions((object) [
+            'type' => static::TYPE,
+            'options' => []
+        ]);
 
-        return $offer->options;
+        return $options;
     }
 
     public function getLoadedOptions() : MappedObject

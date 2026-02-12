@@ -4,6 +4,7 @@ namespace CouponsPlus\App\Coupon;
 
 use CouponsPlus\App\Coupon\Coupon;
 use CouponsPlus\App\Coupon\CouponOffersTracker;
+use CouponsPlus\App\Coupon\CouponRegistry;
 use CouponsPlus\App\Coupon\Tree\Notifications\Notifications;
 use CouponsPlus\App\Coupon\Tree\Factories\CouponFromClassicCouponFactory;
 use CouponsPlus\App\Offers\OffersScheduler;
@@ -20,9 +21,21 @@ Class CouponsManager
 {
     protected $cache;
     protected $couponFactory;
+    protected bool $removingInvalidCoupons = false;
 
+    //const MANAGE_HOOK = 'woocommerce_coupon_get_items_to_validate';
     const MANAGE_HOOK = 'woocommerce_coupon_get_items_to_validate';
-    
+
+    public static function isLegacy(): bool
+    {
+        static $isLegacy = null;
+
+        if ($isLegacy === null) {
+            $isLegacy = apply_filters(Env::getWithPrefix('is_legacy_installation'), false);
+        }
+
+        return $isLegacy;
+    }
     public function __construct()
     {
         $this->cache = new MemoryCache;   
@@ -34,10 +47,11 @@ Class CouponsManager
     
     public function registerEvents()
     {
-        add_filter(static::MANAGE_HOOK, [$this, 'manage'], 10);
+        add_filter(static::MANAGE_HOOK, [$this, 'manage'], 10, 2);
         add_filter('woocommerce_cart_reset', [$this, 'onCartReset'], 10);
         add_action('woocommerce_before_calculate_totals', [$this, 'resetGlobalState'], 10);
         add_action('woocommerce_after_calculate_totals', [$this, 'autoApplyCoupons'], 10);
+        add_action('woocommerce_after_calculate_totals', [$this, 'removeInvalidCoupons'], 11);
         // add a post save action that resets the autoapply couons
         add_action('save_post', [$this, 'resetAutoAppliedCouponsCache'], 10, 3);
         add_action('woocommerce_coupon_is_valid', [$this, 'checkCouponIsValid'], 10, 3);
@@ -81,21 +95,40 @@ Class CouponsManager
         $this->couponOffersTracker->reset();   
     }
 
-    public function manage($items)
+    public function manage($items, \WC_Discounts $wcDiscounts = null)
     {
         /**
-         * This is only for the frontend
+         * Determine context: cart vs order
          */
-        if (is_admin()) {
-            return;
+        $object = $wcDiscounts ? $wcDiscounts->get_object() : null;
+        $isOrderContext = $object instanceof \WC_Order;
+
+        if ($isOrderContext) {
+            $this->dispatchToCouponsForOrder($object, $wcDiscounts);
+        } else {
+            $this->dispatchToCoupons();
         }
 
-        $this->dispatchToCoupons();
         return $items;
     }
-    
+
+    public function dispatchToCouponsForOrder(\WC_Order $order, \WC_Discounts $wcDiscounts)
+    {
+        /** @var \WC_Order_Item_Coupon $orderCoupon */
+        foreach ($order->get_coupons() as $orderCoupon) {
+            $couponCode = $orderCoupon->get_code();
+            $wcCoupon = new WC_Coupon($couponCode);
+            $coupon = $this->createCouponsPlusCoupon($wcCoupon);
+
+            if ($coupon->isCouponsPlusCoupon() && $coupon->hasConfigurationContent()) {
+                $coupon->applyOffersForOrder($order, $wcDiscounts, $this->offersScheduler);
+            }
+        }
+    }
+
     public function dispatchToCoupons()
     {
+        /** @var Coupon $coupon */
         foreach ($this->getAppliedCouponsPlusCoupons()->asArray() as $coupon) {
             $coupon->applyOffers($this->offersScheduler);
         }
@@ -130,6 +163,12 @@ Class CouponsManager
 
     public function removeInvalidCoupons()
     {
+        if ($this->removingInvalidCoupons) {
+            return;
+        }
+
+        $this->removingInvalidCoupons = true;
+
         (object) $invalidCoupons = function(Coupon $coupon) {
             return $coupon->isInvalid();  
         };
@@ -137,6 +176,8 @@ Class CouponsManager
         foreach ($this->getAppliedCouponsPlusCoupons()->filter($invalidCoupons)->asArray() as $invalidCoupon) {
             $invalidCoupon->removeCoupon();
         }
+
+        $this->removingInvalidCoupons = false;
     }
     
     protected function getAppliedCouponsPlusCoupons() : Collection
@@ -148,7 +189,7 @@ Class CouponsManager
 
     public function createCouponsPlusCoupon(WC_Coupon $WCCoupon) : Coupon 
     {
-        return $this->couponFactory->create($WCCoupon);
+        return CouponRegistry::getInstance()->get($WCCoupon);
     }
 
     protected function getCouponsToAutoApply() : Collection

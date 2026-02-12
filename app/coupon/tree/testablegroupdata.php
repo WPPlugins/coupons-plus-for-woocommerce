@@ -58,6 +58,11 @@ class TestableGroupData implements Abilities\TestableGroupData, JsonSerializable
         return $this->node;
     }
 
+    public function getId(): string
+    {
+        return (string) $this->id;
+    }
+
     public function getType(): StringManager
     {
         return $this->type;

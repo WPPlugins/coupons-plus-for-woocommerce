@@ -24,14 +24,17 @@ export class GroveExporter implements StoreExporter {
         })
     }
 
-    exportTreeNode = ({branchNode, testableNode}: TreeNode, target: ExportImportTarget) => {
+    exportTreeNode = ({branchNode, testableNode, suggestedScope}: TreeNode, target: ExportImportTarget) => {
         return {
             // @ts-ignore
             testable: testableNode.exportData(target, this),
             /**
              * Here we might need to change the branch type (I believe tiers aren't recognized as such in the backend, but let's get simple offers branch for now...)
              */
-            branch: branchNode.exportData(target, this)
+            branch: branchNode.exportData(target, this),
+            extraData: {
+                suggestedScope,
+            }
         };
     }
 }

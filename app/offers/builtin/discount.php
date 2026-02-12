@@ -10,6 +10,7 @@ use CouponsPlus\App\Coupon\CardData;
 use CouponsPlus\App\Coupon\TestableData;
 use CouponsPlus\App\Coupon\Tree\Abilities;
 use CouponsPlus\App\Coupon\Tree\Abilities\ErrorHandler;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 use CouponsPlus\App\Coupon\Tree\Sets\Factories\PriceSorterFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\ConditionFilterOrOfferFromDataFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\ContextFromTestableGroupDataFactory;

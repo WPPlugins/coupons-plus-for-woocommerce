@@ -2,6 +2,7 @@
 
 namespace CouponsPlus\App\Coupon;
 
+use WC_Cart;
 use Throwable;
 use CouponsPlus\App\Conditions\ItemsSet;
 use CouponsPlus\App\Coupon\Abilities\CouponModel;
@@ -21,6 +22,8 @@ Class Coupon
 {
     protected WC_Coupon $classicCoupon;
     protected CouponModel $couponModel;
+    public ?WC_Cart $cart;
+
     /**
      * Since instances of this class are instantiated in different parts of the code
      * *DO NOT* add events (like action hooks) in the constructor.
@@ -61,11 +64,12 @@ Class Coupon
 
     public function applyOffers(OffersScheduler $offersScheduler)
     {
-        if ($this->couponIsActive() && !$this->couponOffersTracker->haveBeenApplied($this)) {
-            (object) $offers = $this->getOffers();
-
+        if ($this->isInCart() && !$this->couponOffersTracker->haveBeenApplied($this)) {
             try {
+                (object) $offers = $this->getOffers();
+
                 $offers->apply($offersScheduler);
+
                 $this->couponOffersTracker->track($this, $offers);
             } catch (CartModifiedException $e) {
                 /**
@@ -82,6 +86,31 @@ Class Coupon
                 // just skip this
             }
         }
+    }
+
+    /**
+     * Apply offers in admin order editing context.
+     * This bypasses cart-based validation since we're working with an order.
+     */
+    public function applyOffersForOrder(\WC_Order $order, \WC_Discounts $wcDiscounts, OffersScheduler $offersScheduler)
+    {
+        try {
+            (object) $offers = $this->getOffersForOrder($order);
+
+            if ($offers->canBeApplied()) {
+                $offers->apply($offersScheduler);
+            }
+        } catch (\Throwable $e) {
+            // Silently fail in admin context to avoid breaking the order editor
+        }
+    }
+
+    /**
+     * Get offers evaluated against order items instead of cart items.
+     */
+    protected function getOffersForOrder(\WC_Order $order): Offers
+    {
+        return $this->couponModel->getOffersForOrder($order);
     }
 
     public function isInvalid(Offers $offers = null) : bool
@@ -139,7 +168,7 @@ Class Coupon
         return $this->couponModel->getOffers();
     }
 
-    protected function couponIsActive() : bool
+    public function isInCart() : bool
     {
         return in_array(
             $this->classicCoupon->get_code($context = 'edit'), 

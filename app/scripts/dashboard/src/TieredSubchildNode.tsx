@@ -11,6 +11,8 @@ import {Anchor, TestablePartial} from "./tree/store";
 import {PopupWindowStateContext, TreeContextData} from "./tree/atoms";
 import {TestablesSaver} from "./tree/TestablesSaver";
 import {useOpenTestablesPopupWindow} from "./tree/useOpenTestablesPopupWindow";
+import {__} from "./globals";
+import classNames from "classnames";
 
 export type TierSubchildNodeProps = {}
 
@@ -29,6 +31,7 @@ export const TieredSubchildNode: FC<TierSubchildNodeProps & NodeProps> = ({id}) 
         return null;
     }
     const baseTestable = testableNode.getTestable().getParent()
+    const canRenderFilteredItemsLabel = baseTestable?.getMode() === 'filter'
 
     return <NodeWithAnchors data={{
         sourceAnchor: branch.isTiered() ? {
@@ -77,5 +80,33 @@ export const TieredSubchildNode: FC<TierSubchildNodeProps & NodeProps> = ({id}) 
                       }}
             />
         </Card>
+        <div className={classNames('absolute', {
+            'top-1 right-0': !branch.isTiered(),
+            'left-1/2 -translate-x-1/2 pl-6 py-2': branch.isTiered(),
+        })}>
+            {canRenderFilteredItemsLabel && <div className={classNames('flex gap-[2px] text-purple-tint-50', {
+                'flex-row items-center translate-x-full pl-2': !branch.isTiered(),
+                'flex flex-col items-start': branch.isTiered(),
+            })}>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
+                     className="min-w-[10px] min-h-[10px] max-w-[10px] max-h-[10px]">
+                    <path
+                        d="M7.628 1.099a.75.75 0 0 1 .744 0l5.25 3a.75.75 0 0 1 0 1.302l-5.25 3a.75.75 0 0 1-.744 0l-5.25-3a.75.75 0 0 1 0-1.302l5.25-3Z"/>
+                    <path
+                        d="m2.57 7.24-.192.11a.75.75 0 0 0 0 1.302l5.25 3a.75.75 0 0 0 .744 0l5.25-3a.75.75 0 0 0 0-1.303l-.192-.11-4.314 2.465a2.25 2.25 0 0 1-2.232 0L2.57 7.239Z"/>
+                    <path
+                        d="m2.378 10.6.192-.11 4.314 2.464a2.25 2.25 0 0 0 2.232 0l4.314-2.465.192.11a.75.75 0 0 1 0 1.303l-5.25 3a.75.75 0 0 1-.744 0l-5.25-3a.75.75 0 0 1 0-1.303Z"/>
+                </svg>
+                {false && <p className={'text-smaller-1'}>{__('Filter items')}</p>}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
+                     className={classNames('h-3', {
+                         '-rotate-90': !branch.isTiered(),
+                     })}>
+                    <path fillRule="evenodd"
+                          d="M8 2a.75.75 0 0 1 .75.75v8.69l1.22-1.22a.75.75 0 1 1 1.06 1.06l-2.5 2.5a.75.75 0 0 1-1.06 0l-2.5-2.5a.75.75 0 1 1 1.06-1.06l1.22 1.22V2.75A.75.75 0 0 1 8 2Z"
+                          clipRule="evenodd"/>
+                </svg>
+            </div>
+            }        </div>
     </NodeWithAnchors>
 }

@@ -8,17 +8,20 @@ import {motion} from 'motion/react';
 import {__, CouponsPlus} from "../globals";
 import classNames from "classnames";
 import {nanoid} from "nanoid";
+import {useIsMobile} from "./hooks";
 
 export type TreeHeaderProps = {
 }
 
 export const TreeHeader: FC<TreeHeaderProps> = ({}) => {
     const edgeOffset = useAtomValue(sidebarEdgeOffsetAtom)
-    const [inputValue, setInputValue] = useState(CouponsPlus.state.code || '')
+    const [inputValue, setInputValue] = useState((CouponsPlus.state as any).code || '')
     const [, copyToClipboard] = useCopyToClipboard()
     const [isFocused, setIsFocused] = useState(false)
     const height = useAtomValue(FloatingHeaderHeightAtom)
     const inputRef = useRef<HTMLInputElement>(null);
+    const isMobile = useIsMobile()
+
     useEffect(() => {
         const wpInput = document.querySelector<HTMLInputElement>('input[name="post_title"]')
         if (wpInput) {
@@ -54,6 +57,11 @@ export const TreeHeader: FC<TreeHeaderProps> = ({}) => {
                 duration: 3000,
             })
         }
+    }
+
+    // Hide on mobile - the mobile view is handled in TreeSidebarRight
+    if (isMobile) {
+        return null
     }
 
 

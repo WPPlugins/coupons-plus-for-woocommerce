@@ -3,10 +3,9 @@
 namespace CouponsPlus\App\Coupon\Tree\TestableHooks;
 
 use CouponsPlus\Original\Collections\Collection;
+use CouponsPlus\App\Coupon\Tree\Abilities\Branch;
 use CouponsPlus\App\Coupon\Tree\Testable\ProtectedGlobalState;
 use CouponsPlus\App\Coupon\Tree\Sets\Abilities\ItemsSetSorterInterface;
-
-use function foo\func;
 
 /**
  * Why this? because we need to set a state once in a deeply nested tree.
@@ -48,6 +47,33 @@ function usingSorter(ItemsSetSorterInterface $itemsSetSorter, callable $callback
 function useItemsSetSorter() : ?ItemsSetSorterInterface
 {
     return ProtectedGlobalState::getInstance()->getData('items_set_sorter');
+}
+
+/**
+ *
+ *
+ * Currently supported by:
+ *  ItemsSet
+ *
+ * @template T
+ * @param ItemsSetSorterInterface $itemsSetSorter
+ * @param callable(): T $callback
+ * @return T
+ */
+function usingBranch(Branch $branch, callable $callback)
+{
+    $key = ProtectedGlobalState::getInstance()->addData('current_branch', $branch);
+
+    $result = $callback();
+
+    ProtectedGlobalState::getInstance()->removeData($key);
+
+    return $result;
+}
+
+function useBranch() : ?Branch
+{
+    return ProtectedGlobalState::getInstance()->getData('current_branch');
 }
 
 

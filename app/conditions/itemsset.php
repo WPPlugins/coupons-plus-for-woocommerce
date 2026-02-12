@@ -2,12 +2,15 @@
 
 namespace CouponsPlus\App\Conditions;
 
+use CouponsPlus\App\Coupon\CouponsManager;
 use CouponsPlus\App\Coupon\CartComponentsSet;
 use CouponsPlus\Original\Abilities\Comparable;
+use CouponsPlus\App\Offers\OffersSetCollection;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\App\Coupon\Tree\Cart\AutoAddedItem;
 use CouponsPlus\App\Coupon\Tree\Cart\AutoAddedItems;
 use CouponsPlus\App\Coupon\Tree\Sets\NoSpecialSorting;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 use CouponsPlus\App\Conditions\Abilities\TestableComposite;
 use CouponsPlus\App\Coupon\Tree\Sets\Abilities\ItemsSetSource;
 use CouponsPlus\App\Coupon\Tree\Sets\Abilities\HasItemsSetSorter;
@@ -27,14 +30,50 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
      * @internal Use getItemsSorter() method instead of accessing this property directly
      */
     protected ItemsSetSorterInterface $itemsSorter;
+    protected Collection $groupedItems;
+
+    public static function createFromArrayOfData(array $data): ItemsSet
+    {
+         return new static((new Collection($data))->map(static function(/*array|CartItem*/$cartItem) {
+            if ($cartItem instanceof CartItem) {
+                return $cartItem;
+            }
+
+            return new RealCartItem($cartItem);
+        })->asArray());
+    }
 
     public static function createFromAllCartItems() : ItemsSet
     {
-        $WooCartItems = WC()->cart->get_cart();
-        return new static($WooCartItems);
+        return static::createFromArrayOfData(WC()->cart->get_cart());
     }
 
     /**
+     * Create an ItemsSet from order items for admin order editing context.
+     */
+    public static function createFromOrderItems(\WC_Order $order): ItemsSet
+    {
+        $items = [];
+
+        /** @var \WC_Order_Item_Product $orderItem */
+        foreach ($order->get_items() as $orderItem) {
+            if (!$orderItem instanceof \WC_Order_Item_Product) {
+                continue;
+            }
+
+            $product = $orderItem->get_product();
+
+            if (!$product) {
+                continue;
+            }
+
+            $items[] = OrderItem::createFromOrderItem($orderItem);
+        }
+
+        return new static($items);
+    }
+
+    /** This is a todo method but its here so that when we implement it, the components that use it are ready
      * todo: this will exclude:
      *      -items in the pre-filters
      *      -items that have had a discount applied to them
@@ -42,13 +81,30 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
      */
     public static function createFromAllEligibleCartItems() : ItemsSet
     {
-        return new static(WC()->cart->get_cart());
+        // work in progress methd
+        return static::createFromAllCartItems();
+    }
+
+    /**
+     * This excludes all items that have been added to the offersset during offers discovery but
+     * discounts have not yet been applied.
+     */
+    public static function createFromAllEligibleCartItemsDuringDiscovery(): ItemsSet
+    {
+        (object) $allCartItems = static::createFromAllCartItems();
+
+        return $allCartItems->withoutCollectionOf(
+            OffersSetCollection::getRegisteredItemSetsToUse(),
+            'sum' // sum so that we do NOT union same items. so 1x product a and 2x product a will become 3x product a, because items used and discounted are different.
+        );
     }
 
     public function __construct(...$arguments)
     {
         $this->itemsSetSourcePath = new SequentialItemsSetSourcePath([]);
         $this->itemsSorter = new NoSpecialSorting();
+        $this->groupedItems = new Collection([]);
+
         //add_action('woocommerce_cart_item_removed', [$this, 'updateSet']);
         parent::__construct(...$arguments);
     }
@@ -102,8 +158,14 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
     public function getInitialItemsCollection(array $items) : Collection
     {
+        return new Collection($items);
+
         return (new Collection($items))->map(function(/*array|CartItem*/$cartItem) {
-            return $cartItem instanceof CartItem? $cartItem : new RealCartItem($cartItem);
+            if ($cartItem instanceof CartItem) {
+                return $cartItem;
+            }
+
+            return new RealCartItem($cartItem);
         });   
     }
 
@@ -113,11 +175,19 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     }
     
     /**
+     * DO NOT CHANGE THIS TO BE IMMUTABLE SINCE CODE USING THIS EXPECTS THE COLLECTION TO BE MUTABLE.
+     *
      * Gets all ***PUBLICLY*** available items
      * Private items (such as those added by ExtraProduct) are ***NOT*** RETURNED!
      */
     public function getItems() : Collection
     {
+        if (!CouponsManager::isLegacy()) {
+            return $this->items;
+        }
+        /**
+         * For bc with Coupons Plus 2-
+         */
         return $this->items->filter(function(CartItem $cartItem) : bool {
             if (class_exists(\CouponsPlusPro\App\Coupon\Components\Offers\ExtraProduct::class, true)) {
                 // only those added by the user and NOT by us.
@@ -132,33 +202,91 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
     public function without(ItemsSet $itemsSet) : ItemsSet
     {
-        (object) $splitItems = $this->splitAllItems()->getItems();
-        (object) $splitItemsToExclude = $itemsSet->splitAllItems()->getItems()->filter(function(CartItem $cartItem) : bool {
-            return $cartItem->canBeExcluded();
-        });
+        // Build a count map of quantities to exclude per cart key
+        $quantitiesToExcludeByKey = [];
+        foreach ($itemsSet->items->asArray() as $cartItem) {
+            if (!$cartItem->canBeExcluded()) {
+                continue;
+            }
+            $key = $cartItem->getState('key');
+            $quantitiesToExcludeByKey[$key] = ($quantitiesToExcludeByKey[$key] ?? 0) + $cartItem->getState('quantity');
+        }
 
-        foreach ($splitItemsToExclude->asArray() as $itemToExclude) {
-            (integer) $indexOfItemToExclude = $splitItems->findKey(function(CartItem $cartItem) use ($itemToExclude) : bool {
-                return $cartItem->isTheSameAs($itemToExclude);
-            });
+        // If nothing to exclude, return self
+        if (empty($quantitiesToExcludeByKey)) {
+            return $this;
+        }
 
-            if ($indexOfItemToExclude !== false) {
-                $splitItems->remove($indexOfItemToExclude);
+        // Process items without splitting - work directly with quantities
+        $remainingItems = [];
+        /** @var CartItem $cartItem */
+        foreach ($this->items->asArray() as $cartItem) {
+            $key = $cartItem->getState('key');
+            $itemQuantity = $cartItem->getState('quantity');
+
+            if (!isset($quantitiesToExcludeByKey[$key]) || $quantitiesToExcludeByKey[$key] <= 0) {
+                // Nothing to exclude for this key, keep entire item
+                $remainingItems[] = $cartItem;
+            } else {
+                $toExclude = $quantitiesToExcludeByKey[$key];
+
+                if ($toExclude >= $itemQuantity) {
+                    // Exclude entire item
+                    $quantitiesToExcludeByKey[$key] -= $itemQuantity;
+                    // Don't add to remainingItems
+                } else {
+                    // Partial exclusion - extract remaining quantity
+                    $remainingQuantity = $itemQuantity - $toExclude;
+                    $quantitiesToExcludeByKey[$key] = 0;
+                    $remainingItems[] = $cartItem->extract($remainingQuantity);
+                }
             }
         }
 
-        return $this->createNewSet($splitItems->asArray())->withVirtualItemsRolledBackIfPossible();
+        return $this->createNewSet($remainingItems);
     }
 
-    public function withoutCollectionOf(Collection $itemSetsToExclude) : ItemsSet
+    /**
+     * sum will take repeating items as unique.
+     *      eg: product a x 1 and product a x 2 will yield product a x 3
+     *          product b x 1 and product b x 1 will yield product b x 2
+     * union will take the max qty of repeating items.
+     *      eg: product a x 1 and product a x 2 will yield product a x 2
+     *          product b x 1 and product b x 1 will yield product b x 1
+     * @param 'sum'|'union' $operation
+     */
+    public function withoutCollectionOf(Collection $itemSetsToExclude, string $operation = 'sum') : ItemsSet
     {
-        (object) $itemsSet = $this->createNewSet($this->items->asArray());
+        if ($operation === 'sum') {
+            (object) $itemsSet = $this->createNewSet($this->items->asArray());
 
-        foreach ($itemSetsToExclude->asArray() as $itemSetToExclude) {
-            $itemsSet = $itemsSet->without($itemSetToExclude);
+            foreach ($itemSetsToExclude->asArray() as $itemSetToExclude) {
+                $itemsSet = $itemsSet->without($itemSetToExclude);
+            }
+
+            return $itemsSet;
         }
 
-        return $itemsSet;
+        /**
+         * Union operation, only take the max qty of a repeating item
+         */
+        (object) $ignorableItemsSets = $itemSetsToExclude;
+
+        // here union all the ignorable sets into one single set to prevent sum'ing overlapping items multiple times
+        // so product b x 1 and product b x 2 should yield the set with product b x 2 (highest qty) instead of product b x 3 (sum of qty's)
+        // and product c x 1 and product c x 1 should yield product c x 1, not product c x 2
+        /** @var ItemsSet $ignorableItemsSet */
+        foreach ($ignorableItemsSets->asArray() as $ignorableItemsSet) {
+            (object) $itemsToExclude = $ignorableItemsSet->getItems();
+
+            if (!isset($unionedItemsToExclude)) {
+                $unionedItemsToExclude = $ignorableItemsSet;
+            } else {
+                $unionedItemsToExclude = $unionedItemsToExclude->unionByMaxQuantity($ignorableItemsSet);
+            }
+        }
+
+        return $this->without($unionedItemsToExclude ?? new ItemsSet([]));
     }
 
     public function excludeItems(bool $canBeExcluded)
@@ -318,8 +446,12 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
             $this->addToSource($testableCompositeSourceToAdd);
         }
     }
-
     /**
+     * This method ERASES ALL THE PREVIOUS STATE IN PLACE FOR THE NEW ONE
+     * SOURCE PATH AND GROUPS WILL BE LOST IF PASSED AN ITEMSSET
+     *
+     * PRESERVES STATE IF PASSED AN ARRAY OF CART ITEMS
+     *
      * probably need to pass the state (source and path)
      */
     public function setItems(/*array|Collection|ItemsSet*/ $items)
@@ -509,6 +641,46 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
         });   
     }
 
+    public function getPendingItemsToAddToCart() : Collection
+    {
+        return $this->items->filter(function(CartItem $cartItem) : bool {;
+            return $cartItem instanceof PendingCartItem;
+        });
+    }
+
+    /**
+     * If we have two of the same spread across multiple pending cart items, we need to join them BY –SUM-
+     * So that we only add them once to the cart instead of multiple times.
+     * Because some offers might generate pending items for the same product multiple times.
+     * Eg 1 x product a, 1 x product a should become 2 x product a so that we only add it to the cart in one call instead of multiple to prevent unnecessary database calls AND cart recalculations for each addition.
+     */
+    public function getPendingItemsToAddToCartJoined() : Collection
+    {
+        (object) $pendingItems = $this->getPendingItemsToAddToCart();
+        (object) $joinedPendingItems = new Collection([]);
+
+        foreach ($pendingItems->asArray() as $pendingCartItem) {
+            (string) $key = $pendingCartItem->getState('key');
+
+            (object) $existingPendingCartItem = $joinedPendingItems->find(function(CartItem $cartItem) use ($key) : bool {
+                return $cartItem->getState('key') === $key;
+            });
+
+            if ($existingPendingCartItem) {
+                // already have one, sum em up
+                $existingPendingCartItem->setQuantity(
+                    $existingPendingCartItem->getQuantity() + $pendingCartItem->getQuantity()
+                );
+            } else {
+                // new one, just add it
+                $joinedPendingItems->push($pendingCartItem);
+            }
+        }
+
+        return $joinedPendingItems;
+    }
+
+
     public function setItemsSorter(ItemsSetSorterInterface $getItemsSorter)
     {
         $this->itemsSorter = $getItemsSorter;
@@ -524,7 +696,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     /** New experimental algorithm start **/
 
     /**
-     * Efficiently get items by quantity WITHOUT sorting.
+     * Efficiently get items by quantity with optional sorting.
      * Use this when items are already sorted or sorting is not needed.
      * Optimized to avoid unnecessary splitting and sorting operations.
      *
@@ -733,6 +905,59 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     }
 
     /**
+     * Union this set with another, taking maximum quantities for overlapping items.
+     */
+    public function unionByMaxQuantity(ItemsSet $itemsSetToUnion): ItemsSet
+    {
+        (object) $combinedItems = new Collection($this->items->asArray());
+
+        foreach ($itemsSetToUnion->getItems()->asArray() as $itemToUnion) {
+            (integer) $indexOfExistingItem = $combinedItems->findKey(function(CartItem $cartItem) use ($itemToUnion) : bool {
+                return $cartItem->belongsToTheSameLineItem($itemToUnion);
+            });
+
+            if ($combinedItems->get($indexOfExistingItem)) {
+                (object) $existingItem = $combinedItems->get($indexOfExistingItem);
+
+                if ($itemToUnion->getState('quantity') > $existingItem->getState('quantity')) {
+                    $combinedItems->set($indexOfExistingItem, $itemToUnion);
+                }
+            } else {
+                $combinedItems->push(clone $itemToUnion);
+            }
+        }
+
+        return $this->createNewSet($combinedItems->asArray());
+    }
+
+    public function addGroup(ItemsSet $items): void
+    {
+        $this->groupedItems->push($items);
+    }
+
+    public function getGroups() : Collection
+    {
+        return clone $this->groupedItems;
+    }
+
+    public function haveAny(): bool
+    {
+        return $this->getItems()->haveAny();
+    }
+
+    /**
+     * Gets all items in this set that are in the cart (e.g.: no pending)
+     */
+    public function getExistingItems(): ItemsSet
+    {
+        return $this->createNewSet(
+            $this->getItems()->filter(function(CartItem $cartItem) : bool {
+                return !$cartItem instanceof PendingCartItem;
+            })->asArray()
+        );
+    }
+
+    /**
      * Get line items sorted by price using the internal sorter.
      * This avoids splitting items and works directly with line items.
      */
@@ -768,6 +993,17 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
         return strpos($sorterClass, 'MostExpensive') !== false ||
                strpos($sorterClass, 'Descending') !== false;
     }
-
     /** New experimental algorithm end **/
+
+    public function setOfferItems(OfferItems $offerItems)
+    {
+        $this->offerItems = $offerItems;
+    }
+    /***
+     * uGH, I HATE THIS ONE BUT KET ME SEE IF THIS WORKS AND IF SO ILL REFACTOR IT
+     */
+    public function getOfferItems()
+    {
+    return $this->offerItems ?? new OfferItems($this);
+    }
 }

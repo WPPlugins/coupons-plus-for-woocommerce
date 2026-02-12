@@ -3,16 +3,16 @@ import React from "react";
 import {iconWithClassName} from "../IconWithClassName";
 import {CardRenderer} from "../CardRenderers";
 import {__} from "../../globals";
-import {usingOfferOptions, usingTestableOptions} from "./CardHelpers";
+import {usingOfferOptions} from "./CardHelpers";
 import {FieldType} from "../fields";
 import {NumberProps} from "../fields/Number";
-import {CardItemSecondaryValue} from "../CardItemSecondaryValue";
 import {renderCurrencyValue} from "../fields/helpers";
-import classNames from "classnames";
 import {OfferCardContent} from "./OfferCardContent";
+import {BaseOfferOptions} from "./OfferTypes";
+import {RepeatingLabel} from "./Recusrive";
 
 
-export type BundlePriceOptions = {
+export type BundlePriceOptions = BaseOfferOptions & {
     amount: number
 }
 
@@ -57,4 +57,10 @@ export const BundlePriceRenderer: CardRenderer = {
             </div>}
         </OfferCardContent>
     }),
+    OutsideComputedValue: usingOfferOptions<BundlePriceOptions>(({__BASE__: {isRecursive}}, {color,}) => {
+        return <ul className={`max-w-[160px] text-smaller-1 leading-3 text-gray-600
+         px-2 py-1`}>
+            {isRecursive && <RepeatingLabel /> }
+        </ul>
+    })
 }

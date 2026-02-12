@@ -79,6 +79,7 @@ export class TreeNodeFactory {
             new MemoryBranchNode(nestedTreeNodeDataWithIds.branch, this.offers, this.testables),
             this.grove,
             nestedTreeNodeDataWithIds.id,
+            nestedTreeNodeData.extraData
         );
     }
 

@@ -61,6 +61,12 @@ export type DiscountOptions = {
 export const DiscountMeta: ComponentMeta = {
     id: 'Discount',
     type: 'offers',
+    description: ({suggestedScope}) => {
+        if(suggestedScope === 'item_discounts') {
+            return __('Select a discount that will be applied to all the filtered items.')
+        }
+
+    },
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-6">
@@ -301,7 +307,10 @@ export const DiscountRenderer: CardRenderer = {
                     // Every second element (index 1, 3, 5...) will be the captured group
                     if (index % 2 === 1) {
                         return <span key={index}
-                                     className="inline-flex items-center space-x-1 font-semibold px-1 leading-4 rounded-6 bg-gray-250 bg-opacity-40">{scope === DiscountScope.FilteredItems &&
+                                     className={classNames('inline-flex items-center space-x-1 font-semibold px-1 leading-4 rounded-6  bg-opacity-40', {
+                                         'bg-gray-250': scope === DiscountScope.CartSubtotal,
+                                         'bg-purple-tint-20 text-purple-tint-70': scope === DiscountScope.FilteredItems,
+                                     })}>{scope === DiscountScope.FilteredItems &&
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
                                  className="min-w-[10px] min-h-[10px] max-w-[10px] max-h-[10px]">
                                 <path

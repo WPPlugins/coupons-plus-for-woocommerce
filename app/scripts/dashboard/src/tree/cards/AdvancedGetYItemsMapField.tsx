@@ -7,7 +7,7 @@ import {PopupWindowStateContext, TestablesPopupWindowsAtom, TreeContextData} fro
 import {useAtomValue} from "jotai";
 import {wrapTestablesInContext} from "../NodeHelpers";
 import store from "../../data/store";
-import {getLazyTestables} from "../hooks";
+import {getLazyTestables, useOpenPopupsCount} from "../hooks";
 import {TestableFormat, Testables} from "../testables";
 import {TestableComposite} from "../TestableComposite";
 import {Button} from "./Button";
@@ -16,6 +16,8 @@ import {MultiSelectSearch} from "../fields/MultiSelectSearch";
 import {convertDictToArrayOfOptions} from "./FieldHelpers";
 import field from "../../Field";
 import {DiscountOptions} from "./BuyXGetY";
+import {getPopupStackDimensionCalculators} from "../ulitilies";
+import {merge} from "lodash";
 
 export type AdvancedGetYItemsMapFieldProps = {
     id: string;
@@ -37,6 +39,9 @@ export const AdvancedGetYItemsMapField: FC<AdvancedGetYItemsMapFieldProps> = ({
                                                                                   onDiscountAmountChange,
                                                                               },) => {
     const openTestablePopupWindow = useOpenTestablesPopupWindow()
+    const popupsCount = useOpenPopupsCount()
+    const stackDimensions = getPopupStackDimensionCalculators( popupsCount)
+
     /*
         const addTestable = useNodesStore(store => store.addTestable)
     */
@@ -86,7 +91,12 @@ export const AdvancedGetYItemsMapField: FC<AdvancedGetYItemsMapFieldProps> = ({
 
         openTestablePopupWindow({
             // @ts-ignore
-            context,
+            context: merge(
+                {
+                    data: getPopupStackDimensionCalculators( popupsCount + 1)
+                },
+                context
+            ),
             onClose: (data) => {
                 /**
                  * This might be the source of a leak because if the user cancels this popup, these filters would have been added to memory

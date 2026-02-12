@@ -26,7 +26,7 @@ Class Products extends Filter implements PreloadableData
 
     public static function getDescription() : string
     {
-        return '';
+        return __('', 'coupons-plus-for-woocommerce');
     }
 
     public static function getOptions() : Collection
@@ -70,14 +70,23 @@ Class Products extends Filter implements PreloadableData
             ]),
             'inclusionType' => Types::STRING()->withDefault('allowed')
                                               ->allowed([
-                                                  __('Allowed', 'coupons-plus-for-woocommerce') => 'allowed', 
-                                                  __('Forbidden', 'coupons-plus-for-woocommerce') => 'forbidden',
+                                                  __('Eligible', 'coupons-plus-for-woocommerce') => 'allowed',
+                                                  __('Not Eligible', 'coupons-plus-for-woocommerce') => 'forbidden',
                                               ])->meta(
                                                   [
-
+                                                      'extraLabels' => [
+                                                          'allowed' => [
+                                                              'placeholder' => __('Search products to include...', 'coupons-plus-for-woocommerce'),
+                                                              'aboveList' => __('Will select any of these products:', 'coupons-plus-for-woocommerce')
+                                                          ],
+                                                          'forbidden' => [
+                                                              'placeholder' => __('Search products to exclude...', 'coupons-plus-for-woocommerce'),
+                                                              'aboveList' => __('Will select any products except these:', 'coupons-plus-for-woocommerce')
+                                                          ]
+                                                      ],
                                                       'alternativeLabels' => [
-                                                              'allowed' => __('Only selected', 'coupons-plus-for-woocommerce'),
-                                                              'forbidden' => __('Any except', 'coupons-plus-for-woocommerce'),
+                                                              /*'allowed' => __('Only selected', 'coupons-plus-for-woocommerce'),
+                                                              'forbidden' => __('Any except', 'coupons-plus-for-woocommerce'),*/
                                                           ],
                                                       ])
         ]);   

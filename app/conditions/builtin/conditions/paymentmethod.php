@@ -4,6 +4,7 @@ namespace CouponsPlus\App\Conditions\BuiltIn\Conditions;
 
 use CouponsPlus\App\Conditions\Condition;
 use CouponsPlus\App\Coupon\Coupon;
+use CouponsPlus\App\Coupon\CouponRegistry;
 use CouponsPlus\App\Coupon\CouponOffersTracker;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\Mapper\Types;
@@ -48,7 +49,7 @@ Class PaymentMethod extends Condition
     
     public function setExtraData($data)
     {
-        $this->coupon = new Coupon($data, CouponOffersTracker::getInstance());
+        $this->coupon = CouponRegistry::getInstance()->get($data);
     }
 
     protected function test() : bool

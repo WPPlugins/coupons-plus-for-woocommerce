@@ -10,6 +10,7 @@ import {colors} from "../Colors";
 import {motion, AnimatePresence} from "framer-motion";
 import {Button} from "../cards/Button";
 import {TreeDashboardSection} from "../TreeDashboardSections";
+import {useIsMobile} from "../hooks";
 
 export type GuidedPresetsProps = { onBack?: () => void }
 
@@ -77,7 +78,7 @@ const OptionRow: FC<OptionRowProps> = ({title, options, selectedIndex, onSelect,
     return (
         <div className="flex flex-col items-center space-y-2">
             <h2 className="text-6x text-gray-750 font-medium">{title}</h2>
-            <div className="flex items-center gap-1 justify-center --border-b-px --border-gray-200">
+            <div className="flex flex-wrap items-center gap-1 justify-center --border-b-px --border-gray-200">
                 {options.map((option, index) => (
                     <OptionButton
                         key={index}
@@ -96,6 +97,7 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
     const [selectionPath, setSelectionPath] = useState<SelectionPath[]>([]);
     const [finalPresets, setFinalPresets] = useState<Preset[] | null>(null);
     const [selectedRootIndex, setSelectedRootIndex] = useState<number | null>(null);
+    const isMobile = useIsMobile();
 
     const {data, isLoading, error} = useQuery<RootOptions>({
         queryKey: ['guided-presets'],
@@ -188,7 +190,10 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
                 source: '{"version":1,"grove":[{"testable":{"type":"AND","mode":"filter","children":[{"type":"context","mode":"filter","children":[{"parentType":"filters","type":"Products","options":{"mode":"short","ids":[],"inclusionType":"allowed"},"testableType":"filter"},{"parentType":"filters","type":"NumberOfItems","options":{"quantity":{"type":"equals","amount":1,"range":{"minimum":1,"maxmimum":2}}},"testableType":"filter"}]}]},"branch":{"type":"offers","children":[{"parentType":"offers","type":"BuyXGetY","options":{"mode":"products","data":[],"whenNotInCart":{"actions":[],"notification":{"message":"You\'ve unlocked an exclusive offer!","button":{"text":"Select Reward","url":{"type":"smart","value":""}}}}}}]}}]}'
             }}/>
         </div>}
-        <div className={"flex flex-col items-center space-y-10 py-10 px-8 overflow-x-visible"}>
+        <div className={classNames("flex flex-col items-center space-y-10 py-10 overflow-x-visible", {
+            "px-2": isMobile,
+            "px-8": !isMobile,
+        })}>
             {/* Root row - "What kind of Deal?" */}
             {data && (
                 <motion.div
@@ -223,12 +228,17 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
                         selectedIndex={selectedRootIndex}
                         onSelect={(index) => handleRootSelection(data[index], index)}
                     />}
-                    <div className="flex gap-2 items-stretch">
+                    <div className={classNames("gap-3 items-stretch", {
+                        "grid grid-cols-2": isMobile,
+                        "flex flex-row gap-2": !isMobile,
+                    })}>
                         {data.map((option, index) => (
                             <EmulatedButton onClick={() => handleRootSelection(option, index)} key={index}
-                                            className={classNames('relative w-full text-left rounded-1 flex flex-col justify-between gap-y-2   z-[100000] --h-[98%] p-4  group hover:bg-opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98]', {
+                                            className={classNames('relative w-full text-left rounded-1 flex flex-col justify-between gap-y-2 z-[100000] group hover:bg-opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98]', {
                                                 'bg-gray-750 bg-opacity-[0.60] border-gray-400 border-px ring-[2px] ring-gray-100 ring-opacity-60 ring-offset-1 hover:bg-opacity-40 text-gray-100': true,
                                                 'opacity-20 hover:!opacity-60 hover:!bg-opacity-80': selectedRootIndex !== null && selectedRootIndex !== index,
+                                                'p-3': isMobile,
+                                                'p-4 --h-[98%]': !isMobile,
                                             })}
                                             style={{
                                                 /*

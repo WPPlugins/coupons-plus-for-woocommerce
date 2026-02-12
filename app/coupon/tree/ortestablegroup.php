@@ -9,11 +9,11 @@ use CouponsPlus\Original\Collections\Collection;
 
 class ORTestableGroup implements FilterableGroup
 {
-    public function filter(Collection $testables, ItemsSet $passsedItems): ItemsSet
+    public function filter(Collection $testables, ItemsSet $passedItems): ItemsSet
     {
         /** @var TestableComposite $testable */
         foreach ($testables->asArray() as $testable) {
-            (object) $filteredItems = $testable->filterSet($passsedItems);
+            (object) $filteredItems = $testable->filterSet($passedItems);
 
             if ($filteredItems->getItems()->haveAny()) {
                 return $filteredItems;

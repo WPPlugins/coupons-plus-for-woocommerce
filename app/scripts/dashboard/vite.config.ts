@@ -32,6 +32,7 @@ export default defineConfig({
             ],
             output: {
                 entryFileNames: '[hash].js',
+                chunkFileNames: '[hash].js',
                 assetFileNames: '[hash].[ext]',
             }
         },

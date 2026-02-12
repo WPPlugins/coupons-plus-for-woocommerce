@@ -24,6 +24,19 @@ export const TagsMeta: ComponentMeta = IncompatibleWithAnyProducts({
     id: 'InTags',
     type: 'filters',
     category: 'common',
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => true,
+    description: ({suggestedScope}) => {
+        if (!suggestedScope) {
+            return ''
+        } else if(suggestedScope === 'bogo') {
+            return __('Select the tags that the customer must buy to be eligible for the BOGO offer.')
+        } else if (suggestedScope === 'item_discounts') {
+            return __('Select the tags that will be discounted.')
+        } else if (suggestedScope === 'cart_discounts') {
+            return __('Select the tags that will trigger the cart discount when purchased.')
+        }
+
+    },
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid

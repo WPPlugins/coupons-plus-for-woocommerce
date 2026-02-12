@@ -1,18 +1,15 @@
-import React, {FC, useEffect, useLayoutEffect} from "react";
+import React, {FC} from "react";
 import {Tree} from "./Tree";
 import {atomsStore, CurrentDashboardSectionIdAtom, sidebarEdgeOffsetAtom, viewportDimensionsAtom} from "./tree/atoms";
 import {Provider, useAtomValue, useSetAtom} from "jotai";
-import {TestablesPopupWindow} from "./TestablesPopupWindow";
 import {SelectActionPopupWindow} from "./tree/SelectActionPopupWindow";
 import {SelectOptionRenderers} from "./tree/fields/SelectOptionRenderers";
 import {PopupWindows} from "./tree/PopupWindows";
 import {TreeSidebarLeft} from "./tree/TreeSidebarLeft";
 import {TreeSidebarRight} from "./tree/TreeSidebarRight";
-import {Offers} from "./tree/Offers";
 import {TreeDashboardSection} from "./tree/TreeDashboardSections";
 import {TreePresets} from "./tree/sections/TreePresets";
 import classNames from "classnames";
-import {useMeasure} from "react-use";
 import {AddNewTreePopupWindow} from "./tree/AddNewTreePopupWindow";
 import {Toaster} from "react-hot-toast";
 import CouponURLsPanel from "./CouponURLsPanel";
@@ -21,6 +18,8 @@ import {BuyXGetYSpecificProductWindow} from "./tree/BuyXGetYSpecificProductWindo
 import {BuyXGetYNotInCartNotificationPopupWindow} from "./tree/BuyXGetYNotInCartNotificationPopupWindow";
 import {useViewPortDimensionsStyle} from "./tree/hooks";
 import {TreePreferences} from "./tree/sections/TreePreferences";
+import {MobileBetaBadge} from "./tree/MobileBetaBadge";
+import {ExamplesPopupWindow} from "./tree/ExamplesPopupWindow";
 
 export type TreeDashboardProps = {}
 
@@ -79,7 +78,8 @@ const TreeDashboardContent: FC<{}> = () => {
             {SelectedSectionComponent && <SelectedSectionComponent/>}
             <TreeHeader />
             <TreeSidebarRight/>
-            {/*
+
+            {/* --popups start--
                 WE HAVE TO SEPARATE THE SELECT ACTION AND THE CARD POPUP WINDOWS BECAUSE THERE'S AN ISSUE
                 WHEN OPENING A POPUP WHILE INSIDE A SELECT ACTION POPUP
             */}
@@ -88,6 +88,10 @@ const TreeDashboardContent: FC<{}> = () => {
             <PopupWindows/>
             <BuyXGetYSpecificProductWindow />
             <BuyXGetYNotInCartNotificationPopupWindow />
+            <ExamplesPopupWindow />
+            {/* --popups end--*/}
+
+            <MobileBetaBadge />
             <div className="relative z-[1000000000]">
                 <Toaster toastOptions={{}} containerStyle={{
                     top: top + verticalOffset

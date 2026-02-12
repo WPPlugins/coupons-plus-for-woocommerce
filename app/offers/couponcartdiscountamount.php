@@ -95,8 +95,10 @@ Class CouponCartDiscountAmount extends CouponDiscountAmount
         (boolean) $itsTheCouponWeWant = $coupon->get_code($context = 'edit') == $this->classicCoupon->get_code($context = 'edit');
 
         if ($itsTheCouponWeWant) {
-            if ($cartItemArray['line_subtotal'] < $this->amount) {
-                (float) $amountToAdd = $cartItemArray['line_subtotal'];
+            $lineSubtotal = $this->extractLineSubtotal($cartItemArray);
+
+            if ($lineSubtotal < $this->amount) {
+                (float) $amountToAdd = $lineSubtotal;
             } else {
                 (float) $amountToAdd = $this->amount;
             }
@@ -107,5 +109,30 @@ Class CouponCartDiscountAmount extends CouponDiscountAmount
         }
 
         return $sumOfAllDiscounts;
+    }
+
+    /**
+     * Extracts the line subtotal from either a cart item array or an order item object.
+     *
+     * @param array|\WC_Order_Item_Product|null $item
+     * @return float
+     */
+    protected function extractLineSubtotal($item): float
+    {
+        if ($item === null) {
+            return 0.0;
+        }
+
+        // Order item context (WC_Order_Item_Product)
+        if ($item instanceof \WC_Order_Item_Product) {
+            return (float) $item->get_subtotal();
+        }
+
+        // Cart item context (array with 'line_subtotal')
+        if (is_array($item) && isset($item['line_subtotal'])) {
+            return (float) $item['line_subtotal'];
+        }
+
+        return 0.0;
     }
 }

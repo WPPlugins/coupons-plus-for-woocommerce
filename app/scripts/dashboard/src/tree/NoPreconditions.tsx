@@ -21,6 +21,7 @@ export const NoPreconditions: FC<NoPreconditionsProps> = ({}) => {
                 componentType: 'condition',
                 targetType: 'ghost', // root | testableComposite
                 targetId: null, // string id if testableComposite, index if root (eg: 0 for the first root, 1 for the second root, etc)
+                showTabs: false
             }
         } as PopupWindowStateContext<TreeContextData>
 

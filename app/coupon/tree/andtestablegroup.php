@@ -12,7 +12,7 @@ class ANDTestableGroup implements FilterableGroup
 {
     public bool $canRecordSource = true;
 
-    public function filter(Collection $testableGroups, ItemsSet $passsedItems): ItemsSet
+    public function filter(Collection $testableGroups, ItemsSet $passedItems): ItemsSet
     {
         (object) $filteredItems = new ItemsSet([]);
 
@@ -29,7 +29,7 @@ class ANDTestableGroup implements FilterableGroup
 
         /** @var TestableComposite $testableGroup */
         foreach ($testableGroups->asArray() as $testableGroup) {
-            $filteredItemsForThisGroup = $testableGroup->filterSet($passsedItems);
+            $filteredItemsForThisGroup = $testableGroup->filterSet($passedItems);
 
             if ($filteredItemsForThisGroup->getItems()->haveNone()) {
                 return new ItemsSet([]);

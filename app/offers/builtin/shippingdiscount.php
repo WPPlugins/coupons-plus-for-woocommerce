@@ -12,6 +12,7 @@ use CouponsPlus\Original\Collections\Mapper\Types;
 use CouponsPlus\Original\Environment\Env;
 use Mattiasgeniar\Percentage\Percentage;
 use WC_Shipping_Rate;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 
 #[\AllowDynamicProperties]
 Class ShippingDiscount extends Offer
@@ -58,8 +59,8 @@ Class ShippingDiscount extends Offer
             'amount' => Types::FLOAT
         ]);
     }
-    
-    public function apply(ItemsSet $itemsSet)
+
+    public function apply(ItemsSet $itemsSet): void
     {
         if (in_array($this->coupon->get_code($context = 'edit'), static::$couponsWithThisOfferAlreadyApplied)) {
             return;

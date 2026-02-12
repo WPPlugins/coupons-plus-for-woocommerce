@@ -25,10 +25,10 @@ Class ANDOffersColumn extends ANDColumn
 
     protected function whenContextIsValid(CartComponentsSet $offersSet)
     {
-        $this->validCartComponentsSet->getItemsSet()->addItems($offersSet->getItemsSet());
+        $this->validCartComponentsSet->getItemsToDiscount()->addItems($offersSet->getItemsToDiscount());
 
-        $offersSet->getItemsSet()->setItems(
-            $this->validCartComponentsSet->getItemsSet()
+        $offersSet->getItemsToDiscount()->setItems(
+            $this->validCartComponentsSet->getItemsToDiscount()
         );
 
         $this->validCartComponentsSet = $offersSet;

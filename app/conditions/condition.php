@@ -4,6 +4,7 @@ namespace CouponsPlus\App\Conditions;
 
 use CouponsPlus\App\Conditions\CardExportableData;
 use CouponsPlus\App\Coupon\Abilities\DashboardCard;
+use CouponsPlus\App\Coupon\ComponentOptionsRegistry;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\JSONMapper;
 use CouponsPlus\Original\Collections\MappedObject;
@@ -45,14 +46,15 @@ Abstract Class Condition implements DashboardCard
 
     public function __construct(/*array|string*/ $options, ...$extraData)
     {
-        (object) $JSONMapper = new JSONMapper(
+        $this->options = ComponentOptionsRegistry::getInstance()->getOrCreate(
+            static::class,
+            $options,
             array_merge(
                 static::getOptions()->asArray(),
                 $this->getDefaultOptions()->asArray()
             )
         );
 
-        $this->options = $JSONMapper->smartMap($options);
 
         if (is_array($this->options)) {
             $this->options = new MappedObject;

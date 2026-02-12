@@ -50,7 +50,6 @@ Class DashboardScriptsHandler extends EventHandler
                 );
             }
 
-            // Enqueue main JS from Vite build
             wp_enqueue_script(
                 $id = $dashboardID, 
                 $source = Env::directoryURI()."app/scripts/dashboard/dist/{$mainEntry->file}",
@@ -58,9 +57,17 @@ Class DashboardScriptsHandler extends EventHandler
                     'jquery', 
                     function_exists('wp_set_script_translations') ? 'wp-i18n' : '',
                 ]),
-                $version = '1.0.0',
+                $version = '1.1.1',
                 $inFooter = true
             );
+
+            // Add type="module" attribute for Vite ES module output
+            add_filter('script_loader_tag', function($tag, $handle, $src) use ($dashboardID) {
+                if ($handle === $dashboardID) {
+                    $tag = str_replace(' src=', ' type="module" src=', $tag);
+                }
+                return $tag;
+            }, 10, 3);
 
             wp_add_inline_script($dashboardID, 'window.lodash = _.noConflict();', 'after');
 

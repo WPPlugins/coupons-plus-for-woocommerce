@@ -8,6 +8,7 @@ import {SelectOption} from "./fields/MultiSelectSearch";
 import {TierType} from "./tiers";
 import {PopupWindowStateContext} from "./atoms";
 import {ExportImportTarget} from "./export/Exporters";
+import {ReactNode} from "react";
 
 // Dynamic import of all meta components from the cards directory using Vite
 // @ts-ignore
@@ -49,7 +50,7 @@ for (const externalComponentType in getRegisteredComponentsMeta()) {
 export type CategorizedComponents = Partial<Record<ComponentCategory, ComponentMeta[]>>;
 
 export const getComponentsOrderedByCategory = (type: ComponentType, supported: string[], unsupported: string[], context?: 'tier-base', withImplementation: boolean = true): CategorizedComponents => {
-    const components = ComponentsMeta[type]
+    const components = (ComponentsMeta[type])
     const orderedComponents: CategorizedComponents = {}
 
     const otherComponents: ComponentMeta[] = []
@@ -105,28 +106,63 @@ export const getComponentsOrderedByCategory = (type: ComponentType, supported: s
 
     })
 
+
+
     if (otherComponents.length > 0) {
         orderedComponents[ComponentCategory.Other] = otherComponents;
+    }
+
+    // sort each category. done here for clarity and because sorting at once at the beginning of this function changes
+    // th order of the groups to and even though there's better ways to do this i dont want to spend to much time doing this so this'll have to do.
+    for (let category in orderedComponents) {
+        orderedComponents[category] = sortComponents(orderedComponents[category]);
     }
 
     return orderedComponents
 }
 
+const sortComponents = (componentsMetaElement: ComponentMeta[]): ComponentMeta[] => {
+    // it don't matter if we change the reference here, matter of fact im going to add a flag so that this only happens once
+    // i don't know how to get a reference here though and im on my way now so no internet connection so tha will have to wait
+    // I forgot about this didn't I? it's not really that big a deal anyway
+    return componentsMetaElement.sort((a, b) => (a.priority ?? 50) - (b.priority ?? 50))
+};
+
 export type ComponentType = 'filters' | 'conditions' | 'offers';
 
 export const getComponentMetaData = (componentMeta: ComponentMeta | [ComponentType, string]): CardType => {
+    componentMeta = resolveComponentMeta(componentMeta);
+
+    return CouponsPlus.components[componentMeta.type]?.[componentMeta.id] ?? CouponsPlus.stubs[componentMeta.type]?.[componentMeta.id];
+}
+
+export const getComponentMetaDataField = (componentMeta: ComponentMeta | [ComponentType, string], field: string) => {
+    const clientField = resolveComponentMeta(componentMeta)[field as keyof ComponentMeta];
+
+    if (clientField) {
+        return clientField as ComponentMeta[typeof field];
+    }
+
+    return getComponentMetaData(componentMeta)[field as keyof CardType];
+}
+
+const resolveComponentMeta = (componentMeta: ComponentMeta | [ComponentType, string]): ComponentMeta => {
     if (Array.isArray(componentMeta)) {
         const [parentType, type] = componentMeta;
         componentMeta = ComponentsMeta[parentType].find(meta => meta.id === type)! as ComponentMeta
     }
 
-    return CouponsPlus.components[componentMeta.type][componentMeta.id] ?? CouponsPlus.stubs[componentMeta.type][componentMeta.id];
+    return componentMeta;
 }
 
 export type ComponentMeta = {
     id: string,
     type: ComponentType,
     icon?: CardRenderer['icon'],
+    listTitle?: (preRenderedTitle: ReactNode, name: string) => ReactNode,
+    //Title?: ({suggestedScope}: {suggestedScope: string}) => string | ReactNode,
+    description?: ({suggestedScope}: {suggestedScope: string}) => string | ReactNode,
+    supportsCustomTitleForSuggestedScopes?: (suggestedScope: string) =>  boolean, // for example, products.tsx supports custom titles for bogos and item_discounts. OnSale does not support custom title on item_discounts scope.
     fieldsTitlePrefix?: false | undefined, // false to disable the prefix, undefined to use the default prefix
     fieldHooks?: Record<
         // the id of the field
@@ -139,6 +175,7 @@ export type ComponentMeta = {
     fieldsNotes?: string[] | ((componentRuntimeData: ComponentRuntimeData, scope: PopupWindowStateContext<any>['scope']) => string[]), // for extra notes at the bottom that depend on runtime data
     canShowBottomNavigation?: (componentRuntimeData: ComponentRuntimeData) => boolean
     prename?: (componentData: ComponentRuntimeData[]) => string,
+    titlePrefix?: ReactNode,
     action?: (componentData: ComponentRuntimeData[]) => ComponentAction,
     category?: string,
     supportsTiers?: boolean, // whether this component can be used inside a tier or not. Default is false
@@ -151,6 +188,7 @@ export type ComponentMeta = {
     configurable?: undefined | false | ((context: string | 'tier-base') => boolean), // if undefined, it means the component is configurable. Default is undefined (configurable)
     incompatibleWith?: string[], // these components cannot be used together with this one
     export?: (cardData: any, exportTarget: ExportImportTarget) => any, // used when exporting the rules to a specific format (eg: coupon conditions to woocommerce format)
+    priority?: number, //10 based, default is 50
 }
 
 export const getComponentMeta = (type: ComponentType, id: string): ComponentMeta | undefined => {

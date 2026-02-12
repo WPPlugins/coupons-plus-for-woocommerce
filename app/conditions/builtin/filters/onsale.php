@@ -23,7 +23,7 @@ Class OnSale extends Filter
 
     public static function getDescription() : string
     {
-        return __("Add this filter to pick items that are on sale (or to exclude them). Remove this filter to include any.", 'coupons-plus-for-woocommerce');
+        return __("Add this filter to pick or exclude items that are on sale. Remove this filter to include any.", 'coupons-plus-for-woocommerce');
     }
 
     public static function getOptions() : Collection

@@ -27,6 +27,12 @@ export const QuantityMeta: ComponentMeta = {
     tierFields: amountValidatorTierFields(),
     tierType: TierType.Numeric,
     configurable: context => context !== 'tier-base',
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => true,
+    description: ({suggestedScope}) => {
+        if (suggestedScope === 'bogo') {
+            return __('These are the number of items the customer must buy for the bogo offer to apply.');
+        }
+    },
     icon({className}) {
         return <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
