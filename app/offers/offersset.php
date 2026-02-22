@@ -22,6 +22,17 @@ Class OffersSet extends CartComponentsSet implements Offers
 {
     protected OffersDataSet $offersDataSet;
 
+    /**
+     * @param OffersDataSet $offersDataSet
+     */
+    public function __construct(array $items)
+    {
+        parent::__construct($items);
+        // here lets set a default empty offers data set so that it doesnt fail when we just instanciate thiswitgh an empty array
+        $this->offersDataSet = new OffersDataSet([]);
+    }
+
+
     public static function createFromData(array $offersData, WC_Coupon $coupon) : OffersSet
     {
         return new static(Collection::create($offersData)->map(function($offerData) use ($coupon) : Offer {
@@ -62,7 +73,8 @@ Class OffersSet extends CartComponentsSet implements Offers
                 OffersSetCollection::resetRegisteredItemsToUse();
 
                 $offer->apply(
-                    /*$offer instanceof BuyXGetY? $this->offersDataSet->getOfferItems()->getItemsUsedToMakeTheOfferEligibleOnly() : */$this->offersDataSet->getItemsSet()
+                    /*$offer instanceof BuyXGetY? $this->offersDataSet->getOfferItems()->getItemsUsedToMakeTheOfferEligibleOnly() : */
+                    $this->offersDataSet->getItemsSet()
                     /*$this->getItemsSet()*/
                 );
             }

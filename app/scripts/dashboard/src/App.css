@@ -47,13 +47,20 @@ input[type='text']:focus {
     visibility: visible !important;
 }
 
+#coupons-plus-admin [data-vaul-drawer],
+#coupons-plus-admin [data-vaul-overlay],
+#coupons-plus-admin .cp-select__menu-portal,
+#coupons-plus-admin .cp-hot-toast-container {
+    @apply font-sans;
+}
+
 #coupons-plus {
     @apply font-sans;
     /*font-family: 'Host Grotesk', sans-serif;*/
     position: absolute;
     width: 100%;
     /*
-        precondtions: 
+        precondtions:
         padding: 0;
          height: calc(100vh - 92px);
     */

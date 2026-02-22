@@ -7,7 +7,7 @@ import {FieldType} from "../../fields";
 import React from "react";
 import {__, CouponsPlus} from "../../../globals";
 import {WeeklyScheduleFields} from "../WeeklyScheduleFields";
-import {TimeSlot} from "../TimeSlotField";
+import {getCarbonWeekdayLabel, getHour12Format, TimeSlot} from "../TimeSlotField";
 import {isAllDay, renderHoursAndMinutes} from "../time";
 
 export type WeeklyScheduleOptions = {
@@ -60,7 +60,22 @@ export const WeeklyScheduleMeta: ComponentMeta = {
                             onNewTimeSlot={() => onUpdate(
                                 componentRuntimeData,
                                 field,
-                                [...options.timeSlots, {days: [], time: {type: 'range', value: ['00:00', '23:59']}}],
+                                [
+                                    ...options.timeSlots,
+                                    {
+                                        days: [],
+                                        time: {
+                                            type: 'range',
+                                            value: ['00:00', '23:59'],
+                                            __local: {
+                                                // defaults to avoid data corruption when switching contexts.
+                                                value_hours: [],
+                                                value_range: ['00:00', '23:59'],
+                                                open_days_popup_on_mount: true
+                                            }
+                                        }
+                                    } as TimeSlot
+                                ],
                                 // @ts-ignore
                                 {action: 'update'} // cannot import the enum because of a circular dependency
                             )}
@@ -104,10 +119,18 @@ export const WeeklyScheduleRenderer: CardRenderer<WeeklyScheduleOptions> = {
         return <div className="grid grid-cols-1 gap-2">
             {timeSlots.map(({days, time}) => <div className="flex flex-col gap-0">
                 <div className="opacity-50 ">{days.map(day => <p
-                    className="leading-4">{CouponsPlus.time.daysList[day] ?? day}</p>)}</div>
+                    className="leading-4">{getCarbonWeekdayLabel(day) || day}</p>)}</div>
                 <div className="flex gap-1">
                     {time.type === 'hours' ? (
-                        <p>{time.value.map(hour => `${hour}`).join(', ')}</p>
+                        <ul className={'flex gap-1'}>{time.value.map((hour, index, hours) => (
+                            <li>
+                                <span className="font-medium">{getHour12Format(parseInt(hour)).hour}</span>
+                                <span className="opacity-70">
+                                    {getHour12Format(parseInt(hour)).label}
+                                </span>
+                                {index < hours.length - 1 && ','}
+                            </li>
+                        ))}</ul>
                     ) : (
                         <p>{isAllDay(time.value as [string, string]) ? __('All day') : time.value.map(renderHoursAndMinutes).join(' - ')}</p>
                     )}

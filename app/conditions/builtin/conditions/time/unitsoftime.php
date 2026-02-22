@@ -25,6 +25,15 @@ Class UnitsOfTime
                 __('Friday', 'coupons-plus-for-woocommerce'),
                 __('Saturday', 'coupons-plus-for-woocommerce'),
                 __('Sunday', 'coupons-plus-for-woocommerce')
+            ],
+            'daysListSundayFirst' => [
+                __('Sunday', 'coupons-plus-for-woocommerce'),
+                __('Monday', 'coupons-plus-for-woocommerce'),
+                __('Tuesday', 'coupons-plus-for-woocommerce'),
+                __('Wednesday', 'coupons-plus-for-woocommerce'),
+                __('Thursday', 'coupons-plus-for-woocommerce'),
+                __('Friday', 'coupons-plus-for-woocommerce'),
+                __('Saturday', 'coupons-plus-for-woocommerce')
             ]
         ]);   
     }

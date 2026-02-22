@@ -20,6 +20,7 @@ import {useViewPortDimensionsStyle} from "./tree/hooks";
 import {TreePreferences} from "./tree/sections/TreePreferences";
 import {MobileBetaBadge} from "./tree/MobileBetaBadge";
 import {ExamplesPopupWindow} from "./tree/ExamplesPopupWindow";
+import {SelectMenuPopupWindows} from "./tree/SelectMenuPopupWindows";
 
 export type TreeDashboardProps = {}
 
@@ -89,11 +90,15 @@ const TreeDashboardContent: FC<{}> = () => {
             <BuyXGetYSpecificProductWindow />
             <BuyXGetYNotInCartNotificationPopupWindow />
             <ExamplesPopupWindow />
+            <SelectMenuPopupWindows />
             {/* --popups end--*/}
 
             <MobileBetaBadge />
             <div className="relative z-[1000000000]">
-                <Toaster toastOptions={{}} containerStyle={{
+                <Toaster
+                    toastOptions={{}}
+                    containerClassName="cp-hot-toast-container"
+                    containerStyle={{
                     top: top + verticalOffset
                 }}/>
             </div>

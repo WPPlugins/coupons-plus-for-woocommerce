@@ -1,12 +1,6 @@
 import {ExportImportTarget} from "./Exporters";
-import {Testable} from "../Testable";
 import {Testables} from "../testables";
 import {ComponentExporterImporter} from "./ComponentExporterImporter";
-
-import {CategoriesExporterImporter} from "./custom/CategoriesExporterImporter";
-import {ProductsExporterImporter} from "./custom/ProductsExporterImporter";
-import {BuyXGetYExporterImporter} from "./custom/BuyXGetYExporterImporter";
-import {ComponentsMeta} from "../ComponentsMeta";
 
 // @ts-ignore
 const modules = import.meta.glob(['./custom/*ExporterImporter.ts'], {eager: true});

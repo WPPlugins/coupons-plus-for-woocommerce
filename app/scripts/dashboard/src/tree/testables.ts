@@ -18,6 +18,7 @@ import {NestedTestableNodeData} from "./InMemoryTestableNode";
 import mitt from "mitt";
 import {useLazyTestables} from "./hooks";
 import {ComponentType, getComponentMetaData} from "./ComponentsMeta";
+import {exporterImporters} from "./export/CustomImportersAndExporters";
 
 export const useChildrenIds: (parentId: TestableCompositeData['id'] | TestableCompositeDataWithChildren) => (TestableCompositeData['id'] | TestableCompositeData)[] = parentID => {
     return useNodesStore(
@@ -543,18 +544,23 @@ export class Testables {
 
         testablesWithIDs.forEach(testable => {
             const testableIndex = this.store.testables.findIndex(node => node.id === testable.id)
+            const testableWithoutChildren = pickBy({
+                ...testable,
+                children: undefined
+            } as TestableData, v => !isUndefined(v))
+            const customImportedData = exporterImporters[(testableWithoutChildren as TestableData).type]?.importData?.(
+                cloneDeep(testableWithoutChildren as TestableData),
+                {testables: this}
+            )
+            const testableToStore = this.mergeWithDefaultCardData(
+                (customImportedData || testableWithoutChildren) as TestableData
+            )
 
             if (testableIndex === -1) {
-                // strip the children if it has it, dont change the og object, add a new one
-                const testableWithoutChildren = pickBy({
-                    ...testable,
-                    children: undefined
-                } as TestableData, v => !isUndefined(v))
-
                 // @ts-ignore
-                this.store.testables.push(this.mergeWithDefaultCardData(testableWithoutChildren))
+                this.store.testables.push(testableToStore)
             } else {
-                this.store.testables[testableIndex] = testable
+                this.store.testables[testableIndex] = testableToStore
             }
         })
 
@@ -849,4 +855,3 @@ export class Testables {
         return testableWithoutChildren
     }
 }
-

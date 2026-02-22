@@ -3,7 +3,7 @@ Contributors: neblabs
 Tags: woocommerce, coupons, bogo, discounts, pricing
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -69,6 +69,10 @@ Yes! everything listed in the description is available to use in Coupons+ for Wo
 3. Create bogo offers, cart discounts, item discounts and shipping discounts. Restrict them by date, user role, payment method, shipping method and more.
 4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
    == Changelog ==
+
+= 1.1.2 =
+*UPDATE*: updated dashboard ui with more improvements and bug fixes
+*FIX*: Fixed a bug when the preconditions failed.
 
 = 1.1.1 =
 *NEW*: The new contextual product filtering experience is now active! You can now select an offer type when adding a root node. This adjusts the labels and other ui elements to the type of offer you intend to create, making it easier than ever to create and configure your offers. Starting with 3 common types of offers. More offer types will be added in the future.

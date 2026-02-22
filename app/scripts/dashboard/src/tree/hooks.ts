@@ -23,6 +23,7 @@ import {
     rightSidebarWidthAtom,
     SelectActionContext,
     SelectActionPopupWindowStateAtom,
+    SelectMenuPopupWindowsAtom,
     sidebarEdgeOffsetAtom, TestablesPopupWindowsAtom,
     VerticalOffsetAtom
 } from "./atoms";
@@ -341,6 +342,7 @@ export const useOpenPopupsCount = () => {
     const [addNewTreeIsOpen, setIsOpen] = useAtom(AddNewTreePopupWindowIsOpen)
     const [getYProductsWindowContext, ] = useAtom(BuyXGetYSpecificProductWindowStateAtom)
     const [getYNotificationWindowContext, ] = useAtom(BuyXGetYNotInCartNotificationWindowStateAtom)
+    const selectMenuPopups = useAtomValue(SelectMenuPopupWindowsAtom)
 
-    return testablePopUps.length + (selectIsOpen ? 1: 0) + (addNewTreeIsOpen? 1 : 0) + (getYProductsWindowContext? 1 : 0) + (getYNotificationWindowContext? 1 : 0)
+    return testablePopUps.length + (selectIsOpen ? 1: 0) + (addNewTreeIsOpen? 1 : 0) + (getYProductsWindowContext? 1 : 0) + (getYNotificationWindowContext? 1 : 0) + selectMenuPopups.length
 }

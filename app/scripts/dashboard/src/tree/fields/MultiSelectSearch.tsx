@@ -28,17 +28,18 @@ export type MultiSelectSearchProps<Option extends SelectOption> = {
     options: Option[] | RemoteOptions,
     onSelectedValue: (value: Option) => void,
     selectedValues?: Option[],
-    selectedValue?: MultiSelectSearchProps<Option>['options'] extends RemoteOptions ? Option : Option['id'] /*only when options is an array, currently not supported for async options*/,
+    selectedValue?: MultiSelectSearchProps<Option>['options'] extends RemoteOptions ? Option : Option['id'],
     placeholder?: () => string,
     isSearchable?: boolean,
-    openMenuOnClick?: boolean, // only for isSearchable = true,
-    size?: 'large' | 'small',
+    openMenuOnClick?: boolean,
+    size?: 'large' | 'small' | 'extra-small',
     width?: 'full' | 'auto',
     style?: 'normal' | 'transparent-gray' | 'gray',
     showMode?: 'always' | 'focus-only',
     MultiSelectSearchItemProps?: Partial<MultiSelectSearchItemProps>,
     requiredLengthToSearch?: number,
     customOptionValueResolver?: (option: Option) => unknown,
+    forceMenuToOpen?: boolean // false, designed for when you control the state outside.
 }
 
 export type SelectOption<T extends any = string> = {
@@ -61,11 +62,20 @@ export const MultiSelectSearch = <Option extends SelectOption>({
                                                                    requiredLengthToSearch = 3,
                                                                    customOptionValueResolver,
                                                                    openMenuOnClick,
-                                                                   showMode = 'always'
-                                                               }: MultiSelectSearchProps<Option>) => {
+                                                                   showMode = 'always',
+                                                                   forceMenuToOpen
+                                                                }: MultiSelectSearchProps<Option>) => {
     const [focused, setFocused] = useState(false);
     const [query, setQuery] = useState('');
     const selectRef = useRef<any>(null);
+    const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement | null>(null);
+
+    useEffect(() => {
+        if (typeof document !== 'undefined') {
+            setMenuPortalTarget(document.body);
+        }
+    }, []);
+
     if (Array.isArray(options) && ['string', 'number'].includes(typeof selectedValue)) {
         selectedValue = options.find(({id}) => id === selectedValue) as unknown as SelectOption['id']
     }
@@ -198,11 +208,13 @@ export const MultiSelectSearch = <Option extends SelectOption>({
     const onlyASingleOption = Array.isArray(options) && options.length === 1;
 
     const isHidden = showMode === 'focus-only' && !focused;
-    const menuIsOpen = searchable && !openMenuOnClick ? (query?.length || 0) !== 0 : undefined;
+    const menuIsOpen = forceMenuToOpen === true ? true : (searchable && !openMenuOnClick ? (query?.length || 0) !== 0 : undefined);
 
+    const SearchLabelPlaceholder = __('Type to search')
     return <><SelectOrAsyncSelect
         ref={selectRef}
         {...optionsToPass}
+        classNamePrefix="cp-select"
         blurInputOnSelect={false}
         isMulti={isMulti}
         autoFocus={isMulti}
@@ -216,10 +228,22 @@ export const MultiSelectSearch = <Option extends SelectOption>({
         isDisabled={onlyASingleOption}
         isSearchable={searchable}
         value={!isMulti ? selectedValue : null} // always null when multi, we are going to show the selected values elsewhere
-        placeholder={placeholder?.() || (isMulti ? __('Type to search...') : undefined)}
+        placeholder={(isMulti ? (openMenuOnClick ? <div className="flex items-center gap-2">
+            {placeholder?.() || <span>{SearchLabelPlaceholder}</span>}
+            <span>{__('or')}</span>
+            <div
+                className="py-[2px] px-[6px] rounded-3 bg-gray-150 bg-opacity-70 text-gray-400 text-smaller-1 flex items-center gap-1">
+                <span>{__('click to open')}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5"
+                     stroke="currentColor" className="h-3 w-3 text-gray-400">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                </svg>
+            </div>
+        </div> : placeholder?.() || `${SearchLabelPlaceholder}...`) : placeholder?.())}
         components={{
             IndicatorSeparator: () => null,
-            DropdownIndicator: onlyASingleOption ? null : DropdownIndicator(isMulti),
+            DropdownIndicator: onlyASingleOption ? null : DropdownIndicator(isMulti, size),
+            MenuList: PortalMenuList,
             Option: (props) => <Option {...{...props, ...(MultiSelectSearchItemProps || {})}}
                                        itemOptions={{context: MultiSelectSearchItemContext.Menu} as MultiSelectSearchItemOptions}
                                        isMulti={isMulti}/>
@@ -229,11 +253,15 @@ export const MultiSelectSearch = <Option extends SelectOption>({
             setQuery(value);
         }}
         menuIsOpen={menuIsOpen}
+        captureMenuScroll={false}
+        menuShouldBlockScroll={false}
         noOptionsMessage={({inputValue}) => inputValue.length < requiredLengthToSearch ? __('Type at least 3 characters to search') : __('Nothing found.')}
-        menuPortalTarget={document.body}
+        menuPortalTarget={menuPortalTarget || undefined}
+        menuPosition={'fixed'}
         styles={{
             menu: (base) => ({
                 ...base,
+                marginTop: -1,
                 animation: 'fadeInDown 0.15s ease-in-out',
             }),
             menuList: (base) => ({
@@ -241,7 +269,8 @@ export const MultiSelectSearch = <Option extends SelectOption>({
             }),
             menuPortal: (base) => ({
                 ...base,
-                zIndex: 10000000000,
+                zIndex: 2147483647,
+                pointerEvents: 'auto',
             }),
         }}
         classNames={{
@@ -249,7 +278,10 @@ export const MultiSelectSearch = <Option extends SelectOption>({
                 'inline-flex': width === 'auto',
                 'hidden': isHidden,
             }),
-            control: ({isFocused, menuIsOpen}) => classNames('rounded-[24px] text-base caret-gray-400 transition --bg-transparent', {
+            control: ({
+                          isFocused,
+                          menuIsOpen
+                      }) => classNames('rounded-[24px] caret-gray-400 transition --bg-transparent', {
                 'inline-flex': width === 'auto',
                 '--bg-white bg-gray-100 bg-opacity-60 border-[1px]': style === 'normal',
                 'border-none bg-transparent hover:bg-gray-200 hover:bg-opacity-60 hover:border-none': !menuIsOpen && style === 'transparent-gray',
@@ -257,7 +289,10 @@ export const MultiSelectSearch = <Option extends SelectOption>({
                 'border-none bg-gray-200 bg-opacity-60': !menuIsOpen && style === 'transparent-gray',
                 '!bg-gray-200 !bg-opacity-60 border-none --gray': style === 'gray',
                 'px-3 h-14': size === 'large',
-                'px-1 h-8 min-h-[auto]': size === 'small',
+                'px-1 min-h-[auto]': size === 'small',
+                'px-[2px] min-h-3': size === 'extra-small',
+                'text-base ': size === 'large' || size === 'small',
+                'text-smaller-1': size === 'extra-small',
                 'border-gray-150': !isFocused,
                 'border-blue-50 --border-gray-300 --ring --ring-[3px] --ring-blue-normal ring-gray-200 ring-opacity-30 ring-offset-1': isFocused && style === 'normal',
                 'border-none '/*border-none bg-opacity-60 ring ring-[2px] ring-gray-150 ring-offset-1'*/: isFocused && style === 'transparent-gray',
@@ -278,7 +313,9 @@ export const MultiSelectSearch = <Option extends SelectOption>({
                 '!bg-transparent': !isFocused,
                 'bg-none': isSelected,
             }),
-            singleValue: (props) => classNames('text-base text-semibold text-gray-700', {
+            singleValue: (props) => classNames('text-semibold text-gray-700', {
+                'text-base': size === 'large',
+                'text-smaller-1': size === 'small' || size === 'extra-small',
                 '!overflow-initial': selectedOptionNoHiddenOverflow,
             }),
             valueContainer: (props) => classNames({
@@ -295,15 +332,52 @@ export const MultiSelectSearch = <Option extends SelectOption>({
     </>;
 }
 
-function DropdownIndicator(isMulti: boolean) {
+function PortalMenuList(props: any) {
+    const originalOnWheel = props.innerProps?.onWheel
+
+    return (
+        <components.MenuList
+            {...props}
+            innerProps={{
+                ...(props.innerProps || {}),
+                onWheel: (event: React.WheelEvent<HTMLDivElement>) => {
+                    const list = event.currentTarget
+
+                    if (list.scrollHeight > list.clientHeight) {
+                        event.preventDefault()
+                        event.stopPropagation()
+
+                        const maxScrollTop = list.scrollHeight - list.clientHeight
+                        list.scrollTop = Math.max(0, Math.min(maxScrollTop, list.scrollTop + event.deltaY))
+                        return
+                    }
+
+                    if (typeof originalOnWheel === 'function') {
+                        originalOnWheel(event)
+                    }
+                },
+            }}
+        />
+    )
+}
+
+function DropdownIndicator(isMulti: boolean, size: "large" | "small" | "extra-small" = 'large') {
     return (props: any) => {
+        const iconClasses = classNames('text-gray-400', {
+            'h-5 w-5': size === 'large',
+            'h-4 w-4': size === 'small' || size === 'extra-small',
+        })
         return (
-            <components.DropdownIndicator {...props} className={`${props.className} ${!isMulti ? 'pl-0' : ''}`}>
+            <components.DropdownIndicator {...props} className={classNames(`${props.className}  ${!isMulti ? 'pl-0' : ''}`, {
+                'p-2': size === 'large',
+                'p-1': size === 'small',
+                'p-[2px]': size === 'extra-small',
+            })}>
                 {isMulti ? <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5"
-                                stroke="currentColor" className="h-5 w-5 text-gray-400">
+                                stroke="currentColor" className={iconClasses}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                 </svg> : <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                              className="h-5 w-5 text-gray-400">
+                              className={iconClasses}>
                     <path fillRule="evenodd"
                           d="M11.47 4.72a.75.75 0 0 1 1.06 0l3.75 3.75a.75.75 0 0 1-1.06 1.06L12 6.31 8.78 9.53a.75.75 0 0 1-1.06-1.06l3.75-3.75Zm-3.75 9.75a.75.75 0 0 1 1.06 0L12 17.69l3.22-3.22a.75.75 0 1 1 1.06 1.06l-3.75 3.75a.75.75 0 0 1-1.06 0l-3.75-3.75a.75.75 0 0 1 0-1.06Z"
                           clipRule="evenodd"/>

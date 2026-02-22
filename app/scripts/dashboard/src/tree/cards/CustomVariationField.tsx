@@ -15,10 +15,16 @@ export type CustomVariationFieldProps = {
 }
 
 const attributeTypeOptions = [
-    {id: 'any', label: __('Any'), value: __('Any')},
     {id: 'allowed', label: __('Eligible'), value: __('Eligible')},
     {id: 'excluded', label: __('Not eligible'), value: __('Not eligible')},
+    {id: 'any', label: __('Any'), value: __('Any')},
 ];
+
+const plusSign = <div className={'w-full flex justify-center'}>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-4 min-h-4 max-w-4 max-h-4">
+        <path fillRule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clipRule="evenodd" />
+    </svg>
+</div>
 
 export const CustomVariationField: FC<CustomVariationFieldProps> = ({
                                                                         customVariation,
@@ -61,7 +67,7 @@ export const CustomVariationField: FC<CustomVariationFieldProps> = ({
                             <Tabs size={'extra-small'}
                                   direction={attribute.type === 'any' ? 'horizontal' : 'horizontal'}
                                   tabs={attributeTypeOptions}
-                                  width={'auto'}
+                                  xwidth={'auto'}
                                   dimUnselected
                                   onTabSelect={(id) => {
                                       onAttributeChange(index, {
@@ -104,22 +110,22 @@ export const CustomVariationField: FC<CustomVariationFieldProps> = ({
                                       })
                                   }}
                                   stateFirst
+                                  SelectStateProps={{
+                                      showDefaultEmptyState: false
+                                  }}
                                   SelectSearchProps={{
                                       size: 'small',
                                       openMenuOnClick: true,
-                                      showMode: 'focus-only'
+                                      showMode: 'always'//'focus-only'
                                   }}
                     />}
                 </div>
             </div>
-            {!isLastAttribute && <div className={'w-full flex justify-center'}>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-4 min-h-4 max-w-4 max-h-4">
-                    <path fillRule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clipRule="evenodd" />
-                </svg>
-            </div>}
+            {!isLastAttribute && plusSign}
             </>
         })}
-        <p className="text-smaller-2 text-gray-350 leading-3">{__('The item may have more attributes. This variation only ensures the attributes above match.')}</p>
+        <p className="text-smaller-2 text-gray-350 leading-3">{__('The item (product) may have other attributes. This variation only ensures the attributes above match.')}</p>
+        {plusSign}
         {canCreateNewAttribute && <Button preset={'gray'} size={'extra-small'} onClick={onNewAttribute}>
             {__('Add attribute')}
         </Button>}

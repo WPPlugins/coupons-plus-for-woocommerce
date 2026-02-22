@@ -51,7 +51,7 @@ const createDefaultAttribute = (existingVariations?: CustomVariation): CustomAtt
     }
 
     return {
-        type: 'any',
+        type: 'allowed',
         attribute: {
             id: firstAvailableAttribute.id,
             values: [] // get the ids of the values
@@ -76,14 +76,15 @@ export const AttributeFields: FC<AttributeFieldsProps> = ({
             {__('No attributes found in the store. Please add attributes to use this feature (WordPress Admin > Products > Attributes).')}
         </div>;
     }
+    const hasVariations = !!variations.length
     // button on click will add a variation with the first avaiblae attributes and type sot to any
     // eg: click button and it will add a variation with one attribute (color) and type set to any
     return <div
-        className={classNames('space-y-5 mt-5 w-full flex flex-col items-center', {
-            'border-px border-gray-200 border-opacity-80 rounded-1 p-6': !variations.length,
+        className={classNames('gap-3 mt-5 w-full flex flex-col items-center', {
+            'border-px border-gray-200 border-opacity-80 rounded-1 p-6': !hasVariations,
         })}>
-        {!variations.length && <NoVariationsIcon/>}
-        {variations.length &&
+        {!hasVariations && <NoVariationsIcon/>}
+        {hasVariations &&
             <p className="w-full text-left text-gray-450 text-base">{inclusionType === 'allowed' ? __('Will match any of the following variations. Each variation represents a group of products to match.') : __('Will exclude any of the following variations. Each variation represents a group of products to match.')}</p>}
         {
             variations?.map((variation, index) => <div className="space-y-1 w-full">
@@ -126,10 +127,11 @@ export const AttributeFields: FC<AttributeFieldsProps> = ({
                                               onVariationChange(index, attributeIndex, false)
                                           }}
                     />
+                <div className="flex w-full items-center justify-center pt-3"><ANDORLabel/></div>
                 </div>
             )}
         <Button preset={'blue'} onClick={() => onNewVariation([createDefaultAttribute()!])}>
-            {__('Add custom variation')}
+            {!hasVariations? __('Add custom variation') : __('Add another custom variation.')}
         </Button>
     </div>
 }
@@ -191,3 +193,12 @@ function NoVariationsIcon() {
             fill="#1C3177"/>
     </svg>;
 }
+
+
+export const ANDORLabel = () => <div className="flex items-center gap-0">
+    <div className="h-px w-5 bg-gray-150"></div>
+    <div className="text-smaller-1 text-gray-350 px-3 py-1 rounded-2 bg-gray-100">
+        {__('AND / OR')}
+    </div>
+    <div className="h-px w-5 bg-gray-150"></div>
+</div>

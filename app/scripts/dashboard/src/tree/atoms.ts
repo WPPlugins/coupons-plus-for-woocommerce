@@ -8,6 +8,8 @@ import mitt from "mitt";
 import {PreloadedDynamicValues} from "./export/ComponentExporterImporter";
 import {NotInCartNotification, ProductData} from "./cards/BuyXGetY";
 import {PopupWindowProps} from "../PopupWindow";
+import {SelectOption} from "./fields/MultiSelectSearch";
+import {ReactNode} from "react";
 
 export type Prettify<T> = {
     [K in keyof T]: Prettify<T[K]>;
@@ -19,6 +21,7 @@ export type Prettify<T> = {
  */
 
 export const atomsStore = createStore()
+export const ActivePopupWindowIdsAtom = atom<string[]>([])
 export const HoveredContextIDAtom = atom<null | string>(null)
 export const HoveredTestableCompositeIDAtom = atom<null | string>(null)
 export const LayoutAnimationInProgressAtom = atom(false)
@@ -66,10 +69,16 @@ export const ModelAtom = atom(
 // Intercept writes: appending a single value, replacing with an array, or handling functional updates
 export const DynamicTestableDataBaseAtom = atom<PreloadedDynamicValues[]>([])
 
+export type WindowData = {
+    window: {
+        title?: ReactNode,
+        description?: ReactNode,
+    }
+}
 export type PopupWindowStateContext<ContextData> = {
     id: string, // unique id for each popup window, used to identify the popup
     scope: 'tree-node' | 'tier-base' | 'tier-subchild' | 'tier-branch' | 'custom-filtered-items-map' | 'preconditions' | 'predates' | 'prefilters',
-    data: ContextData,
+    data: ContextData & Partial<WindowData>,
 };
 
 export type PopupWindowState<ContextData> = {
@@ -134,7 +143,14 @@ export type PopupWindowsState<ExtraData = any> = {
         components: ComponentRuntimeDataWithParentType[],
         componentType: ComponentDataType,
         extraData?: ExtraData,
+    }, options?: {
+        deferWindowRemoval?: boolean
+        skipCallback?: boolean
     }) => void
+}
+export type PopupWindowCloseOptions = {
+    deferWindowRemoval?: boolean
+    skipCallback?: boolean
 }
 export const TestablesPopupWindowsAtom = atom<PopupWindowsState[]>([/*{
     context: {
@@ -230,3 +246,25 @@ export const CustomPresetSourceAtom = atom<string>('')
 export const PermissionToLoadPresetsAtom = atom<boolean>(
     (window as any).CouponsPlus?.dashboardPreferences?.permissions?.connect || false
 )
+
+// Select Menu Popup Windows (supports multiple instances)
+export type SelectMenuPopupWindowContextData = {
+    options: SelectOption[],
+    selectedValues: SelectOption['id'][],
+    // placeholder for future context data
+}
+export type SelectMenuPopupWindowState = {
+    context: PopupWindowStateContext<SelectMenuPopupWindowContextData>,
+    onClose: (data: {
+        status: 'success' | 'fail',
+        values: SelectOption['id'][],
+    }, options?: {
+        deferWindowRemoval?: boolean
+        skipCallback?: boolean
+    }) => void
+}
+export type SelectMenuPopupWindowCloseOptions = {
+    deferWindowRemoval?: boolean
+    skipCallback?: boolean
+}
+export const SelectMenuPopupWindowsAtom = atom<SelectMenuPopupWindowState[]>([])

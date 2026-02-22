@@ -115,17 +115,25 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                 <div className="absolute left-1/2 translate-x-[-50%] text-4x font-black text-gray-200 tracking-[-0.3px]">
                     {centeredContent ?? 'Coupons+'}
                 </div>
-                <EmulatedButton onClick={onClose}>
-                    <div
-                        className="w-7 h-7 flex items-center justify-center rounded-full bg-gray-200 bg-opacity-80 hover:scale-[1.15] active:scale-[.96] transition-all ease">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                             className="w-5 h-5 text-gray-400">
-                            <path fillRule="evenodd"
-                                  d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z"
-                                  clipRule="evenodd"/>
-                        </svg>
-                    </div>
-                </EmulatedButton>
+                <div className="relative w-7 h-7 overflow-visible">
+                    <EmulatedButton onClick={onClose} className="absolute right-0 top-0 z-10">
+                        <div className="group">
+                            <div className="flex items-center justify-end gap-1 rounded-full bg-gray-200 bg-opacity-80 group-hover:bg-gray-150 group-hover:bg-opacity-90 active:scale-[.96] transition-all duration-200 ease-out w-7 h-7 group-hover:rounded-2 group-hover:pl-3 group-hover:w-auto overflow-hidden">
+                                <span className="text-1x text-gray-400  whitespace-nowrap opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-20 transition-all duration-200 ease-out overflow-hidden">
+                                    {__('Cancel')}
+                                </span>
+                                <div className="flex items-center justify-center w-7 h-7 flex-shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                         className="w-5 h-5 text-gray-400">
+                                        <path fillRule="evenodd"
+                                              d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z"
+                                              clipRule="evenodd"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </EmulatedButton>
+                </div>
             </div>
             <div className={"flex flex-col gap-6 --bg-gray-150 bg-opacity-50 rounded-2 --px-7 py-5 -mx-5-- "}>
                 {(renderedTitle || renderedDescription) &&

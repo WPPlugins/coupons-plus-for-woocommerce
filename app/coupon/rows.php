@@ -42,6 +42,7 @@ Class Rows extends CouponComponent implements OffersSetFinder
     
     public function findOffers(ItemsSet $itemsSet) : CartComponentsSet
     {
+        /** @var Row $row */
         foreach ($this->rows->asArray() as $row) {
             (object) $cartComponentsSet = $row->findOffers($itemsSet);
 

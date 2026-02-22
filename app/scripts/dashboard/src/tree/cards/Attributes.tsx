@@ -116,22 +116,27 @@ export const AttributesRenderer: CardRenderer<AttributesOptions> = {
         className="space-y-1">
         {expectedValues.map(attributes => <>
             <div className="space-y-1 ---pt-2 first:pt-[2px]">
-                {attributes.map(({type, attribute}) => <div className="flex flex-col">
-                <span className="text-smaller-1 opacity-60 leading-3">{
-                    type === 'excluded' ? __('Any * except').replace('*', getAttributeName(attribute)) : getAttributeName(attribute)
-                }</span>
-                    <div>{type === 'any' ? __('Any') : getAttributeValueNames(attribute).map(name => <div
-                        className="flex items-center space-x-1">
-                        {type === 'excluded' &&
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                                 className="min-w-3 min-h-3 max-w-3 max-h-3">
-                                <path fillRule="evenodd"
-                                      d="m5.965 4.904 9.131 9.131a6.5 6.5 0 0 0-9.131-9.131Zm8.07 10.192L4.904 5.965a6.5 6.5 0 0 0 9.131 9.131ZM4.343 4.343a8 8 0 1 1 11.314 11.314A8 8 0 0 1 4.343 4.343Z"
-                                      clipRule="evenodd"/>
-                            </svg>
-                        }<span>{name}</span>
-                    </div>)}</div>
-                </div>)}
+                {attributes.map(({type, attribute}) => {
+                    const attributevalues = getAttributeValueNames(attribute)
+                    return <div className="flex flex-col">
+                        <span className="text-smaller-1 opacity-60 leading-3">{
+                            type === 'excluded' ? __('Any * except').replace('*', getAttributeName(attribute)) : getAttributeName(attribute)
+                        }</span>
+                        <div>{type === 'any' ? __('Any') : (attributevalues.length ? attributevalues.map(name => <div
+                            className="flex items-center space-x-1">
+                            {type === 'excluded' &&
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
+                                     className="min-w-3 min-h-3 max-w-3 max-h-3">
+                                    <path fillRule="evenodd"
+                                          d="m5.965 4.904 9.131 9.131a6.5 6.5 0 0 0-9.131-9.131Zm8.07 10.192L4.904 5.965a6.5 6.5 0 0 0 9.131 9.131ZM4.343 4.343a8 8 0 1 1 11.314 11.314A8 8 0 0 1 4.343 4.343Z"
+                                          clipRule="evenodd"/>
+                                </svg>
+                            }<span>{name}</span>
+                        </div>) : <div className="opacity-60">{__('Select values')}</div>)}
+                        </div>
+                    </div>
+
+                })}
             </div>
             <div className="flex items-center gap-2 last:hidden">
                 <div className="flex-1 border-t border-dashed border-gray-300"></div>
@@ -139,6 +144,7 @@ export const AttributesRenderer: CardRenderer<AttributesOptions> = {
                 <div className="flex-1 border-t border-dashed border-gray-300"></div>
             </div>
         </>)}
+        {!(!!expectedValues.length) && <div className="opacity-60">{__('Add custom variations')}</div>}
     </div>),
     AboveComputedValue: usingTestableOptions<AttributesOptions>(({inclusionType}) => inclusionType === 'forbidden' ? __('Excluding') : false),
 }

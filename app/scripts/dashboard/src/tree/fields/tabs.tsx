@@ -40,14 +40,15 @@ function DefaultTab(props: {
     return <>
         {props.selected ? <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                className={classNames({
-                                   "min-h-5 max-h-5 min-w-5 max-w-5": true,
+                                   "min-h-5 max-h-5 min-w-5 max-w-5": props.size === "normal",
+                                   "min-h-4 max-h-4 min-w-4 max-w-4": props.size === "extra-small",
                                })}>
             <path fillRule="evenodd"
                   d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
                   clipRule="evenodd"/>
         </svg> : <div className={classNames("rounded-full border-px", {
             "min-h-5 min-w-5": props.size === "normal",
-            "min-h-4 min-w-4": props.size === "extra-small",
+            "min-h-3 min-w-3": props.size === "extra-small",
         })}></div>}
         <div className="flex flex-col items-center-- justify-center">
                             <span className={classNames('flex items-center gap-1', {
@@ -104,8 +105,11 @@ export const Tabs: FC<TabsProps> = ({
 
     return <div className="space-y-2">
         <RadioGroup value={selectedTabId} onChange={onTabChange}
-                    className={classNames('grid p-2 border-gray-150 border-l-px border-r-px', {
-                        'rounded-1 border-px': !connectedToThe,
+                    className={classNames('grid border-gray-150 border-l-px border-r-px', {
+                        'p-2': size === 'normal',
+                        'p-1': size === 'extra-small',
+                        'rounded-1 border-px': !connectedToThe && size === 'normal',
+                        'rounded-2 border-px': !connectedToThe && size === 'extra-small',
                         'rounded-t-1 border-t-px': connectedToThe === 'bottom',
                         'w-full': width === 'full',
                         'w-fit inline-grid': width === 'auto',
@@ -155,9 +159,14 @@ export const Tabs: FC<TabsProps> = ({
                                 <div>
                                     <div
                                         className={classNames({/*'flex items-center justify-start font-medium transition-all duration-150 ring-[1px] ring-offset-0 ring-gray-150 ring-transparent'*/}, {
-                                            'flex items-center gap-3 rounded-2 text-gray-750 text-1x w-full py-2 px-2': true,
-                                            'min-h-7': direction === 'horizontal',
+                                            'flex items-center rounded-2 text-gray-750 text-1x w-full': true,
+                                            'gap-3': size === 'normal',
+                                            'gap-1': size === 'extra-small',
+                                            'min-h-7': direction === 'horizontal' && size === 'normal',
+                                            'min-h-3': direction === 'horizontal' && size === 'extra-small',
                                             'min-h-10': direction === 'vertical',
+                                            'py-2 px-2': size === 'normal',
+                                            'py-[6px] px-2': size === 'extra-small',
                                             'bg-gray-150 bg-opacity-60': isSelected
                                             //'border-px': style === 'outline',
                                             //'min-h-17 px-5 rounded-[14px] space-x-4 py-2': size === 'normal',

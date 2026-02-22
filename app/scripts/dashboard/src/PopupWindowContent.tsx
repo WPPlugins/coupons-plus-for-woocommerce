@@ -22,8 +22,6 @@ export const PopupWindowContent: FC<PopupWindowContentProps> = ({
                                                                     setCurrentScreenId,
                                                                     onClose
                                                                 }) => {
-    const Content = content
     const screenNavigation = useNavigationActions(screenId, setCurrentScreenId)
-    //
-    return <Content height={height} width={width} screenNavigation={screenNavigation} close={onClose}/>
+    return <>{content({height, width, screenNavigation, close: onClose})}</>
 }

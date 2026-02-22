@@ -103,20 +103,20 @@ export const TimeField: FC<TimeFieldProps> = ({source, hours = true, minutes = f
         onChange(timeString);
     };
 
-    console.log('time source is: ' ,source)
     return <div className={classNames('flex items-center', {
         'space-x-2': !narrow,
         'space-x-[2px]': narrow
     })}>
-        <MultiSelectSearch size={'small'}
+        <MultiSelectSearch size={'extra-small'}
                            onSelectedValue={handleHourChange}
                            options={_12Hours} selectedValue={hour12}
         />
-        <MultiSelectSearch size={'small'}
+        <MultiSelectSearch size={'extra-small'}
                            onSelectedValue={handleMiniuteChange}
                            options={_60Minutes} selectedValue={minute}
         />
-        <MultiSelectSearch size={'small'}
+        <MultiSelectSearch size={'extra-small'}
+                           style={'gray'}
                            onSelectedValue={handleAmPmChange}
                            options={ampmOptions} selectedValue={ampm}
         />

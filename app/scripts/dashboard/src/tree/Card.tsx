@@ -3,6 +3,7 @@ import {colors} from "./Colors";
 import {useHover} from "./hooks";
 import {ColorOption, ColorOptionWithCustomTint, ColorWithCustomTint, CurrentColor, request} from "./Color";
 import classNames from "classnames";
+import {motion} from "motion/react";
 
 export type CardProps = ColorOptionWithCustomTint & {
     id?: string,
@@ -55,9 +56,16 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
                                                             outerRingRoundness,
                                                             enableSelfHovering = false,
                                                             explicitWidth = false,
-                                                            fullWidth = false,
-                                                            scaleOnHover = true,
-                                                        }) => {
+                                                         fullWidth = false,
+                                                         scaleOnHover = true,
+                                                         }) => {
+    const resizeTransition = React.useMemo(() => ({
+        type: "spring" as const,
+        stiffness: 500,
+        damping: 38,
+        mass: 0.42,
+    }), [])
+
     const hoverRef = useHover<HTMLDivElement>({
         onMouseEnter: () => {
             if (enableSelfHovering) {
@@ -75,7 +83,7 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
 
     const [isHovered, setIsHovered] = React.useState(false)
 
-    return <div className={classNames('flex flex-col', {
+    return <motion.div layout={true} transition={resizeTransition} className={classNames('flex flex-col', {
                     'items-start': !fullWidth,
                 })}
                 style={{width: explicitWidth ? hoverRef.current?.offsetWidth : undefined}}>
@@ -96,7 +104,7 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
             >
                 <div
                     className="absolute top-1/2 -left-1 --translate-x-[-50%] translate-y-[-50%] --bg-gray-300 w-full h-full p-3 pr-7 box-content"></div>
-                <div className={classNames(`relative overflow-hidden border-2 transition duration-300`, {
+                <motion.div layout={true} transition={resizeTransition} className={classNames(`relative overflow-hidden border-2 transition duration-300`, {
                     'border-none': !innerRing,
                     [request(color, 'card-border-inner').get('border.light.primary')]: !highlight,
                     [request(color).border(70)]: highlight,
@@ -111,10 +119,10 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
                         <span
                             className="hidden group-hover:flex text-smaller-2 leading-px font-medium">{bottomButton.text}</span>
                     </button>}
-                </div>
+                </motion.div>
                 {typeof afterContent === 'function' ? afterContent(isHovered) : afterContent}
             </div>
         </div>
         {typeof outsideContent === 'function' ? outsideContent(isHovered) : outsideContent}
-    </div>
+    </motion.div>
 }

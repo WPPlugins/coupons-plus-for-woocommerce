@@ -167,7 +167,8 @@ export const isConfigurable = (filterMeta: ComponentMeta, context: PopupWindowSt
 export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, onClose}) => {
     const TestablesPopupWindows = useAtomValue(TestablesPopupWindowsAtom)
     const windowId = context.id
-    const isOpen = true // its always true, this is from a past version
+    const [isOpen, setIsOpen] = useState(true)
+    const hasClosedRef = useRef(false)
     const defaultScreenId = 1//2
     // @ts-ignore
     const [currentScreenId, setCurrentScreenId, {next, prev}] = useScreenNavigation(defaultScreenId)
@@ -251,6 +252,28 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         quantityScreenId++
         refineSelectionScreenId++
         editScreenId++
+    }
+
+    const refineCanNavigateToThisScreen = () => {
+        if (!supportsMultipleComponents) {
+            return applyFilters.bind(this);
+        }
+
+        if (!supportsRefiningSelection()) {
+            return applyFilters.bind(this);
+        }
+
+        if (!isEditMode()) {
+            // check if the selected filter can be configured,
+            // if not, send an action to close this window
+            const hasAnyProductsSelected = !!filters.find(({type}) => type === AnyProductsMeta.id)
+
+            if (testableType === 'filter' && hasAnyProductsSelected) {
+                // return an action to perfom, in this case, just close the popup successfully
+                return applyFilters.bind(this)
+            }
+        }
+        return true // edit mode can always be configured
     }
 
     /*const {next} = UseScreenNavigationActions("testables")*/
@@ -384,7 +407,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 }
             }
         }
-    }, [context.data.targetType, isOpen])
+    }, [context.data.targetType])
 
     const reset = (startedOver: boolean = true) => {
         resetting.current = true
@@ -834,11 +857,6 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             description: __('Select the type of offer you plan to add to get a more personalized product filtering experience.'),
             contentWidth: () => fieldsContentWidth,
             content: ({height, width}) => {
-                if (suggestedScope) {
-                    // we need to reset it!
-                    setSuggestedScope(undefined)
-                }
-
                 return <SelectableList<{ id: string, label: string, examples: string[]; }>
                     categorizedItems={{
                         uncategorized: suggestedScopes
@@ -905,11 +923,23 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 return isConfigurable(filterMeta, context.scope)
             },
             title() {
-                const metaArgs = [filters[0].parentType, filters[0].type] as [ComponentType, string]
+                const firstFilter = filters[0]
+
+                if (!firstFilter?.parentType) {
+                    return ''
+                }
+
+                const metaArgs = [firstFilter.parentType, firstFilter.type] as [ComponentType, string]
                 return getTitleFromComponentMeta(metaArgs)
             },
             description() {
-                const componentMetaArg = [filters[0].parentType, filters[0].type]
+                const firstFilter = filters[0]
+
+                if (!firstFilter?.parentType) {
+                    return ''
+                }
+
+                const componentMetaArg = [firstFilter.parentType, firstFilter.type]
 
                 return getDescFromComponentMeta(componentMetaArg)
             },
@@ -1061,31 +1091,21 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                                         will go to the next 4th screen</p>
                                 </div>
                 */
+            },
+            primaryBottom: () => {
+                let label = __('Next');
+                // a true bool needs be checked. 'truthy' doesnt cut it here.
+                if (refineCanNavigateToThisScreen() !== true) {
+                    label =  __('Apply')
+                }
+                return {
+                    label,
+                }
             }
         },
         {
             id: refineSelectionScreenId,
-            canNavigateToThisScreen: () => {
-                if (!supportsMultipleComponents) {
-                    return applyFilters.bind(this);
-                }
-
-                if (!supportsRefiningSelection()) {
-                    return applyFilters.bind(this);
-                }
-
-                if (!isEditMode()) {
-                    // check if the selected filter can be configured,
-                    // if not, send an action to close this window
-                    const hasAnyProductsSelected = !!filters.find(({type}) => type === AnyProductsMeta.id)
-
-                    if (testableType === 'filter' && hasAnyProductsSelected) {
-                        // return an action to perfom, in this case, just close the popup successfully
-                        return applyFilters.bind(this)
-                    }
-                }
-                return true // edit mode can always be configured
-            },
+            canNavigateToThisScreen: refineCanNavigateToThisScreen,
             title: undefined,
             description: undefined,
             contentWidth: () => fieldsContentWidth,
@@ -1283,11 +1303,31 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         },
     ].filter(screen => screen !== undefined) as ScreenProps[];
 
-    const close = (data: Parameters<typeof onClose>[0]) => {
-        //setIsOpen(false)
+    const finalizeClose = (data: Parameters<typeof onClose>[0]) => {
+        // @ts-ignore
+        context.data.onClose?.(data);
+        onClose(cloneDeep(data), {
+            deferWindowRemoval: true,
+        })
+    }
+
+    const close = (data: Parameters<typeof onClose>[0], shouldAnimate: boolean = true) => {
+        if (hasClosedRef.current) {
+            return
+        }
+
+        hasClosedRef.current = true
+
+        if (shouldAnimate) {
+            setIsOpen(false)
+            finalizeClose(data)
+            return
+        }
+
         // @ts-ignore
         context.data.onClose?.(data);
         onClose(cloneDeep(data))
+
         // we have got to wait a lil because the useLayoutEffect will set data again
         setTimeout(() => {
             reset(false)
@@ -1307,11 +1347,11 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
     return <PopupWindow
         id={windowId}
         isOpen={isOpen}
-        onClose={close.bind(this, {
+        onClose={() => close({
             status: 'fail',
             componentType: testableType,
             components: [],
-        })}
+        }, false)}
         screenId={currentScreenId}
         setCurrentScreenId={setCurrentScreenId}
         defaultScreenId={defaultScreenId}

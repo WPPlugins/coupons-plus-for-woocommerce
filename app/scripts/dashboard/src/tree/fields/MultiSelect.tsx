@@ -53,8 +53,9 @@ export const MultiSelect = <Option extends SelectOption = SelectOption>({
     const values = Array.isArray(value) ? value : (value ? [value] : []);
 
     const isLocalOptions = options => !isRemote(options) && !Array.isArray(options);
+    const optionsDetectedAsLocal = isLocalOptions(options)
 
-    if (isLocalOptions(options) && typeof options === 'object') {
+    if (optionsDetectedAsLocal && typeof options === 'object') {
         // convert disctionary to an array of option objects
         options = mapLocalMetaFieldOptions(options)
     }
@@ -87,10 +88,15 @@ export const MultiSelect = <Option extends SelectOption = SelectOption>({
         onRemoveValue={value => onRemovedValue(value)}
     />;
 
-    return <div
-        className="space-y-5 --mt-6 px-3 py-3 ---rounded-1 --border-px --boder-gray-200">
+    // only when is local options and has no values selected
+    let forceMenuToOpen = Array.isArray(options) && options.length && !selectedValues.length
+
+    return <div className="space-y-5 --mt-6 ---px-3 ---py-3 ---rounded-1 --border-px --boder-gray-200">
         {stateFirst && multiSelectState}
-        <MultiSelectSearch<Option> {...SelectSearchProps || emptyProps}
+        <MultiSelectSearch<Option> {...{
+            ...SelectSearchProps || emptyProps,
+            forceMenuToOpen
+        }}
                                    options={options}
                                    onSelectedValue={value => onSelectedValue(value)}
                                    selectedValues={selectedValues}
