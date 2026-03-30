@@ -19,7 +19,11 @@ class FilterableGroupFactory implements FilterableGroupFactoryInterface
     {
         switch ($type) {
             case 'OR':
+            case 'OR_INCLUSIVE':
                 $testableGroup = new ORInclusiveTestableGroup;
+                break;
+            case 'OR_EXCLUSIVE':
+                $testableGroup = new ORTestableGroup;
                 break;
             case 'AND':
             default:

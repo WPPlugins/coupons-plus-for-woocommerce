@@ -44,13 +44,16 @@ export const SelectMenuPopupWindow: FC<SelectMenuPopupWindowProps> = ({data, ind
                 id: 1,
                 title: data.context.data.window?.title,
                 description: data.context.data.window?.description,
-                content: () => {
+                content: ({height}) => {
+                    const nonListReservedHeight = 100//0//176
+                    const menuMaxHeight = Math.max(120, height - nonListReservedHeight)
 
-                    return <>
+                    return <div className="w-full overflow-y-auto" style={{maxHeight: height}}>
                         <MultiSelectList
                             autoSelectSearchOnMount={true}
                             options={data.context.data.options}
                             selectedValues={selectedValues}
+                            maxHeight={menuMaxHeight}
                             onSelectedValue={(option) => {
                                 setSelectedValues(prev => [...prev, option.id])
                             }}
@@ -59,7 +62,7 @@ export const SelectMenuPopupWindow: FC<SelectMenuPopupWindowProps> = ({data, ind
                             }}
                         />
                         {/* Placeholder for select menu content - to be implemented */}
-                    </>
+                    </div>
                 },
                 showBottomNavigation: true,
                 primaryBottom: () => {

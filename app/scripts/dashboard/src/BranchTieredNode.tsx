@@ -3,14 +3,13 @@ import React, { FC } from "react"
 import {StepAnchorHandles} from "./StepAnchorHandles";
 import {request} from "./tree/Color";
 import {__} from "./globals";
-import {colors} from "./tree/Colors";
 import {useBranch, useStoreAPI} from "./tree/TreeHooks";
+import {getConditionPaletteFromNodeData, getTierBaseColor} from "./tree/tierColorTheme";
 
 export type TieredBaseNodeProps = {
 }
 
 export const BranchTieredNode: FC<TieredBaseNodeProps & NodeProps> = ({id}) => {
-    const color = colors.purple;
     const removeTieredBranch = useStoreAPI('removeTieredBranch')
     const branch = useBranch(id)
 
@@ -18,6 +17,29 @@ export const BranchTieredNode: FC<TieredBaseNodeProps & NodeProps> = ({id}) => {
         console.error('BranchTieredNode: branch not found', id)
         return null;
     }
+    const baseTestable = branch.getBaseTestable()
+    const baseTestableType = (
+        baseTestable
+        && typeof baseTestable === 'object'
+        && 'testableType' in baseTestable
+        && typeof baseTestable.testableType === 'string'
+    ) ? baseTestable.testableType : undefined
+    const baseMode = (
+        baseTestable
+        && typeof baseTestable === 'object'
+        && 'mode' in baseTestable
+        && typeof baseTestable.mode === 'string'
+    ) ? baseTestable.mode : undefined
+    const parentCompositeData = branch.testableBaseNode?.getTestable().getParent()?.getData()
+    const conditionPalette =
+        getConditionPaletteFromNodeData(baseTestable)
+        || getConditionPaletteFromNodeData(parentCompositeData)
+    const color = getTierBaseColor({
+        place: 'tier-branch',
+        testableType: baseTestableType,
+        mode: baseMode,
+        inheritedConditionPalette: conditionPalette,
+    })
 
     return <div className={`relative flex items-center justify-center w-3 h-3 rounded-full ${request(color).background(90)}`}>
         <StepAnchorHandles isFirst={true} handles={{bottom: false, left: true, right: false}}>

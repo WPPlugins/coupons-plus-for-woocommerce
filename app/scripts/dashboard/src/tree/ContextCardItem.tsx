@@ -1,14 +1,10 @@
-import React, {FC, useMemo} from "react";
-import {findNode, TestableData, useNodesStore} from "./store";
-import {getCardComponentData} from "./cards";
-import {cardRenderers} from "./CardRenderers";
-import {useMeasure} from "react-use";
-import {ColorOption, ColorOptionWithCustomTint, useColor} from "./Color";
-import {CardRendererFromCardComponentDataDecorator} from "./CardRenderer";
+import React, {FC} from "react";
+import {TestableData} from "./store";
+import {ColorOptionWithCustomTint} from "./Color";
 import {CardItem, CardItemProps} from "./CardItem";
 import {useCardRenderer} from "./hooks";
 
-export type ContextCardItemProps = Pick<CardItemProps, 'position'|'dynamicRemoveButton'> & ColorOptionWithCustomTint & {
+export type ContextCardItemProps = Pick<CardItemProps, 'position'|'dynamicRemoveButton'|'topConnectorMarker'|'topConnectorMarkerCenterOffset'|'onMeasuredHeightChange'> & ColorOptionWithCustomTint & {
     id: TestableData['id'],
     data?: TestableData,
     onClick?: (id: ContextCardItemProps['id']) => void,
@@ -24,8 +20,11 @@ export const ContextCardItem: FC<ContextCardItemProps> = ({
                                                               onClick,
                                                               active,
                                                               onRemoveClick,
-                                                              dynamicRemoveButton
-                                                          }) => {
+                                                              dynamicRemoveButton,
+                                                              topConnectorMarker,
+                                                              topConnectorMarkerCenterOffset,
+                                                              onMeasuredHeightChange,
+                                                            }) => {
     const cardRenderer = useCardRenderer(data ? data : id, 'testables')
 
     return <CardItem color={color}
@@ -36,5 +35,8 @@ export const ContextCardItem: FC<ContextCardItemProps> = ({
                      active={active}
                      onRemoveClick={onRemoveClick ? (() => onRemoveClick?.(id)) : undefined}
                      dynamicRemoveButton={dynamicRemoveButton}
+                     topConnectorMarker={topConnectorMarker}
+                     topConnectorMarkerCenterOffset={topConnectorMarkerCenterOffset}
+                     onMeasuredHeightChange={onMeasuredHeightChange}
     />
 }

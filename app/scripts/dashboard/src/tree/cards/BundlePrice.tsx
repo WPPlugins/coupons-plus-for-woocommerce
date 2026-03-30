@@ -10,6 +10,8 @@ import {renderCurrencyValue} from "../fields/helpers";
 import {OfferCardContent} from "./OfferCardContent";
 import {BaseOfferOptions} from "./OfferTypes";
 import {RepeatingLabel} from "./Recusrive";
+import {RowOptions} from "./Fields/RowOptions";
+import {ComponentCategory} from "../components";
 
 
 export type BundlePriceOptions = BaseOfferOptions & {
@@ -20,6 +22,8 @@ export const type = 'BundlePrice'
 export const BundlePriceMeta: ComponentMeta = {
     id: type,
     type: 'offers',
+    category: ComponentCategory.CartItemDiscounts,
+    priority: 2,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -36,11 +40,21 @@ export const BundlePriceMeta: ComponentMeta = {
         </svg>
     }),
     fieldsMap: [
-        [{
-            id: 'amount',
-            renderType: FieldType.Number,
-            fieldProps: {hasAmountStructure: false, type: 'currency'} as Partial<NumberProps>
-        }]
+        [
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto'
+            }),
+            {
+                id: 'amount',
+                renderType: FieldType.Number,
+                fieldProps: {
+                    hasAmountStructure: false,
+                    type: 'currency',
+                    border: false
+                } as Partial<NumberProps>
+            }
+        ]
     ]
 }
 
@@ -51,7 +65,7 @@ export const BundlePriceRenderer: CardRenderer = {
     icon: BundlePriceMeta.icon!,
     AboveComputedValue: () => false,
     ComputedValue: usingOfferOptions<BundlePriceOptions>(({amount}, {color}, offer) => {
-        return <OfferCardContent color={color} offer={offer}>
+        return <OfferCardContent color={color} offer={offer} title={__('Bundle Price')}>
             {true && <div className="font-semibold flex items-center space-x-1">
                 {<div>{renderCurrencyValue(amount)}</div>}
             </div>}

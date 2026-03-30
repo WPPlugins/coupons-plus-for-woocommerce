@@ -2,21 +2,21 @@ import {TestableComposite} from './TestableComposite';
 import {colors, getColorForComponentType} from "./Colors";
 import {Handle} from "./Handle";
 import {NodeProps, Position} from '@xyflow/react';
-import {TestableCompositeData, useNodesStore} from "./store";
+import {TestableCompositeData} from "./store";
 import {NodeWithAnchors} from "../NodeWithAnchors";
 import {motion} from 'motion/react';
 import {FC} from "react";
-import {Grove} from "./Grove";
 import {TestableCompositeNode} from "./TestableCompositeNode";
 import {__} from "../globals";
+import {useTreeNodeTestable} from "./TreeHooks";
+import {TestableGroupTypeId} from "./testableGroupTypes";
 
 let activeIntervalIds = []
 export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
     //id = id?.includes('->testable')? id.replace('->testable', '') : id
     //const isARootNode: boolean = useParentId(id) === undefined
     //const {renderedNodeType, isDefaultAND} = renderedNodeData
-    const grove = useNodesStore(store => Grove.fromState(store))
-    const testablecompositeNode = grove.get<TestableCompositeNode>(id)
+    const testablecompositeNode = useTreeNodeTestable(id)
 
     if (!testablecompositeNode) {
         console.error('TestableCompositeRenderer: testablecompositeNode not found', id)
@@ -32,7 +32,10 @@ export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
         return null;
     }
     const {mode} = data
-    const color = colors.purple;
+    const componentType = mode === 'test' ? 'condition' : mode
+    const color = getColorForComponentType(componentType, {
+        conditionPalette: data.conditionColorPalette,
+    })
 
     const testableComposite = <TestableComposite id={id} color={color} isRoot={isARootNode} removable={true}/>;
 
@@ -46,8 +49,8 @@ export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
             }} />
             {testableComposite}
             <Handle type={'source'} position={Position.Bottom} id={'bottom'}
-                    color={getColorForComponentType(mode === 'test' ? "condition" : mode)}/>
-            <div className={"translate-x-1/2 pl-3 py-2 flex flex-col items-start gap-[2px] text-purple-tint-70"}>
+                    color={color}/>
+            <div className={"translate-x-1/2 pl-3 py-2 flex flex-col items-start gap-[2px] text-purple-tint-70 pointer-events-none"}>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="min-w-3 min-h-3 max-w-3 max-h-3">
                     <path d="M7.628 1.099a.75.75 0 0 1 .744 0l5.25 3a.75.75 0 0 1 0 1.302l-5.25 3a.75.75 0 0 1-.744 0l-5.25-3a.75.75 0 0 1 0-1.302l5.25-3Z" />
                     <path d="m2.57 7.24-.192.11a.75.75 0 0 0 0 1.302l5.25 3a.75.75 0 0 0 .744 0l5.25-3a.75.75 0 0 0 0-1.303l-.192-.11-4.314 2.465a2.25 2.25 0 0 1-2.232 0L2.57 7.239Z" />
@@ -72,7 +75,7 @@ export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
     if (isDefaultAND) {
         leftX = 8 + outerRing
         rightX = (leftX + outerRing - 1) * -1
-    } else if (data.type === 'OR') {
+    } else if (data.type === TestableGroupTypeId.OR) {
         rightX = ((7 * 4) + outerRing) * -1
     }
 

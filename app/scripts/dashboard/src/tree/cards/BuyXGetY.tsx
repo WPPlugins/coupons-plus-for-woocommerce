@@ -11,21 +11,33 @@ import {SelectOption} from "../fields/MultiSelectSearch";
 import {fieldsCacheContainer} from "../FieldsCache";
 import {AdvancedGetYItemsMapField} from "./AdvancedGetYItemsMapField";
 import {ProductDiscountOptions} from "./BuyXGetX";
-import {DiscountValue} from "./DiscountValue";
+import {DiscountQuantity, DiscountValue} from "./DiscountValue";
 import {CardItemSecondaryValue} from "../CardItemSecondaryValue";
-import {DiscountOptions} from "./Discount";
 import {Testables} from "../testables";
 import {useNodesStore} from "../store";
 import {colors} from "../Colors";
+import {Card} from "../Card";
+import {CardItem} from "../CardItem";
 import {BuyXGetYProductsFields} from "./BuyXGetYProductsFields";
 import {ComponentCategory} from "../components";
 import {WhenNotInCartCustomFields} from "./WhenNotInCartCustomFields";
 import {NonImplementedMessage} from "../actions/NonImplementedMessage";
 import {TestableComposite} from "../TestableComposite";
-import React from "react";
+import React, {useMemo} from "react";
 import {hover} from "../Color";
 import {BaseOfferOptions} from "./OfferTypes";
 import {RepeatingLabel} from "./Recusrive";
+import {resolveData} from "../export/custom/BuyXGetYExporterImporter";
+import {useOffer} from "../OfferHooks";
+import classNames from "classnames";
+import {RemoveButton} from "../RemoveButton";
+import {ListItem} from "./ListItem";
+import {useOpenBuyXGetYProductPopupFlow} from "./BuyXGetYProductPopupFlow";
+import {useOpenEditOfferPopup} from "../hooks";
+import {FloatingMarker} from "../FloatingMarker";
+import {EditHintTextStrip} from "../EditHintTextStrip";
+import {QuantityMeta} from "./Quantity";
+import {getAdvancedYCardColor, getYUnsupportedComponents} from "./GetYAdvancedComponents";
 
 export type ProductData = (ProductDiscountOptions & {
     id: string,
@@ -49,10 +61,37 @@ export type NotInCartNotification = {
 export type BuyXGetYOptions<Data extends ProductData | AdvancedData = ProductData> = BaseOfferOptions & {
     mode: 'products' | 'advanced',
     data: ProductData | AdvancedData,
+    // for local use only, not saved in the database, used to keep track of the values in the UI when switching between modes and prevent data corruption and then bugs.
+    __local?: {
+        data_products?: ProductData,
+        data_advanced?: AdvancedData,
+    }
     whenNotInCart: {
         notification: NotInCartNotification
     }
 }
+
+const getLocalDataFromCurrentOptions = (options: BuyXGetYOptions): NonNullable<BuyXGetYOptions['__local']> => ({
+    data_products: Array.isArray(options.data)
+        ? options.data as ProductData
+        : (options.__local?.data_products || resolveData('products', options) as ProductData),
+    data_advanced: !Array.isArray(options.data)
+        ? options.data as AdvancedData
+        : (options.__local?.data_advanced || resolveData('advanced', options) as AdvancedData),
+})
+
+const getSyncedLocalData = (
+    options: BuyXGetYOptions,
+    mode: BuyXGetYOptions['mode'],
+    data: ProductData | AdvancedData,
+): NonNullable<BuyXGetYOptions['__local']> => ({
+    data_products: mode === 'products'
+        ? data as ProductData
+        : (options.__local?.data_products || resolveData('products', options) as ProductData),
+    data_advanced: mode === 'advanced'
+        ? data as AdvancedData
+        : (options.__local?.data_advanced || resolveData('advanced', options) as AdvancedData),
+})
 
 export const type = 'BuyXGetY'
 export const BuyXGetYMeta: ComponentMeta = {
@@ -108,40 +147,25 @@ export const BuyXGetYMeta: ComponentMeta = {
                     fieldProps: {dimUnselected: true} as Partial<TabsProps>,
                     fieldOptions: (options, onUpdate, {componentRuntimeData, field}) => ({
                         onUpdate: (value: BuyXGetYOptions['mode']) => {
-                            // here we'll convert the options.data to the correct type:
-                            // if saved as mode 'products', then options.data should be an array of ProductData
-                            // if saved as mode 'advanced', then options.data should be an object of AdvancedData (we usually have an array here so we should convert it to an object)
-                            let valueToUpdate: ProductData | AdvancedData | undefined;
+                            const newData = resolveData(options.mode, options)
 
-                            if (value === 'advanced' && Array.isArray(options.data)) {
-                                // convert valuetoUpdate to AdvancedData
-                                valueToUpdate = {
-                                    source: valueToUpdate ?? [] as string[],
-                                    // @ts-ignore
-                                    discountOptions: valueToUpdate?.discountOptions ?? {
-                                        quantity: 1,
-                                        discount: {
-                                            amount: 0,
-                                            type: 'free'
+                            onUpdate(
+                                componentRuntimeData,
+                                {
+                                    ...field,
+                                    id: 'data',
+                                },
+                                newData,
+                                {
+                                    action: 'update',
+                                    merge: {
+                                        __local: {
+                                            ...options.__local,
+                                            [(options as BuyXGetYOptions).mode === 'products' ? 'data_products' : 'data_advanced']: newData
                                         }
-                                    } as DiscountOptions, // here we should get the defaults from the meta data, dont forget to clone it to avoid mutating the original object
-                                } as AdvancedData
-                            } else if (value === 'products' && !Array.isArray(options.data)) {
-                                valueToUpdate = []
-                            }
-
-                            // i need to check the 'field' because we want to edit the field.data not field.mode
-                            if (valueToUpdate) {
-                                onUpdate(
-                                    componentRuntimeData,
-                                    {
-                                        ...field,
-                                        id: 'data', // we want to update the data field, not the mode field
-                                    }, // this represents the whole options.data prop
-                                    valueToUpdate,
-                                    {action: 'update'},
-                                )
-                            }
+                                    }
+                                },
+                            )
                         }
                     })
                 },
@@ -152,13 +176,19 @@ export const BuyXGetYMeta: ComponentMeta = {
                     renderType: FieldType.Custom,
                     fieldProps: (options: BuyXGetYOptions, onUpdate, {componentRuntimeData, field}) => {
                         return {
-                            component: <BuyXGetYProductsFields options={options} onUpdate={(data) => {
+                            component: <BuyXGetYProductsFields offerId={componentRuntimeData.id} options={options} onUpdate={(data) => {
+                                const localData = getSyncedLocalData(options, 'products', data)
                                 onUpdate(
                                     componentRuntimeData,
                                     field,
                                     data,
                                     // @ts-ignore
-                                    {action: 'update'} // cannot import the enum because of a circular dependency
+                                    {
+                                        action: 'update',
+                                        merge: {
+                                            __local: localData
+                                        }
+                                    } // cannot import the enum because of a circular dependency
                                 )
                             }}/>
                         }
@@ -171,52 +201,143 @@ export const BuyXGetYMeta: ComponentMeta = {
                     renderType: FieldType.Custom,
                     fieldProps: (options, onUpdate, {componentRuntimeData, field}) => ({
                             component: <AdvancedGetYItemsMapField id={componentRuntimeData.id}
-                                                                  source={options.data?.source || []}
-                                                                  onGroupAdd={id => {
-                                                                      onUpdate(
-                                                                          componentRuntimeData,
-                                                                          field, // this field is already for options.data
-                                                                          id,
-                                                                          {action: 'add'},
-                                                                          'source' // so we only need .source here
-                                                                      )
-                                                                  }}
-                                                                  discountOptions={merge(
-                                                                      {
-                                                                          quantity: 1,
-                                                                          discount: {
-                                                                              amount: 0,
-                                                                              type: 'free'
-                                                                          }
-                                                                      },
-                                                                      options.data?.discountOptions ?? {},
-                                                                  )}
-                                                                  onQuantityChange={newValue => {
-                                                                      typeof newValue === 'number' && onUpdate(
-                                                                          componentRuntimeData,
-                                                                          field, // this represents the whole options.data prop
-                                                                          newValue,
-                                                                          {action: 'update'},
-                                                                          `discountOptions.quantity`
-                                                                      )
-                                                                  }}
-                                                                  onDiscountTypeChange={type => onUpdate(
-                                                                      componentRuntimeData,
-                                                                      field, // this represents the whole options.data prop
-                                                                      type,
-                                                                      {action: 'update'},
-                                                                      `discountOptions.discount.type`
-                                                                  )}
-                                                                  onDiscountAmountChange={value => onUpdate(
-                                                                      componentRuntimeData,
-                                                                      field, // this represents the whole options.data prop
-                                                                      value,
-                                                                      {action: 'update'},
-                                                                      `discountOptions.discount.amount`
-                                                                  )}
-                            />
-                        }
-                    )
+                                                                   source={options.data?.source || []}
+                                                                   onGroupAdd={id => {
+                                                                        const currentAdvancedData = resolveData('advanced', options) as AdvancedData
+                                                                        const nextAdvancedData: AdvancedData = {
+                                                                            ...currentAdvancedData,
+                                                                            source: [...(currentAdvancedData.source || []), id]
+                                                                       }
+                                                                       onUpdate(
+                                                                           componentRuntimeData,
+                                                                           field, // this field is already for options.data
+                                                                           id,
+                                                                           {
+                                                                               action: 'add',
+                                                                               merge: {
+                                                                                   __local: getSyncedLocalData(options, 'advanced', nextAdvancedData)
+                                                                               }
+                                                                           },
+                                                                           'source' // so we only need .source here
+                                                                       )
+                                                                   }}
+                                                                   discountOptions={merge(
+                                                                       {
+                                                                           qtyType: 'simple',
+                                                                           qty: {
+                                                                               type: 'any',
+                                                                               amount: 1
+                                                                           },
+                                                                           quantity: 1,
+                                                                           discount: {
+                                                                               amount: 0,
+                                                                               type: 'free'
+                                                                           },
+                                                                           missingItemsInCart: {
+                                                                               mode: 'manual-add'
+                                                                           }
+                                                                       },
+                                                                       options.data?.discountOptions ?? {},
+                                                                   )}
+                                                                   onQtyTypeChange={qtyType => {
+                                                                       const currentAdvancedData = resolveData('advanced', options) as AdvancedData
+                                                                       const nextAdvancedData: AdvancedData = {
+                                                                           ...currentAdvancedData,
+                                                                           discountOptions: {
+                                                                               ...currentAdvancedData.discountOptions,
+                                                                               qtyType
+                                                                           }
+                                                                       }
+                                                                       onUpdate(
+                                                                           componentRuntimeData,
+                                                                           field, // this represents the whole options.data prop
+                                                                           qtyType,
+                                                                           {
+                                                                               action: 'update',
+                                                                               merge: {
+                                                                                   __local: getSyncedLocalData(options, 'advanced', nextAdvancedData)
+                                                                               }
+                                                                           },
+                                                                           `discountOptions.qtyType`
+                                                                       )
+                                                                   }}
+                                                                   onQuantityChange={newValue => {
+                                                                        if (typeof newValue === 'number') {
+                                                                            const currentAdvancedData = resolveData('advanced', options) as AdvancedData
+                                                                            const nextAdvancedData: AdvancedData = {
+                                                                                ...currentAdvancedData,
+                                                                               discountOptions: {
+                                                                                   ...currentAdvancedData.discountOptions,
+                                                                                   quantity: newValue
+                                                                               }
+                                                                           }
+                                                                           onUpdate(
+                                                                               componentRuntimeData,
+                                                                               field, // this represents the whole options.data prop
+                                                                               newValue,
+                                                                               {
+                                                                                   action: 'update',
+                                                                                   merge: {
+                                                                                       __local: getSyncedLocalData(options, 'advanced', nextAdvancedData)
+                                                                                   }
+                                                                               },
+                                                                               `discountOptions.quantity`
+                                                                           )
+                                                                       }
+                                                                   }}
+                                                                   onDiscountTypeChange={type => {
+                                                                       const currentAdvancedData = resolveData('advanced', options) as AdvancedData
+                                                                       const nextAdvancedData: AdvancedData = {
+                                                                           ...currentAdvancedData,
+                                                                           discountOptions: {
+                                                                               ...currentAdvancedData.discountOptions,
+                                                                               discount: {
+                                                                                   ...currentAdvancedData.discountOptions.discount,
+                                                                                   type
+                                                                               }
+                                                                           }
+                                                                       }
+                                                                       onUpdate(
+                                                                           componentRuntimeData,
+                                                                           field, // this represents the whole options.data prop
+                                                                           type,
+                                                                           {
+                                                                               action: 'update',
+                                                                               merge: {
+                                                                                   __local: getSyncedLocalData(options, 'advanced', nextAdvancedData)
+                                                                               }
+                                                                           },
+                                                                           `discountOptions.discount.type`
+                                                                       )
+                                                                   }}
+                                                                   onDiscountAmountChange={value => {
+                                                                       const currentAdvancedData = resolveData('advanced', options) as AdvancedData
+                                                                       const nextAdvancedData: AdvancedData = {
+                                                                           ...currentAdvancedData,
+                                                                           discountOptions: {
+                                                                               ...currentAdvancedData.discountOptions,
+                                                                               discount: {
+                                                                                   ...currentAdvancedData.discountOptions.discount,
+                                                                                   amount: value
+                                                                               }
+                                                                           }
+                                                                       }
+                                                                       onUpdate(
+                                                                           componentRuntimeData,
+                                                                           field, // this represents the whole options.data prop
+                                                                           value,
+                                                                           {
+                                                                               action: 'update',
+                                                                               merge: {
+                                                                                   __local: getSyncedLocalData(options, 'advanced', nextAdvancedData)
+                                                                               }
+                                                                           },
+                                                                           `discountOptions.discount.amount`
+                                                                       )
+                                                                   }}
+                             />
+                         }
+                     )
                 }
             ] : [
                 {
@@ -230,8 +351,8 @@ export const BuyXGetYMeta: ComponentMeta = {
             hasSelectedProducts && [
                 {
                     id: 'whenNotInCart.notification',
-                    title: __("Notification"),
-                    description: __('Notification to show when the items can\'t be added to the cart automatically'),
+                    title: __("Notification when items can't be added to the cart automatically"),
+                    //description: __(''),
                     renderType: FieldType.Custom,
                     fieldProps: (options: BuyXGetYOptions, onUpdate, {componentRuntimeData, field}) => {
                         return {
@@ -261,13 +382,286 @@ export const BuyXGetYRenderer: CardRenderer = {
     example: __('Buy 1 hoodie, get 1 t-shirt free, Buy 1 hoodie, get 1 t-shirt or sweatshirt at 50% off'),
     icon: BuyXGetYMeta.icon!,
     AboveComputedValue: () => false,
-    ComputedValue: usingOfferOptions<BuyXGetYOptions>((opts, {color}) => {
-        const {mode, data} = opts
-        if (mode === 'products') {
-            return <div className={'flex space-x-1 text-3x  text-white'}>
-                <div className={'text-opacity-90 text-white'}>{__('Get')}</div>
+    suggestedScopeMarker: (suggestedScope) => {
+        // only shows in default cards, custom cards must handle the suggested scope marker themselves.
+        if (suggestedScope === 'bogo') {
+            return {
+                prefix: __('BOGO'),
+                label: __('Get')
+            }
+        }
+    },
+    CustomCardComponent: ({id}) => {
+        const offer = useOffer<BuyXGetYOptions>(id)
+        const removeOffer = useNodesStore(store => store.removeOffer)
+
+        const openEditOffer = useOpenEditOfferPopup(id)
+        if (!offer) {
+            return false
+        }
+        if (offer.options.mode !== 'products') {
+            return false
+
+        }
+        return ({parameters: {color}, extraData: {afterContentInside, showRightContextButton, rightContextButton, branchId, suggestedScope}}) => {
+            const data = offer.options.data as ProductData
+            let isInsideAnotherBranch = false//branch.isInsideAnotherBranch()
+            const isRecursive = offer.options.__BASE__.isRecursive
+            const updateOffer = useNodesStore(store => store.updateOffer)
+
+            const updateProductsData = (nextData: ProductData) => {
+                const latestOffer = useNodesStore.getState().getOffer(offer.id) || offer
+                const latestOptions = latestOffer.options as BuyXGetYOptions
+
+                updateOffer({
+                    ...latestOffer,
+                    options: {
+                        ...latestOptions,
+                        data: nextData,
+                        __local: {
+                            ...latestOptions.__local,
+                            data_products: nextData,
+                        }
+                    }
+                })
+            }
+
+            const removeProductByIndex = (indexToRemove: number) => {
+                const latestOffer = useNodesStore.getState().getOffer(offer.id) || offer
+                const latestData = (latestOffer.options.data as ProductData) || []
+
+                updateProductsData(
+                    latestData.filter((_, index) => index !== indexToRemove)
+                )
+            }
+
+            const openProductPopup = useOpenBuyXGetYProductPopupFlow({
+                offerId: offer.id,
+                openOfferEditorFirst: true,
+            })
+
+            let productsList = ((data as ProductData) ?? [])?.map((productData, index, itemsArray) => {
+                const {id, quantity, discount, missingItemsInCart, qty} = productData
+                const productDiscountOptions = {
+                    quantity,
+                    discount
+                }
+                const productOption = fieldsCacheContainer.get('products').get<SelectOption<CustomProductOptionValue>>(id)?.value?.option
+                const productName = productOption?.type === 'variation'
+                    ? (productOption?.parent_name || productOption?.name)
+                    : (productOption?.name || id)
+                const isFirst = index  === 0;
+
+                if (!isFirst) {
+                    afterContentInside = null
+                    showRightContextButton = false
+                }
+                const cardItem = <CardItem
+                    color={colors.blue}
+                    colors={useMemo(() => ({
+                        background: {
+                            color,
+                            tint: (color) => `${color.background(110)} ${color.background(hover(100))}`
+                        },
+                        icon: {
+                            background: {
+                                color,
+                                tint: (color) => color.background(10)
+                            },
+                            color: {
+                                color,
+                                tint: (color) => color.text(90)
+                            }
+                        }
+                    }), [color])}
+                    customPadding={'pt-1 pb-[6px] px-[6px]'}
+                    position={'first last'}
+                    onClick={() => {
+                        openProductPopup({
+                            index,
+                            data: productData
+                        })
+                    }}
+                    cardRenderer={{
+                        icon: false,//BuyXGetYMeta.icon!,
+                        ComputedValue: () => <div className={`w-full --w-[max-content] flex items-center justify-center space-x-2 px-5 --pl-3 ${color.text(10)}`}>
+                            <div className={'flex space-x-1 text-3x  text-white'}>
+                                <div className={'text-opacity-60 text-white'}>{__('Get')}</div>
+                                <DiscountQuantity productDiscountOptions={productData} />
+                            </div>
+                            <div className="min-w-[6px] min-h-[6px] max-w-[6px] max-h-[6px] bg-white rounded-full opacity-60">
+                            </div>
+                            <div className={'flex items-center space-x-1'}>
+                                <DiscountValue productDiscountOptions={productData}/>
+                            </div>
+                            {false && <span
+                                className="flex leading-5 px-1 rounded-6 bg-gray-250 bg-opacity-40 text-gray-350">
+                                        {productData.missingItemsInCart.mode === 'auto-add' ? __('Auto') : __('Manual')}
+                                    </span>
+                            }                                </div>,
+                        BelowComputedValue: () => <div className={`flex items-center space-x-2 ${color.text(10)} px-4 py-2 --bg-gray-450 ${color.background(120)} rounded-[16px]`}>
+                            <CustomProductsFieldLabel {...fieldsCacheContainer.get('products').get<SelectOption<CustomProductOptionValue>>(id)} showType={'variation'} size={'small'} />
+                        </div>
+                    }}
+                />
+
+                return <>
+                    <div className={'flex flex-col gap-1'} key={`${id}-${index}`}>
+                        <Card color={colors.blue}
+                              outerRing={true}
+                              outerRingWidth={'border-[2px]'}
+                              outerRingRoundness="rounded-[26px]"
+                              roundness={'rounded-[24px]'}
+                              innerRing={false}
+                              outerRingColor={{
+                                  default: {
+                                      color,
+                                      tint: (color) => color.border(40)
+                                  },
+                                  highlight: {
+                                      color,
+                                      tint: (color) => color.border(20)
+                                  }
+                              }}
+                              scaleOnHover={true}
+                              animateLayout={false}
+                              beforeCardInsideContent={afterContentInside}
+                              enableSelfHovering={true}
+                               afterContent={
+                                   isHovered => <>
+                                       <RemoveButton positionX={'right-corner'}
+                                                     onClick={(e) => {
+                                                         // prevent bubbling and thus bugs
+                                                            e.stopPropagation()
+                                                         removeProductByIndex(index)
+                                                     }}
+                                                     entityID={offer.id}
+                                                     show={isHovered}
+                                       />
+                                   </>
+                              }
+                              outsideContent={() => {
+                                  return <ul className="text-smaller-1 leading-3 text-gray-600 pl-6 pr-2 pt-2">
+                                      <ListItem
+                                          icon={missingItemsInCart.mode === 'auto-add' ?
+                                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                                   fill="currentColor" className="min-w-3 min-h-3 max-w-3 max-h-3">
+                                                  <path fillRule="evenodd"
+                                                        d="M14.615 1.595a.75.75 0 0 1 .359.852L12.982 9.75h7.268a.75.75 0 0 1 .548 1.262l-10.5 11.25a.75.75 0 0 1-1.272-.71l1.992-7.302H3.75a.75.75 0 0 1-.548-1.262l10.5-11.25a.75.75 0 0 1 .913-.143Z"
+                                                        clipRule="evenodd"/>
+                                              </svg> :
+                                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                   strokeWidth={1.5} stroke="currentColor"
+                                                   className="min-w-4 min-h-4 max-w-4 max-h-4">
+                                                  <path strokeLinecap="round" strokeLinejoin="round"
+                                                        d="M15.042 21.672 13.684 16.6m0 0-2.51 2.225.569-9.47 5.227 7.917-3.286-.672Zm-7.518-.267A8.25 8.25 0 1 1 20.25 10.5M8.288 14.212A5.25 5.25 0 1 1 17.25 10.5"/>
+                                              </svg>
+                                          }
+                                          className={missingItemsInCart.mode === 'auto-add' ? "text-blue-normal" : ''}
+                                      >
+                                          {missingItemsInCart.mode === 'auto-add' ? __('Automatically added') : __('Manually added')}
+                                      </ListItem>
+                                  </ul>
+                              }}
+                        >
+                            {isInsideAnotherBranch ? <div className={classNames('', {
+                                'relative flex items-center': true,
+                            })}>
+                                {afterContentInside}
+                                {cardItem}
+                            </div> : <>
+                                {afterContentInside}
+                                {cardItem}
+                            </>}
+                        </Card>
+                        {showRightContextButton && rightContextButton}
+                    </div>
+                    <div className="last:hidden px-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="min-w-5 min-h-5 max-w-5 max-h-5 text-gray-600">
+                            <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+                        </svg>
+                    </div>
+                </>
+            });
+
+            return <div className="relative flex flex-col gap-3">
+                {suggestedScope === 'bogo' && <FloatingMarker prefix={__('BOGO')} label={__('Get')} paddingRight={'pr-6'}/>}
+                <div
+                    className={'relative grid grid-cols-1 gap-2 py-4 px-[14px] group rounded-[24px] bg-gray-400 bg-opacity-[.05] hover:bg-opacity-[.15] ring-1 ring-gray-150 ring-offset-1 hover:ring-offset-[3px] active:scale-[.97] hover:cursor-pointer transition-all ease'} onClick={openEditOffer} style={{backdropFilter: 'blur(1.45px)'}}>
+                    <EditHintTextStrip
+                        label={__('click to edit')}
+                        className="absolute overflow-visible pointer-events-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%+36px)] h-[calc(100%+36px)] origin-center scale-[.94] opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-out"
+                    />
+                    <div
+                        className="absolute pointer-events-none group ---for-area-debugging--bg-[#000] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%+36px)] h-[calc(100%+60px)] --group-hover:opacity-100 --opacity-0 transition-all ease">
+                        <div
+                            className={"pointer-events-auto group-hover:opacity-100 opacity-0 group-hover:scale-100 scale-[.84] transition-transform ease"}>
+                            <RemoveButton positionX={'right-inset'} positionY={'top-inset'}
+                                          onClick={(e) => {
+                                              e.stopPropagation() // prevent bubbling and therefore a bug where the removed offer will be clicked to be opened right after being removed
+                                              removeOffer(offer.id, branchId)
+                                          }}
+                                          entityID={offer.id}
+                                          show={true}
+                            />
+                        </div>
+                    </div>
+                    {productsList?.length ? productsList :
+                        <div className="w-full">
+                            {isInsideAnotherBranch ? <div className={classNames('', {
+                                'relative flex items-center': true,
+                            })}>
+                                {afterContentInside}
+                                <button
+                                    type="button"
+                                    className="w-full flex items-center justify-center gap-2 py-7 text-gray-500 hover:text-gray-650 transition-colors ease"
+                                    onClick={() => openProductPopup()}
+                                >
+                                    <div
+                                        className="min-w-4 min-h-4 max-w-4 max-h-4 rounded-full bg-gray-300 flex items-center justify-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
+                                             className="min-w-2 min-h-2 max-w-2 max-h-2 text-white">
+                                            <path fillRule="evenodd"
+                                                  d="M8.75 4.25a.75.75 0 0 0-1.5 0v3h-3a.75.75 0 0 0 0 1.5h3v3a.75.75 0 0 0 1.5 0v-3h3a.75.75 0 0 0 0-1.5h-3v-3Z"
+                                                  clipRule="evenodd"/>
+                                        </svg>
+                                    </div>
+                                    <span className="text-smaller-1">{__('Select product discount')}</span>
+                                </button>
+                            </div> : <>
+                                {afterContentInside}
+                                <button
+                                    type="button"
+                                    className="w-full flex items-center justify-center gap-2 py-7 text-gray-500 hover:text-gray-650 transition-colors ease"
+                                    onClick={() => openProductPopup()}
+                                >
+                                    <div
+                                        className="min-w-4 min-h-4 max-w-4 max-h-4 rounded-full bg-gray-300 flex items-center justify-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
+                                             className="min-w-2 min-h-2 max-w-2 max-h-2 text-white">
+                                            <path fillRule="evenodd"
+                                                  d="M8.75 4.25a.75.75 0 0 0-1.5 0v3h-3a.75.75 0 0 0 0 1.5h3v3a.75.75 0 0 0 1.5 0v-3h3a.75.75 0 0 0 0-1.5h-3v-3Z"
+                                                  clipRule="evenodd"/>
+                                        </svg>
+                                    </div>
+                                    <span className="text-smaller-1">{__('Select product discount')}</span>
+                                </button>
+                            </>}
+                        </div>}
+                </div>
+                <div className="pl-5 leading-3 text-gray-600">
+                    {isRecursive && <RepeatingLabel /> }
+                </div>
             </div>
         }
+    },
+    ComputedValue:  usingOfferOptions<BuyXGetYOptions>((opts, {color}) => {
+        const {mode, data} = opts
+        if (mode === 'products') {
+            return /*<div className={'flex space-x-1 text-3x  text-white'}>
+                <div className={'text-opacity-90 text-white'}>{__('Get')}</div>
+            </div>
+*/        }
 
         const advancedData: AdvancedData = data as AdvancedData
 
@@ -317,35 +711,82 @@ export const BuyXGetYRenderer: CardRenderer = {
         })
 
         if (mode === 'products') {
-            let productsList = ((data as ProductData) ?? [])?.map(({id, quantity, discount, missingItemsInCart}, index, itemsArray) => {
+/*
+            let productsList = ((data as ProductData) ?? [])?.map((productData, index, itemsArray) => {
+                const {id, quantity, discount} = productData
                 const productDiscountOptions = {
                     quantity,
                     discount
                 }
+                const productOption = fieldsCacheContainer.get('products').get<SelectOption<CustomProductOptionValue>>(id)?.value?.option
+                const productName = productOption?.type === 'variation'
+                    ? (productOption?.parent_name || productOption?.name)
+                    : (productOption?.name || id)
 
-                return <div className={'flex flex-col gap-1'}>
-                    <div className="w-[max-content] flex items-center space-x-2">
-                        <span
-                            className="leading-5 px-1 rounded-6 bg-gray-250 bg-opacity-30 text-gray-700 font-medium">{quantity}</span>
-                        <span className="font-medium text-gray-500">{' x '}</span>
-                        <CustomProductsFieldLabel id={id} label={''} size={'small'} value={{
-                            type: 'product',
-                            // @ts-ignore
-                            option: fieldsCacheContainer.get('products').get<SelectOption<CustomProductOptionValue>>(id)?.value?.option ?? {}
-                        }}/>
-                        <span
-                            className="flex leading-5 px-1 rounded-6 bg-blue-normal bg-opacity-10 text-blue-shade-100">
-                        <DiscountValue productDiscountOptions={productDiscountOptions} size={'small'}/>
-                    </span>
-                        <span className="flex leading-5 px-1 rounded-6 bg-gray-250 bg-opacity-40 text-gray-350">
-                        {missingItemsInCart.mode === 'auto-add' ? __('Auto') : __('Manual')}
-                    </span>
-                    </div>
+                return <div className={'flex flex-col gap-1'} key={`${id}-${index}`}>
+                    <Card color={colors.blue}
+                          outerRing={true}
+                          outerRingWidth={'border-[2px]'}
+                          outerRingRoundness="rounded-[22px]"
+                          roundness={'rounded-[20px]'}
+                          innerRing={false}
+                          outerRingColor={{
+                              default: {
+                                  color,
+                                  tint: (color) => color.border(40)
+                              },
+                              highlight: {
+                                  color,
+                                  tint: (color) => color.border(20)
+                              }
+                          }} scaleOnHover={false} animateLayout={false}>
+                        <CardItem
+                            color={colors.blue}
+                            colors={useMemo(() => ({
+                                background: {
+                                    color,
+                                    tint: (color) => `${color.background(110)} ${color.background(hover(100))}`
+                                },
+                                icon: {
+                                    background: {
+                                        color,
+                                        tint: (color) => color.background(10)
+                                    },
+                                    color: {
+                                        color,
+                                        tint: (color) => color.text(90)
+                                    }
+                                }
+                            }), [color])}
+                            customPadding={'pt-1 pb-[6px] px-[6px]'}
+                            position={'first last'}
+                            cardRenderer={{
+                                icon: false,//BuyXGetYMeta.icon!,
+                                ComputedValue: () => <div className={`w-[max-content] flex items-center space-x-2 pl-3 ${color.text(10)}`}>
+                                    <div className={'flex space-x-1 text-3x  text-white'}>
+                                        <div className={'text-opacity-60 text-white'}>{__('Get')}</div>
+                                        <div className={'font-semibold'}>{quantity}</div>
+                                    </div>
+                                    <div className={'flex items-center space-x-1'}>
+                                        <DiscountValue productDiscountOptions={productData}/>
+                                    </div>
+                                    {false && <span
+                                        className="flex leading-5 px-1 rounded-6 bg-gray-250 bg-opacity-40 text-gray-350">
+                                        {productData.missingItemsInCart.mode === 'auto-add' ? __('Auto') : __('Manual')}
+                                    </span>
+                                    }                                </div>,
+                                BelowComputedValue: () => <div className={`flex items-center space-x-2 ${color.text(10)} px-3 py-[6px] ${color.background(120)} rounded-2`}>
+                                    <CustomProductsFieldLabel {...fieldsCacheContainer.get('products').get<SelectOption<CustomProductOptionValue>>(id)} showType={'variation'} />
+                                </div>
+                            }}
+                        />
+                    </Card>
                     {index + 1 !== itemsArray.length && <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="text-gray-650 ml-1 min-w-3 min-h-3 max-w-3 max-h-3">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>}
                 </div>
             });
+*/
 
             return <div className="space-y-2">
                 <div className="px-[10px] py-2">
@@ -372,27 +813,7 @@ export const BuyXGetYRenderer: CardRenderer = {
                 <div className="relative space-y-1">
                     {contextsWithChildrenIDs.map((context) => {
                         return <>
-                            <TestableComposite id={context} isRoot={false} removable={false}  buttonsAreEnabled={false} color={{
-                                color: colors.gray,
-                                tint: (color, type, context, path) => {
-
-                                    if (context === 'icon-color') {
-                                        return color.text(10)
-                                    }
-
-                                    if (path?.startsWith('background')) {
-                                        if (context === 'card-background') {
-                                            return `${color.background((10))} ${color.background(hover(20))}`
-                                        } else {
-                                            return color.background(50)
-                                        }
-                                    } else if (path?.startsWith('border.light.secondary')) {
-                                        return colors.gray.border(20)
-                                    }
-
-                                    return color.text(70)
-                                }
-                            }}/>
+                            <TestableComposite id={context} isRoot={false} removable={false}  buttonsAreEnabled={false} unsupportedComponents={getYUnsupportedComponents()} color={getAdvancedYCardColor()}/>
                             <p className="last:hidden w-full px-3 text-gray-500 font-semibold">{__('OR')}</p></>
                     })}
                 </div>

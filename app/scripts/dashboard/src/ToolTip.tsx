@@ -29,7 +29,7 @@ export const ToolTip: FC<ToolTipProps> = ({
                                           }) => {
     const targetAxis = animationDirection === 'left-to-right' ? 'x' : 'y';
 
-    if (!content || !content.length) {
+    if (!content || !content.length || !content.filter(c => !!c).length) {
         return null;
     }
     return <motion.div

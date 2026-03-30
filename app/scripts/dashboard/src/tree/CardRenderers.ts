@@ -2,7 +2,7 @@ import {CardType} from "./cards";
 import {Color} from "./Color";
 import {__, getRegisteredCardRenderers} from "../globals";
 import {ComponentMeta, ComponentType} from "./ComponentsMeta";
-import {ReactElement, ReactNode} from "react";
+import {FC, ReactElement, ReactNode} from "react";
 import {OfferData, TestableData} from "./store";
 import {PopupWindowStateContext} from "./atoms";
 
@@ -18,8 +18,12 @@ export type CardRendererParameters = {
 
 export type CardRenderer<Options extends object = { [p: string]: any }> = {
     type?: string,
-    icon: ({className}: { className: string, context?: 'card' | string }, color?: Color) => ReactElement,
-    ComputedValue: (cardRendererParameters: CardRendererParameters) => ReactNode,
+    icon: false | (({className}: { className: string, context?: 'card' | string }, color?: Color) => ReactElement),
+    CustomCardComponent?: (parameters: CardRendererParameters, extraData?: Record<any, any>) => false | FC<{
+        parameters: CardRendererParameters,
+        extraData?: Record<any, any>
+    }>,
+    ComputedValue: false | ((cardRendererParameters: CardRendererParameters) => ReactNode),
     AboveComputedValueTooltip?: (cardRendererParameters: CardRendererParameters) => ReactNode,
     AboveComputedValue?: (cardRendererParameters: CardRendererParameters) => ReactNode | object,
     BelowComputedValue?: (cardRendererParameters: CardRendererParameters) => ReactNode,
@@ -27,6 +31,7 @@ export type CardRenderer<Options extends object = { [p: string]: any }> = {
     prefix?: string | boolean | ((scope: PopupWindowStateContext<any>['scope']) => boolean | string),
     example?: string | ((scope: PopupWindowStateContext<any>['scope']) => string | undefined),
     // for testables that can have fixed values (tiered branches)
+    suggestedScopeMarker?: (suggestedScope: string) => ({ prefix?: string, label: string } | ReactNode);
     removeFixedValues?: (options: Options) => void,
     canRenderInSelectedSidebarPopup?: (options: Options, currentlySelectedType: string) => boolean,
     canShowAsAvailableWhileBeingAmongstSelected?: (options: Options, currentlySelectedType: string) => boolean,

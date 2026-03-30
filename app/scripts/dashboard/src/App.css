@@ -36,6 +36,11 @@
     border-style: none;
 }
 
+ #coupons-plus-admin *,
+ #coupons-plus * {
+     text-wrap: auto;
+ }
+
 #coupons-plus-admin input[type='text']:focus,
 input[type='text']:focus {
     box-shadow: none;
@@ -43,9 +48,32 @@ input[type='text']:focus {
 #coupons-plus-admin div .react-flow__node,
 #coupons-plus-admin .react-flow__edge-path,
 #coupons-plus-admin .react-flow__edge {
-    transition: transform 0.1s ease-out;
+    transition: transform 0.2s ease-out;
     visibility: visible !important;
 }
+ #coupons-plus-admin input,
+ #coupons-plus-admin [data-vaul-drawer] input,
+ #coupons-plus-admin [data-vaul-overlay] input,
+ #coupons-plus-admin .cp-select__menu-portal input,
+ #coupons-plus-admin .cp-hot-toast-container input {
+     min-height: initial;
+ }
+
+ #coupons-plus-admin li,
+ #coupons-plus-admin [data-vaul-drawer] li,
+ #coupons-plus-admin [data-vaul-overlay] li,
+ #coupons-plus-admin .cp-select__menu-portal li,
+ #coupons-plus-admin .cp-hot-toast-container li {
+     margin: 0;
+ }
+
+ #coupons-plus-admin p,
+ #coupons-plus-admin [data-vaul-drawer] p,
+ #coupons-plus-admin [data-vaul-overlay] p,
+ #coupons-plus-admin .cp-select__menu-portal p,
+ #coupons-plus-admin .cp-hot-toast-container p {
+     margin: 0;
+ }
 
 #coupons-plus-admin [data-vaul-drawer],
 #coupons-plus-admin [data-vaul-overlay],

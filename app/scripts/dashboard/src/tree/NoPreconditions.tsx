@@ -53,12 +53,12 @@ export const NoPreconditions: FC<NoPreconditionsProps> = ({}) => {
 
     return <div className="space-y-1 w-full">
         <EmulatedButton onClick={openConditionsPanel}
-                        className={'rounded-1 min-w-50 w-full flex flex-col gap-y-2 bg-gray-800 bg-opacity-[0.50] border-gray-400 border-px ring-[2px] ring-gray-100 ring-opacity-60 ring-offset-1  z-[100000] --h-[98%] p-4 text-gray-100 group hover:bg-opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98]'}
+                        className={'rounded-1 min-w-50 w-full flex flex-col gap-y-2 bg-gray-800 bg-opacity-[0.30] border-gray-400 border-px ring-[2px] ring-gray-100 ring-opacity-60 ring-offset-1  z-[100000] --h-[98%] p-4 text-gray-100 group hover:bg-opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98]'}
                         style={{
                             /*
                                         background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 55%, rgba(0,0,0,0) 100%)',
                             */
-                            backdropFilter: 'blur(1px)',
+                            backdropFilter: 'blur(10px)',
                         }}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                  className="min-w-7 min-h-7 max-w-7 max-h-7 flex group-hover:hidden">

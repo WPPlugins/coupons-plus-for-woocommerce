@@ -1,11 +1,18 @@
-import React, {FC} from "react";
+import React, {FC, ReactNode} from "react";
 import {__} from "../../globals";
 import {Button} from "../cards/Button";
 
 export type NonImplementedMessageProps = {
+    note?: ReactNode
 }
 
-export const NonImplementedMessage: FC<NonImplementedMessageProps> = ({}) => {
+export const proUpgradeUrl = 'https://couponspluspro.com'
+export const getProUpgradeLabel = () => __('Get *').replace('*', 'Coupons+ Pro') + ' (coming soon)'
+export const openProUpgradePage = () => {
+    //window.open(proUpgradeUrl, '_blank');
+}
+
+export const NonImplementedMessage: FC<NonImplementedMessageProps> = ({note}) => {
     return <div className="flex flex-col items-center gap-2">
         <svg width="280" height="280" viewBox="0 0 280 280" fill="none"
              xmlns="http://www.w3.org/2000/svg">
@@ -67,11 +74,10 @@ export const NonImplementedMessage: FC<NonImplementedMessageProps> = ({}) => {
         <div className="space-y-5">
             <p
             className="text-base text-gray-600 text-center leading-5">{__('Get this, plus the ability to filter by product attributes, create offers for new customers, create bulk and tiered discounts, create bundle discounts, add more than one offer per coupon and much more with Pro.')}</p>
-            <Button size={'medium'} preset={'blue'} onClick={() => {
-                window.open('https://couponspluspro.com', '_blank');
-            }}>
+            {note && <p className="text-smaller-1 text-gray-450 text-center">{note}</p>}
+            <Button size={'medium'} preset={'gray-lighter'} onClick={openProUpgradePage}>
                 <div className="flex items-center gap-2">
-                    <span>{__('Get * Pro').replace('*', 'Coupons+')}</span>
+                    <span>{getProUpgradeLabel()}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                          className="min-w-4 min-h-4 max-w-4 max-h-4">
                         <path fillRule="evenodd"

@@ -33,6 +33,7 @@ export type CardProps = ColorOptionWithCustomTint & {
     explicitWidth?: boolean,
     fullWidth?: boolean,
     scaleOnHover?: boolean,
+    animateLayout?: boolean,
 }
 
 export const Card: FC<CardProps & PropsWithChildren> = ({
@@ -55,10 +56,11 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
                                                             roundness,
                                                             outerRingRoundness,
                                                             enableSelfHovering = false,
-                                                            explicitWidth = false,
-                                                         fullWidth = false,
-                                                         scaleOnHover = true,
-                                                         }) => {
+                                                          explicitWidth = false,
+                                                          fullWidth = false,
+                                                          scaleOnHover = true,
+                                                          animateLayout = true,
+                                                          }) => {
     const resizeTransition = React.useMemo(() => ({
         type: "spring" as const,
         stiffness: 500,
@@ -83,7 +85,7 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
 
     const [isHovered, setIsHovered] = React.useState(false)
 
-    return <motion.div layout={true} transition={resizeTransition} className={classNames('flex flex-col', {
+    return <motion.div layout={animateLayout} transition={animateLayout ? resizeTransition : undefined} className={classNames('flex flex-col', {
                     'items-start': !fullWidth,
                 })}
                 style={{width: explicitWidth ? hoverRef.current?.offsetWidth : undefined}}>
@@ -103,8 +105,8 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
             })}
             >
                 <div
-                    className="absolute top-1/2 -left-1 --translate-x-[-50%] translate-y-[-50%] --bg-gray-300 w-full h-full p-3 pr-7 box-content"></div>
-                <motion.div layout={true} transition={resizeTransition} className={classNames(`relative overflow-hidden border-2 transition duration-300`, {
+                    className="absolute top-1/2 -left-1 --translate-x-[-50%] translate-y-[-50%] --bg-gray-300 w-full h-full ----p-3 ----pr-7 box-content"></div>
+                <motion.div layout={animateLayout} transition={animateLayout ? resizeTransition : undefined} className={classNames(`relative overflow-hidden border-2 transition duration-300`, {
                     'border-none': !innerRing,
                     [request(color, 'card-border-inner').get('border.light.primary')]: !highlight,
                     [request(color).border(70)]: highlight,

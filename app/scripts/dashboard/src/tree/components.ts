@@ -23,9 +23,11 @@ export enum ComponentCategory {
     Pro = 'pro',
     Filter_Price = 'filter_price', // specifically for filters, because we might have "price" for conditions and that carries a different context
     Suggested = 'suggested',
+    Coupon = 'coupon',
+    CartItemDiscounts = 'cart_and_items',
 }
 
-export const componentCategories: Record<ComponentCategory, { label: string }> = {
+export const componentCategories: Record<ComponentCategory, { label: string, priority?: number }> = {
     [ComponentCategory.Default]: {
         label: __('Default'),
     },
@@ -35,14 +37,20 @@ export const componentCategories: Record<ComponentCategory, { label: string }> =
     [ComponentCategory.Other]: {
         label: __('Other'),
     },
-    [ComponentCategory.Account]: {
-        label: __('User Account'),
-    },
     [ComponentCategory.PurchaseHistory]: {
         label: __('Customer Purchase History'),
     },
     [ComponentCategory.Cart]: {
         label: __('Cart'),
+        priority: 1
+    },
+    [ComponentCategory.Coupon]: {
+        label: __('Coupon'),
+        priority: 2,
+    },
+    [ComponentCategory.Account]: {
+        label: __('User Account'),
+        priority: 3,
     },
     [ComponentCategory.Checkout]: {
         label: __('Checkout'),
@@ -52,6 +60,11 @@ export const componentCategories: Record<ComponentCategory, { label: string }> =
     },
     [ComponentCategory.BOGO]: {
         label: __('Buy One, Get One (BOGO)'),
+        priority: 1
+    },
+    [ComponentCategory.CartItemDiscounts]: {
+        label: __('Cart & Item Discounts'),
+        priority: 2
     },
     [ComponentCategory.Pro]: {
         label: __('Pro'),

@@ -5,6 +5,8 @@ import {ExportImportTarget} from "../Exporters";
 import {getLazyTestables} from "../../hooks";
 import {Testable} from "../../Testable";
 import {TestableFormat, Testables} from "../../testables";
+import {DiscountOptions} from "../../cards/Discount";
+import {ProductDiscountOptions, qtyType} from "../../cards/BuyXGetX";
 
 export class BuyXGetYExporterImporter implements ComponentExporterImporter<OfferData<BuyXGetYOptions>, OfferData<BuyXGetYOptions>> {
     type = 'BuyXGetY'
@@ -27,7 +29,7 @@ export class BuyXGetYExporterImporter implements ComponentExporterImporter<Offer
     }
 
     importData(data: OfferData<BuyXGetYOptions>, {testables}: { testables: Testables }): OfferData<BuyXGetYOptions> {
-        const {options} = data
+        let {options} = data
 
         if (options.mode === 'advanced') {
             (options.data as AdvancedData).source = options.data.source.map((testableData) => {
@@ -41,7 +43,15 @@ export class BuyXGetYExporterImporter implements ComponentExporterImporter<Offer
             }) //
         }
 
-        return data
+        options = {
+            ...options,
+            ...getLocalData(options)
+        } as BuyXGetYOptions
+
+        return {
+            ...data,
+            options
+        }
     }
 
     tagDynamicValues(data: OfferData<BuyXGetYOptions>, target: ExportImportTarget): PreloadedDynamicValues | PreloadedDynamicValues[] {
@@ -70,3 +80,53 @@ export class BuyXGetYExporterImporter implements ComponentExporterImporter<Offer
         return allDynamicValues
     }
 }
+
+export const resolveData = (mode: BuyXGetYOptions['mode'], options: BuyXGetYOptions): AdvancedData | ProductData => {
+    if (mode === 'advanced') {
+        if (!Array.isArray(options.data)) {
+            return options.data as AdvancedData
+        } else if (options.__local?.data_advanced && !Array.isArray(options.__local?.data_advanced)) {
+            return options.__local.data_advanced
+        } else {
+            return getDefaultAdvancedData()
+        }
+    } else {
+        // mode === 'products'
+        if (Array.isArray(options.data)) {
+            return options.data as ProductData
+        } else if (options.__local?.data_products && Array.isArray(options.__local?.data_products)) {
+            return options.__local.data_products
+        } else {
+            return getDefaultProductData()
+        }
+    }
+};
+export const getLocalData = (options: BuyXGetYOptions): Pick<BuyXGetYOptions, '__local'> => {
+    return {
+        __local: {
+            data_advanced: resolveData('advanced', options) as AdvancedData,
+            data_products: resolveData('products', options) as ProductData,
+        }
+    }
+};
+
+export const getDefaultProductData = (): ProductData => []
+export const getDefaultAdvancedData = (): AdvancedData => ({
+    source: [],
+    // @ts-ignore
+    discountOptions:  {
+        qtyType: 'simple',
+        qty: {
+            "type": "any", // currently only 'any' is supported
+            "amount": 1 // this is a placeholder for future advanced types
+        },
+        quantity: 1,
+        discount: {
+            type: 'free',
+            amount: 1
+        },
+        missingItemsInCart: {
+            mode: 'manual-add' // advanced mode only supports manual-add.
+        }
+    } as ProductDiscountOptions,
+} as AdvancedData)

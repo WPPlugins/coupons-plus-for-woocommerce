@@ -12,7 +12,7 @@ export const CardItemSecondaryValue: FC<CartItemSecondaryValueProps & PropsWithC
                                                                                                 classNames
                                                                                             }) => {
     return <div
-        className={`text-smaller-1 leading-3 ${request(color).get('text.dark.secondary')} ${classNames || ''} whitespace-nowrap`}>
+        className={`text-smaller-1 leading-3 ${request(color, 'card-secondary-value').get('text.dark.secondary')} ${classNames || ''} whitespace-nowrap`}>
         {children}
     </div>
 }

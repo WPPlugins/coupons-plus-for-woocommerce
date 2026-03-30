@@ -535,7 +535,7 @@ export const MultiSelectList = <Option extends SelectOption>({
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder={placeholder || __('Search...')}
-                            className="w-full py-2 px-5 border border-gray-150 rounded-[22px] text-base caret-gray-400 transition --bg-transparent focus:outline-none focus:border-blue-50  ring-gray-200 ring-opacity-30 ring-offset-1 placeholder:text-gray-300"
+                            className="w-full py-1 px-5 border border-gray-150 rounded-[22px] text-base caret-gray-400 transition --bg-transparent focus:outline-none focus:border-blue-50  ring-gray-200 ring-opacity-30 ring-offset-1 placeholder:text-gray-300"
                         />
                     </div>
                 </div>

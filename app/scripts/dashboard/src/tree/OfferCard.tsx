@@ -7,7 +7,7 @@ import {CardItemSecondaryValue} from "./CardItemSecondaryValue";
 import {ColorOption, hover} from "./Color";
 import {OfferData, useNodesStore} from "./store";
 import {RemoveButton} from "./RemoveButton";
-import {useCardRenderer, useOpenSelectActionsPopupWindow} from "./hooks";
+import {useCardRenderer, useOpenEditOfferPopup, useOpenSelectActionsPopupWindow} from "./hooks";
 import {PopupWindowStateContext, SelectActionContextOffers, TreeContextData} from "./atoms";
 import {GroveActions} from "./GroveActions";
 import {TestablesSaver} from "./TestablesSaver";
@@ -27,31 +27,10 @@ export const OfferCard: FC<OffersCardProps> = ({id, branchID, offer, color, afte
     const removeOffer = useNodesStore(store => store.removeOffer)
     const renderer = useCardRenderer(offer.id, 'offers')
     const branch = useBranch(branchID)
-    const openTestablePopupWindow = useOpenTestablesPopupWindow();
-    const updateOffer = useNodesStore(store => store.updateOffer)
-    const open = () => {
-        const context = {
-            id: 'offer-card-edit',
-            scope: 'tree-node',
-            data: {
-                componentType: 'offer',
-                targetType: 'testableComposite',
-                supportsMultipleComponents: false,
-                mode: 'edit',
-                targetId: offer.id,
-            }
-        } as PopupWindowStateContext<TreeContextData>
+    /*const openTestablePopupWindow = useOpenTestablesPopupWindow();
+    const updateOffer = useNodesStore(store => store.updateOffer)*/
+    const openEditOfferPopup = useOpenEditOfferPopup(offer.id)
 
-        openTestablePopupWindow({
-            context,
-            onClose: (data) => {
-                const offerToUpdate = data.components?.[0] as unknown as OfferData;
-                if (data.status === 'success' && offerToUpdate) {
-                    updateOffer(offerToUpdate)
-                }
-            }
-        })
-    }
     if (!branch) {
         console.error('OfferCard: branch not found for offer', offer.id, branchID);
         return null;
@@ -82,7 +61,7 @@ export const OfferCard: FC<OffersCardProps> = ({id, branchID, offer, color, afte
                                      }
                                  }
                              }), [color])}
-                             onClick={open}
+                             onClick={openEditOfferPopup}
     />;
     return <Card id={id}
                  color={color}

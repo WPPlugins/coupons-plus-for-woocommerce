@@ -308,9 +308,19 @@ export class Grove {
     /**
      * fromState expects a state whose objects have IDS!
      */
+    private static _cachedState: FullState | null = null;
+    private static _cachedGrove: Grove | null = null;
+    private static _cachedStateObjects: StateObjects | null = null;
+
     static fromState(state: FullState, withComponents: true): StateObjects;
     static fromState(state: FullState, withComponents?: false): Grove;
     static fromState(state: FullState, withComponents: boolean = false) {
+        // Reuse cached instance when selectors receive the same state snapshot
+        if (Grove._cachedState === state) {
+            if (withComponents && Grove._cachedStateObjects) return Grove._cachedStateObjects;
+            if (!withComponents && Grove._cachedGrove) return Grove._cachedGrove;
+        }
+
         const testables = new Testables(state)
         const offers = new Offers(state)
 
@@ -327,14 +337,24 @@ export class Grove {
 
         treeNodeFactory.setGrove(grove)
 
-        return withComponents ? {
-            state,
-            grove,
-            testables,
-            offers,
-            flow,
-            treeNodeFactory
-        } : grove
+        Grove._cachedState = state;
+        Grove._cachedGrove = grove;
+
+        if (withComponents) {
+            const stateObjects = {
+                state,
+                grove,
+                testables,
+                offers,
+                flow,
+                treeNodeFactory
+            };
+            Grove._cachedStateObjects = stateObjects;
+            return stateObjects;
+        }
+
+        Grove._cachedStateObjects = null;
+        return grove
     }
 
     static getBranchDataFromState(grove: GroveData, id: string) {

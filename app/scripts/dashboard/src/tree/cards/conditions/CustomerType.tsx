@@ -4,6 +4,7 @@ import { FieldType } from "../../fields"
 import { iconWithClassName } from "../../IconWithClassName"
 import {CardRenderer, CardRendererContext} from "../../CardRenderers";
 import { usingTestableOptions } from "../CardHelpers"
+import {TabsProps} from "../../fields/tabs";
 
 export type CustomerTypeOptions = { type: 'account' | 'guest' }
 
@@ -30,7 +31,7 @@ export const CustomerTypeMeta: ComponentMeta = {
     }),
     fieldsMap: [
         [
-            {id: 'type', renderType: FieldType.Tab}
+            {id: 'type', renderType: FieldType.Tab, fieldProps: {direction: 'vertical'} as TabsProps}
         ]
     ]
 }

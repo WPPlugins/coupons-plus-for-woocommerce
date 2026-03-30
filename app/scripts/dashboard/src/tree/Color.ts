@@ -115,7 +115,7 @@ export type ColorOption = {
 
 export interface ColorWithCustomTint {
     color: Color;
-    tint: (color: Color, type: keyof typeof Color.prototype, context?: string, path?: ColorPaths) => string;
+    tint: (color: Color, type: keyof typeof Color.prototype, context?: string, path?: ColorPaths) => string | undefined;
 }
 
 export type ColorOptionWithCustomTint = {
@@ -240,28 +240,42 @@ export const request = (color: Color | ColorWithCustomTint, context?: string) =>
                 return color.get(path)
             }
 
-            return color.tint(color.color, 'get', context, path)
+            return color.tint(color.color, 'get', context, path) ?? color.color.get(path)
         },
         text: (path: number | Parameters<typeof Color.prototype.text>[0]): string => {
             if (color instanceof Color) {
                 return color.text(path)
             }
 
-            return color.tint(color.color, 'text', context)
+            return color.tint(color.color, 'text', context) ?? color.color.text(path)
         },
         background: (path: number | Parameters<typeof Color.prototype.background>[0]): string => {
             if (color instanceof Color) {
                 return color.background(path)
             }
 
-            return color.tint(color.color, 'background', context)
+            return color.tint(color.color, 'background', context) ?? color.color.background?.(path)
         },
         border: (path: number | Parameters<typeof Color.prototype.border>[0]): string => {
             if (color instanceof Color) {
                 return color.border(path)
             }
 
-            return color.tint(color.color, 'border', context)
+            return color.tint(color.color, 'border', context) ?? color.color.border?.(path)
         },
     }
+}
+
+export const resolveTint = (
+    color: Color | ColorWithCustomTint,
+    context: string,
+    fallback: string,
+    type: 'get' | 'text' | 'background' | 'border' = 'get',
+    path?: ColorPaths
+) => {
+    if (color instanceof Color) {
+        return fallback
+    }
+
+    return color.tint(color.color, type, context, path) ?? fallback
 }

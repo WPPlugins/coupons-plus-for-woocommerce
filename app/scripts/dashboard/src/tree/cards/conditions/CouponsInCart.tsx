@@ -1,6 +1,6 @@
 import { __ } from "../../../globals"
 import { ToolTip } from "../../../ToolTip"
-import {CardRenderer, CardRendererContext} from "../../CardRenderers"
+import type {CardRenderer, CardRendererContext} from "../../CardRenderers"
 import { ComponentMeta } from "../../ComponentsMeta"
 import { iconWithClassName } from "../../IconWithClassName"
 import {inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions } from "../InclusionValueValidator"

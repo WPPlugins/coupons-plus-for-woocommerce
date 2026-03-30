@@ -1,7 +1,7 @@
 import React, {FC} from "react";
 import {NodeWithAnchors} from "./NodeWithAnchors";
 import {NodeProps} from "@xyflow/react";
-import {colors} from "./tree/Colors";
+import {getTierCardColor} from "./tree/getTierCardColor";
 import {Card} from "./tree/Card";
 import {CardItem} from "./tree/CardItem";
 import {useCardRenderer} from "./tree/hooks";
@@ -11,6 +11,8 @@ import {PopupWindowStateContext, TreeContextData} from "./tree/atoms";
 import {TestablesSaver} from "./tree/TestablesSaver";
 import {useOpenTestablesPopupWindow} from "./tree/useOpenTestablesPopupWindow";
 import {CardRendererFromCardComponentDataDecorator} from "./tree/CardRenderer";
+import {ConditionColorPalette} from "./tree/Colors";
+import {useTreeNodeTestable} from "./tree/TreeHooks";
 
 export type TieredBaseNodeProps = {}
 /**
@@ -22,8 +24,19 @@ export type TieredBaseNodeProps = {}
  * - if it doesn't support edition, do not change the color on hgver and do not allow click
  */
 export const TieredBaseNode: FC<TieredBaseNodeProps & NodeProps> = ({id, data}) => {
-    const color = colors.purple
     const cardRenderer = useCardRenderer(id, 'testables') as CardRendererFromCardComponentDataDecorator | undefined
+    const testableNode = useTreeNodeTestable(id)
+    const parentCompositeData = testableNode?.getTestable().getParent()?.getData()
+    const conditionPalette = (
+        parentCompositeData
+        && typeof parentCompositeData === 'object'
+        && 'conditionColorPalette' in parentCompositeData
+        && typeof parentCompositeData.conditionColorPalette === 'string'
+    ) ? parentCompositeData.conditionColorPalette as ConditionColorPalette : undefined
+    const color = getTierCardColor(cardRenderer?.testableType || 'filter', {
+        conditionPalette,
+        place: 'tier-base',
+    })
     const openTestablePopupWindow = useOpenTestablesPopupWindow()
     if (!cardRenderer) {
 
@@ -71,6 +84,7 @@ export const TieredBaseNode: FC<TieredBaseNodeProps & NodeProps> = ({id, data}) 
             <CardItem color={color}
                       position={'single'}
                       context={'tier-base'}
+                      className={'overflow-hidden rounded-[18px]'}
                       cardRenderer={cardRenderer}
                       onClick={canBeEdited ? openPopup : undefined}
             />

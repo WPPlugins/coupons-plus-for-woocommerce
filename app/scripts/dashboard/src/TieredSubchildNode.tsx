@@ -1,23 +1,22 @@
 import React, {FC} from "react";
-import {colors} from "./tree/Colors";
+import {ConditionColorPalette} from "./tree/Colors";
 import {NodeWithAnchors} from "./NodeWithAnchors";
 import {NodeProps} from "@xyflow/react";
-import {useCardRenderer, useLazyGrove} from "./tree/hooks";
+import {useCardRenderer} from "./tree/hooks";
 import {Card} from "./tree/Card";
 import {CardItem} from "./tree/CardItem";
-import {TreeNode} from "./tree/TreeNode";
-import {useBranch, useTreeNodeTestable} from "./tree/TreeHooks";
+import {useTreeNodeTestable} from "./tree/TreeHooks";
 import {Anchor, TestablePartial} from "./tree/store";
 import {PopupWindowStateContext, TreeContextData} from "./tree/atoms";
 import {TestablesSaver} from "./tree/TestablesSaver";
 import {useOpenTestablesPopupWindow} from "./tree/useOpenTestablesPopupWindow";
 import {__} from "./globals";
 import classNames from "classnames";
+import {getTierCardColor} from "./tree/getTierCardColor";
 
 export type TierSubchildNodeProps = {}
 
 export const TieredSubchildNode: FC<TierSubchildNodeProps & NodeProps> = ({id}) => {
-    const color = colors.purple
     const testableNode = useTreeNodeTestable(id)
     const branch = testableNode?.branch
     const cardRenderer = useCardRenderer(id, 'testablePartials')
@@ -31,6 +30,20 @@ export const TieredSubchildNode: FC<TierSubchildNodeProps & NodeProps> = ({id}) 
         return null;
     }
     const baseTestable = testableNode.getTestable().getParent()
+    const parentCompositeData = baseTestable?.getParent()?.getData()
+    const conditionPalette = (
+        parentCompositeData
+        && typeof parentCompositeData === 'object'
+        && 'conditionColorPalette' in parentCompositeData
+        && typeof parentCompositeData.conditionColorPalette === 'string'
+    ) ? parentCompositeData.conditionColorPalette as ConditionColorPalette : undefined
+    const color = getTierCardColor(
+        baseTestable?.getMode() || 'filter',
+        {
+            conditionPalette,
+            place: 'tier-subchild',
+        }
+    )
     const canRenderFilteredItemsLabel = baseTestable?.getMode() === 'filter'
 
     return <NodeWithAnchors data={{
@@ -43,6 +56,7 @@ export const TieredSubchildNode: FC<TierSubchildNodeProps & NodeProps> = ({id}) 
             <CardItem color={color}
                       position={'single'}
                       context={'tier-subchild'}
+                      className={'overflow-hidden rounded-[18px]'}
                       cardRenderer={cardRenderer}
                       onClick={() => {
                           // open the testabls popup to edit ts, in TIER SUBCHILD context!

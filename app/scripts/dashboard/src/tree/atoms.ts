@@ -10,6 +10,8 @@ import {NotInCartNotification, ProductData} from "./cards/BuyXGetY";
 import {PopupWindowProps} from "../PopupWindow";
 import {SelectOption} from "./fields/MultiSelectSearch";
 import {ReactNode} from "react";
+import {TestableGroupMode} from "./testableGroupTypes";
+import type {ConditionColorPalette} from "./Colors";
 
 export type Prettify<T> = {
     [K in keyof T]: Prettify<T[K]>;
@@ -99,6 +101,8 @@ export type TreeContextData = Prettify<{
             type: 'category' | 'component', // a whole category, 'like' BOGO or a specific component like 'BuyXGetY'
             id: string, // possibly in the future that multiple ids can be supported
         }
+        groupType?: TestableGroupMode,
+        conditionColorPalette?: ConditionColorPalette,
         extraData?: any,
         showTabs?: boolean,
         mainWindow?: {
@@ -179,6 +183,27 @@ export const TestablesPopupWindowStateAtom = atom<PopupWindowState<TreeContextDa
     },
 })
 
+export type TestableGroupModePopupWindowContextData = {
+    targetId: string,
+    componentType: Exclude<ComponentDataType, 'offer'>,
+    suggestedScope?: string,
+}
+export type TestableGroupModePopupWindowState = PopupWindowState<TestableGroupModePopupWindowContextData>
+export const getDefaultClosedTestableGroupModePopupWindowState = (): TestableGroupModePopupWindowState => cloneDeep({
+    isOpen: false,
+    context: {
+        id: 'testable-group-mode',
+        scope: 'tree-node',
+        data: {
+            targetId: '',
+            componentType: 'filter',
+        },
+    },
+})
+export const TestableGroupModePopupWindowStateAtom = atom<TestableGroupModePopupWindowState>(
+    getDefaultClosedTestableGroupModePopupWindowState()
+)
+
 export type SelectActionContextDefault = {
     /**
      * This is for selecting a brand new action
@@ -227,6 +252,16 @@ export type ExamplesContext = {
 export const ExamplesPopupWindowStateAtom = atom<PopupWindowState<ExamplesContext>>(getDefaultClosedExamplesPopupWindowState())
 
 export const AddNewTreePopupWindowIsOpen = atom<boolean>(false)
+export type ProUpgradePopupWindowState = {
+    isOpen: boolean,
+    title?: PopupWindowProps['screens'][number]['title'],
+    icon?: PopupWindowProps['screens'][number]['icon'],
+    content?: PopupWindowProps['screens'][number]['content'],
+}
+export const getDefaultClosedProUpgradePopupWindowState = (): ProUpgradePopupWindowState => ({
+    isOpen: false,
+})
+export const ProUpgradePopupWindowIsOpen = atom<ProUpgradePopupWindowState>(getDefaultClosedProUpgradePopupWindowState())
 export type GetYProductDataToSave = Omit<BuyXGetYSpecificProductWindowContextData, 'onClose'>;
 
 export type BuyXGetYSpecificProductWindowContextData = {
@@ -268,3 +303,11 @@ export type SelectMenuPopupWindowCloseOptions = {
     skipCallback?: boolean
 }
 export const SelectMenuPopupWindowsAtom = atom<SelectMenuPopupWindowState[]>([])
+
+// Overlay for TestableComposite "folder open" effect
+export type OverlayOpenCompositeState = {
+    id: string,
+    rootId: string,
+    rect: DOMRect,
+} | null
+export const OverlayOpenCompositeAtom = atom<OverlayOpenCompositeState>(null)

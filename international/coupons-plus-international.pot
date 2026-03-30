@@ -1,1 +1,458 @@
 
+#: app/scripts/dashboard/build:2
+msgid "Example:"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Use preset"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Built–in"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid ""
+"By importing this preset, your current settings will be overriden. Are you "
+"sure want to continue?"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "remove"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Changelog"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid ""
+"Row prop: rowData isnt an array (and it needs to be, fallbacking to an "
+"empty array)"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Column"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Mode: "
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Remove column"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Remove"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "No Conditions or Filters!"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "Documentation"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid ""
+"Read the guide on using conditions and filters to unlock the power of "
+"Coupons+"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Filters"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "Conditions"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Select a Filter"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "A column may only have conditions or filters but not both"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "If you want to add a condition, create a new column to the right"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "coupon"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Coupon URLs extension needs to be installed!"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid ""
+"Coupons+ now ships with the free Coupon URLs extension. Click on the button "
+"bellow to install it."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Install extension"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "URL"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Back to Classic"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Code"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "save"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Edit with"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Tools"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Coupon Rows"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Import"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Export current"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Custom Import & Export"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Please enter a preset to import"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Regular"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "Offers"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Select Column Type"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Column Type"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "No Preconditions"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Optionally add Preconditions to test before applying offers."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Cart Items"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Read the guide on using Coupons+ offers"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "presets"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Add Product"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Use a preset"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "OR"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "No Rows!"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Nothing here, yet!"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Coupons+ is made of:"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Rows"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Columns"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Conditions/Filters"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Add a new row or select a preset to get started."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Select an action"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Add Offer"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Add a simple offer to apply if preconditions have passed (if any)"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Or"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Add Advanced Filters -> Offers"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "AND"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "After (Coupons+ 3 and higher)"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Executed from bottom to top."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "New tiered column"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Got it"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Execution order changed!"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid ""
+"The execution order of the * column has changed on -new- coupons. By "
+"default, now contexts that use filters are executed from bottom-to-top, "
+"this solves the problem of having to add the highest amounts first on "
+"previous versions. You can now start from lowest to highest amount "
+"(filters) and it will work as expected."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid ""
+"This change only applies to filters. Conditions did not have this "
+"limitation and as a result they remain unchanged."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid ""
+"This change only applies to new coupons. Old coupons that have * columns "
+"remain unchanged."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Before (Coupons+ 2.2.2 and lower)"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Executed from top to bottom."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Old tiered column"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Any"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "No"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Has"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "orders"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "items"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Has purchased"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Guests & W/Account"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "From"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "To"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "Search categories..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "Search tags..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Enter the name of a category/tag..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Where to verify location?"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Billing Address"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Shipping Address"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "IP (Geolocation)"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "(Countries only)"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Anywhere"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Region Type"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Please type 3 or more letters to search..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Nothing found."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "All"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Unit"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "All other customers MUST be logged in with a valid account."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Enter the name of a category..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Enter the name of a tag..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "ANY Variations..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Enter the name of a variation..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "Product..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+#: app/scripts/dashboard/build:2
+msgid "Enter the name of a product..."
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Apply to:"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "At"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "% off"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "item"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Apply coupon automatically? (BETA)"
+msgstr ""
+
+#: app/scripts/dashboard/build:2
+msgid "Applies the coupon automatically to the cart when the requirements are met."
+msgstr ""

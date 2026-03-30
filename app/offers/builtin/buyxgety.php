@@ -55,7 +55,7 @@ Class BuyXGetY extends Offer implements OffersItemsSetResolvable
 
     public static function getDescription() : string
     {
-        return '';
+        return __('Apply a discount to specific products');
     }
 
     /**

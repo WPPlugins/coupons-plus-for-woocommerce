@@ -1,10 +1,11 @@
 import React, {FC, PropsWithChildren} from "react";
 import classNames from "classnames";
-import {testableTypeLabel} from "./testables";
 import {Popover} from "@headlessui/react";
 import {useFloating} from "@floating-ui/react";
 import {createPortal} from "react-dom";
 import {TestableCompositeData, useNodesStore} from "./store";
+import {__} from "../globals";
+import {normalizeTestableGroupMode, TestableGroupTypeId} from "./testableGroupTypes";
 
 export type TestableGroupSeparatorProps = {
     style: 'icon' | 'text',
@@ -13,9 +14,17 @@ export type TestableGroupSeparatorProps = {
     testableCompositeID: string
 }
 
+const groupModeOptions: {id: TestableCompositeData['type'], label: string}[] = [
+    {id: TestableGroupTypeId.AND, label: __('AND')},
+    /*{id: TestableGroupTypeId.OR, label: __('AND/OR')},
+    {id: TestableGroupTypeId.OR_EXCLUSIVE, label: __('OR')},*/
+]
+
 export const TestableGroupSeparator: FC<TestableGroupSeparatorProps & PropsWithChildren> = ({testableCompositeID, type, style, children, className = ''}) => {
     const {refs, floatingStyles} = useFloating();
     const updateTestables = useNodesStore(state => state.updateTestables);
+    const normalizedType = normalizeTestableGroupMode(type) || type
+
     return <>
         <Popover>
             <Popover.Button ref={refs.setReference} className={classNames({
@@ -29,20 +38,20 @@ export const TestableGroupSeparator: FC<TestableGroupSeparatorProps & PropsWithC
                     boxShadow: '0px 11px 57px -15px #7e8183',
                     ...floatingStyles
                 }}>
-                    <p className={"text-smaller-1 text-gray-600 px-4 max-w-40 leading-4 pt-1 pb-3"}>Select the mode for all groups in this group</p>
+                    <p className={"text-smaller-1 text-gray-600 px-4 max-w-40 leading-4 pt-1 pb-3"}>{__('Select the mode for all groups in this group')}</p>
                     <div className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full rounded-[16px] border-[2px] border-gray-150 border-opacity-80 p-[1px] box-content'}>
                     </div>
                     <div className="flex flex-col">
-                        {['OR', 'AND', 'ANDOR'].map((mode) => {
-                            return <button disabled={type === mode} className={classNames('relative text-base text-left --w-full h-6 px-4 rounded-4  whitespace-nowrap', {
-                                'hover:bg-gray-150 hover:bg-opacity-80 text-gray-700': type !== mode,
-                                'bg-gray-150 bg-opacity-80 text-gray-500 cursor-default': type === mode,
+                        {groupModeOptions.map((mode) => {
+                            return <button disabled={normalizedType === mode.id} className={classNames('relative text-base text-left --w-full h-6 px-4 rounded-4 whitespace-nowrap', {
+                                'hover:bg-gray-150 hover:bg-opacity-80 text-gray-700': normalizedType !== mode.id,
+                                'bg-gray-150 bg-opacity-80 text-gray-500 cursor-default': normalizedType === mode.id,
                             })} onClick={() => {
                                 updateTestables(testables => {
-                                    testables.changeTestableGroupOptions(testableCompositeID, {type: mode})
+                                    testables.changeTestableGroupOptions(testableCompositeID, {type: mode.id})
                                 })
                             }}>
-                                Change mode to {mode}"
+                                {__('Change mode to')} {mode.label}
                             </button>;
                         })}
                     </div>

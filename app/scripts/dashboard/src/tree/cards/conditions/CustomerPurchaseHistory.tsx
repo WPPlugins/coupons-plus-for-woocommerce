@@ -1,14 +1,14 @@
-import {__, CouponsPlus } from "../../../globals"
-import { ComponentMeta } from "../../ComponentsMeta"
-import { FieldType } from "../../fields"
-import { iconWithClassName } from "../../IconWithClassName"
-import { AmountValidatorOptions } from "../filterinterfaces"
-import {NumberProps} from "../../fields/Number";
+import {__, CouponsPlus} from "../../../globals"
+import {ComponentMeta} from "../../ComponentsMeta"
+import {FieldType} from "../../fields"
+import {iconWithClassName} from "../../IconWithClassName"
+import {AmountValidatorOptions} from "../filterinterfaces"
 import {CardRenderer, CardRendererContext} from "../../CardRenderers";
-import { usingTestableOptions } from "../CardHelpers"
-import { getCardComponentData } from "../../cards"
-import {getWithCurrency} from "../../fields/Currency";
+import {usingTestableOptions} from "../CardHelpers"
+import {getCardComponentData} from "../../cards"
 import {ComponentCategory} from "../../components";
+import {RowOptions} from "../Fields/RowOptions";
+import {NumberProps} from "../../fields/Number";
 
 export type CustomerPurchaseHistoryOptions = { numberOfItems: AmountValidatorOptions }
 
@@ -34,7 +34,12 @@ export const CustomerPurchaseHistoryMeta: ComponentMeta = {
     }),
     fieldsMap: [
         [
-            {id: 'numberOfItems.quantity', renderType: FieldType.Number, /*fieldProps: {} as NumberProps*/}
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto',
+                direction: "vertical",
+            }),
+            {id: 'numberOfItems.quantity', renderType: FieldType.Number, fieldProps: {border: false} as NumberProps}
         ]
     ]
 }

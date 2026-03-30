@@ -1,9 +1,11 @@
 import {__} from "../globals";
+import {createContext} from "react";
 
 export const suggestedScopes = [
     {
         id: 'bogo',
         label: 'Buy One, Get One',
+        description: __('Bogo offers on the same product or across different products, categories, brands, tags, attributes and more.'),
         examples: [
             __('Buy 1 of Product A, get another for free'),
             __('Buy 1 in Category, get another for free'),
@@ -56,3 +58,5 @@ export const suggestedScopes = [
 export const getSuggestedScopeById = (id: string) => {
     return suggestedScopes.find(scope => scope.id === id);
 }
+
+export const SuggestedScopeContext = createContext<typeof suggestedScopes[number]['id'] | string>('')

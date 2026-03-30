@@ -32,7 +32,7 @@ export const BottomButtons: FC<BottomButtonsProps> = ({
 
     const isLast = currentScreenId === screensLength;
 
-    return <div ref={ref} className="--absolute mt-2 bottom-0 py-4 flex flex-col-reverse items-center gap-2 border-t-px border-gray-150 w-full"
+    return <div ref={ref} className="--absolute bottom-0 pt-2 pb-4 flex flex-col-reverse items-center gap-2 border-t-px border-gray-150 w-full"
                 style={{width: contentWidth}}>
         {/*secondary, is always custom and is optional*/}
         {buttons?.[1] && <div className="flex flex-col gap-1 items-center w-full">

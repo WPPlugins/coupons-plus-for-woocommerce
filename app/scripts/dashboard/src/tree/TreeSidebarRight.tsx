@@ -34,6 +34,25 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
     const [ref, {width}] = useMeasure<HTMLDivElement>()
     const isMobile = useIsMobile()
     const [isOptionsPanelOpen, setIsOptionsPanelOpen] = useAtom(MobileOptionsPanelOpenAtom)
+    const hasSelectedPreconditions = useNodesStore(({preconditionsID, testableRelations}) => {
+        if (!preconditionsID) {
+            return false
+        }
+
+        return (testableRelations.find(({id}) => id === preconditionsID)?.children?.length || 0) > 0
+    })
+    const hasSelectedPredates = useNodesStore(({predatesID, testableRelations}) => {
+        if (!predatesID) {
+            return false
+        }
+
+        return (testableRelations.find(({id}) => id === predatesID)?.children?.length || 0) > 0
+    })
+    const shouldRenderPredatesFirst = hasSelectedPredates && !hasSelectedPreconditions
+    const preconditionAndPredateSections = shouldRenderPredatesFirst
+        ? [<TreePredates key="predates"/>, <TreePreconditions key="preconditions"/>]
+        : [<TreePreconditions key="preconditions"/>, <TreePredates key="predates"/>]
+    const desktopPreconditionsPredatesMaxHeight = `calc(100vh - ${edgeOffset * 2 + (CouponsPlus.environment === 'development' ? 190 : 152)}px)`
 
     useEffect(() => {
         if (width !== sidebarWidth) {
@@ -47,6 +66,7 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
             <MobileTopBar
                 isOptionsPanelOpen={isOptionsPanelOpen}
                 setIsOptionsPanelOpen={setIsOptionsPanelOpen}
+                shouldRenderPredatesFirst={shouldRenderPredatesFirst}
             />
         )
     }
@@ -78,10 +98,9 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
             </Button>
         </div>}
         {false && <p className="text-smaller-1 text-gray-400">Add an action to save</p>}
-        <div className="grid grid-cols-1 gap-4">
-            <TreePreconditions/>
-            <TreePredates/>
-        </div>
+        <ScrollableSidebarGroups maxHeight={desktopPreconditionsPredatesMaxHeight} className="grid grid-cols-1 gap-4">
+            {preconditionAndPredateSections}
+        </ScrollableSidebarGroups>
     </div>;
 };
 
@@ -117,14 +136,18 @@ function exportGroveToConsole(target: ExportImportTarget = 'preset', exportInPie
 type MobileTopBarProps = {
     isOptionsPanelOpen: boolean;
     setIsOptionsPanelOpen: (open: boolean) => void;
+    shouldRenderPredatesFirst: boolean;
 }
 
-const MobileTopBar: FC<MobileTopBarProps> = ({isOptionsPanelOpen, setIsOptionsPanelOpen}) => {
+const MobileTopBar: FC<MobileTopBarProps> = ({isOptionsPanelOpen, setIsOptionsPanelOpen, shouldRenderPredatesFirst}) => {
     const [inputValue, setInputValue] = useState((CouponsPlus.state as any).code || '')
     const [, copyToClipboard] = useCopyToClipboard()
     const inputRef = useRef<HTMLInputElement>(null)
     const edgeOffset = useAtomValue(sidebarEdgeOffsetAtom)
     const openNewTreePopup = useSetAtom(AddNewTreePopupWindowIsOpen)
+    const preconditionAndPredateSections = shouldRenderPredatesFirst
+        ? [<TreePredates key="predates"/>, <TreePreconditions key="preconditions"/>]
+        : [<TreePreconditions key="preconditions"/>, <TreePredates key="predates"/>]
 
     useEffect(() => {
         const wpInput = document.querySelector<HTMLInputElement>('input[name="post_title"]')
@@ -293,13 +316,70 @@ const MobileTopBar: FC<MobileTopBarProps> = ({isOptionsPanelOpen, setIsOptionsPa
                                 </svg>
                             </button>
                         </div>
-                        <div className="p-4 grid grid-cols-1 gap-3">
-                            <TreePreconditions />
-                            <TreePredates />
+                        <div className="p-4">
+                            <ScrollableSidebarGroups maxHeight={'calc(100vh - 220px)'} className="grid grid-cols-1 gap-3">
+                                {preconditionAndPredateSections}
+                            </ScrollableSidebarGroups>
                         </div>
                     </div>
                 </>
             )}
         </>
     )
+}
+
+type ScrollableSidebarGroupsProps = {
+    maxHeight: string;
+    className?: string;
+    children: React.ReactNode;
+}
+
+const ScrollableSidebarGroups: FC<ScrollableSidebarGroupsProps> = ({maxHeight, className, children}) => {
+    const scrollableGroupsRef = useRef<HTMLDivElement>(null)
+    const [showFade, setShowFade] = useState(false)
+
+    const updateFadeVisibility = React.useCallback(() => {
+        const container = scrollableGroupsRef.current
+        if (!container) {
+            return
+        }
+
+        const hasVerticalOverflow = container.scrollHeight > container.clientHeight + 1
+        const hasMoreItemsBelow = container.scrollTop + container.clientHeight < container.scrollHeight - 1
+        setShowFade(hasVerticalOverflow && hasMoreItemsBelow)
+    }, [])
+
+    useEffect(() => {
+        updateFadeVisibility()
+    }, [children, maxHeight, updateFadeVisibility])
+
+    useEffect(() => {
+        const container = scrollableGroupsRef.current
+        if (!container) {
+            return
+        }
+
+        updateFadeVisibility()
+        container.addEventListener('scroll', updateFadeVisibility, {passive: true})
+        window.addEventListener('resize', updateFadeVisibility)
+
+        return () => {
+            container.removeEventListener('scroll', updateFadeVisibility)
+            window.removeEventListener('resize', updateFadeVisibility)
+        }
+    }, [updateFadeVisibility])
+
+    return <div className="relative">
+        <div ref={scrollableGroupsRef} className="overflow-y-auto overflow-x-hidden pb-8" style={{maxHeight}}>
+            <div className={classNames('px-2', className)}>
+                {children}
+            </div>
+        </div>
+        {showFade && <div
+            className="pointer-events-none absolute bottom-0 left-0 right-0 h-12"
+            style={{
+                background: 'linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.95) 72%, rgba(255,255,255,1) 100%)',
+            }}
+        />}
+    </div>
 }

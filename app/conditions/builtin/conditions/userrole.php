@@ -47,8 +47,8 @@ Class UserRole extends Condition
                                               ->withDefault('allowed')
                                               ->meta([
                                                   'alternativeLabels' => [
-                                                      'allowed' => __('Allowed', 'coupons-plus-for-woocommerce'),
-                                                      'forbidden' => __('Not Allowed', 'coupons-plus-for-woocommerce'),
+                                                      /*'allowed' => __('Allowed', 'coupons-plus-for-woocommerce'),
+                                                      'forbidden' => __('Not Allowed', 'coupons-plus-for-woocommerce'),*/
                                                       'allowed-except-forbidden' => __('Allowed except...', 'coupons-plus-for-woocommerce'),
                                                   ],
                                                   'extraLabels' => [

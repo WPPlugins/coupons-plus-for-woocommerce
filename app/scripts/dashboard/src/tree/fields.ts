@@ -1,5 +1,6 @@
 import {ReactNode} from "react";
 import {FieldsProps} from "../Fields";
+import {RowOptions} from "./cards/Fields/RowOptions";
 
 export enum FieldType {
     Tab = 'tab',
@@ -31,5 +32,5 @@ export type FieldItem<P extends object = {}, Options extends object = any> = {
     wrap?: (fieldToRender: ReactNode) => ReactNode,
     settingValue?: (value: any) => any;
 }
-export type FieldRow = FieldItem[] | false;
+export type FieldRow = (FieldItem| RowOptions)[] | false;
 export type FieldsMap = FieldRow[];

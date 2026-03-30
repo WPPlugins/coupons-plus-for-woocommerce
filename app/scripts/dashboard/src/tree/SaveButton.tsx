@@ -76,14 +76,16 @@ function save() {
     const appExporter = new AppExporter(state, new GroveExporter(state))
 
     let {version, grove, testablePartialRelations, preloadedData, preconditions, predates, autoApply, model} = appExporter.export('server') as ExportableDataFormatServer
+    const serializedPreconditions = JSON.stringify(preconditions ?? null)
+    const serializedPredates = JSON.stringify(predates ?? null)
 
     return triggerSaveWithData({
         version: version.toString(),
         grove: JSON.stringify(grove),
         testable_partial_relations: JSON.stringify(testablePartialRelations),
         preloaded_data: JSON.stringify(preloadedData),
-        preconditions: preconditions? JSON.stringify(preconditions) : undefined,
-        predates: predates? JSON.stringify(predates) : undefined,
+        preconditions: serializedPreconditions,
+        predates: serializedPredates,
         coupon_auto_apply_is_enabled: autoApply,
         model
     });

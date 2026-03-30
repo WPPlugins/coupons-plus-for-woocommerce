@@ -6,7 +6,7 @@ use CouponsPlus\Original\Installation;
  * Plugin Name:       Coupons+
  * Plugin URI:        https://couponspluspro.com
  * Description:       Next-generation coupon offers engine for WooCommerce. Create advanced deals, smart BOGO offers, and more!
- * Version:           1.1.2
+ * Version:           1.1.3
  * Author:            Neblabs
  * Author URI:        https://neblabs.com
  * Text Domain:       coupons-plus-for-woocommerce

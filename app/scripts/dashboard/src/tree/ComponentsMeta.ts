@@ -1,7 +1,7 @@
 import {CardRenderer} from "./CardRenderers";
-import {ComponentAction, ComponentCategory, ComponentRuntimeData} from "./components";
+import {ComponentAction, componentCategories, ComponentCategory, ComponentRuntimeData} from "./components";
 import {CardType} from "./cards";
-import {CouponsPlus, getRegisteredComponentsMeta} from "../globals";
+import {__, CouponsPlus, getRegisteredComponentsMeta} from "../globals";
 import {FieldsMap} from "./fields";
 import {FieldUpdateAction} from "../Fields";
 import {SelectOption} from "./fields/MultiSelectSearch";
@@ -9,6 +9,7 @@ import {TierType} from "./tiers";
 import {PopupWindowStateContext} from "./atoms";
 import {ExportImportTarget} from "./export/Exporters";
 import {ReactNode} from "react";
+import {sortBy} from "lodash";
 
 // Dynamic import of all meta components from the cards directory using Vite
 // @ts-ignore
@@ -112,13 +113,29 @@ export const getComponentsOrderedByCategory = (type: ComponentType, supported: s
         orderedComponents[ComponentCategory.Other] = otherComponents;
     }
 
-    // sort each category. done here for clarity and because sorting at once at the beginning of this function changes
+    // sort items in each category. done here for clarity and because sorting at once at the beginning of this function changes
     // th order of the groups to and even though there's better ways to do this i dont want to spend to much time doing this so this'll have to do.
     for (let category in orderedComponents) {
         orderedComponents[category] = sortComponents(orderedComponents[category]);
     }
 
-    return orderedComponents
+    // now sort the categories theyselves
+    const categoriesAndPriorities: [string, number][] = []
+
+    for (let category in orderedComponents) {
+        categoriesAndPriorities.push([category, componentCategories[category].priority])
+    }
+
+    const orderedCategories: CategorizedComponents = {}
+
+    ;[...categoriesAndPriorities]
+        .sort(([, priorityA], [, priorityB]) => (priorityA ?? 50) - (priorityB ?? 50))
+        .map(([name]) => name)
+        .forEach(name => {
+            orderedCategories[name] = orderedComponents[name]
+        })
+
+    return orderedCategories
 }
 
 const sortComponents = (componentsMetaElement: ComponentMeta[]): ComponentMeta[] => {
@@ -130,26 +147,47 @@ const sortComponents = (componentsMetaElement: ComponentMeta[]): ComponentMeta[]
 
 export type ComponentType = 'filters' | 'conditions' | 'offers';
 
+const getUnavailableComponentData = (type: string): CardType => ({
+    type,
+    name: __('Unavailable component'),
+    description: __('This component is currently unavailable.'),
+    useCases: [],
+    notes: [],
+    fields: {},
+    defaultOptions: {},
+    supports: {
+        recursiveness: false,
+    }
+})
+
 export const getComponentMetaData = (componentMeta: ComponentMeta | [ComponentType, string]): CardType => {
+    const unresolvedType = Array.isArray(componentMeta) ? componentMeta[1] : componentMeta.id
     componentMeta = resolveComponentMeta(componentMeta);
 
-    return CouponsPlus.components[componentMeta.type]?.[componentMeta.id] ?? CouponsPlus.stubs[componentMeta.type]?.[componentMeta.id];
+    if (!componentMeta) {
+        return getUnavailableComponentData(unresolvedType)
+    }
+
+    return CouponsPlus.components[componentMeta.type]?.[componentMeta.id]
+        ?? CouponsPlus.stubs?.[componentMeta.type]?.[componentMeta.id]
+        ?? getUnavailableComponentData(componentMeta.id);
 }
 
 export const getComponentMetaDataField = (componentMeta: ComponentMeta | [ComponentType, string], field: string) => {
-    const clientField = resolveComponentMeta(componentMeta)[field as keyof ComponentMeta];
+    const resolvedMeta = resolveComponentMeta(componentMeta)
+    const clientField = resolvedMeta?.[field as keyof ComponentMeta];
 
     if (clientField) {
         return clientField as ComponentMeta[typeof field];
     }
 
-    return getComponentMetaData(componentMeta)[field as keyof CardType];
+    return getComponentMetaData(resolvedMeta || componentMeta)[field as keyof CardType];
 }
 
-const resolveComponentMeta = (componentMeta: ComponentMeta | [ComponentType, string]): ComponentMeta => {
+const resolveComponentMeta = (componentMeta: ComponentMeta | [ComponentType, string]): ComponentMeta | undefined => {
     if (Array.isArray(componentMeta)) {
         const [parentType, type] = componentMeta;
-        componentMeta = ComponentsMeta[parentType].find(meta => meta.id === type)! as ComponentMeta
+        componentMeta = ComponentsMeta[parentType].find(meta => meta.id === type) as ComponentMeta | undefined
     }
 
     return componentMeta;
@@ -160,6 +198,7 @@ export type ComponentMeta = {
     type: ComponentType,
     icon?: CardRenderer['icon'],
     listTitle?: (preRenderedTitle: ReactNode, name: string) => ReactNode,
+    relatedSearchTerms?: string[],
     //Title?: ({suggestedScope}: {suggestedScope: string}) => string | ReactNode,
     description?: ({suggestedScope}: {suggestedScope: string}) => string | ReactNode,
     supportsCustomTitleForSuggestedScopes?: (suggestedScope: string) =>  boolean, // for example, products.tsx supports custom titles for bogos and item_discounts. OnSale does not support custom title on item_discounts scope.
@@ -171,7 +210,7 @@ export type ComponentMeta = {
             [FieldUpdateAction.Add]: <ReturnType>(id: string, value: SelectOption<any>) => any;
         }>
     >,
-    fieldsMap?: FieldsMap | ((componentRuntimeData: ComponentRuntimeData, scope: PopupWindowStateContext<any>['scope']) => FieldsMap),
+    fieldsMap?: FieldsMap | ((componentRuntimeData: ComponentRuntimeData, scope: PopupWindowStateContext<any>['scope'], suggestedScope?: string) => FieldsMap),
     fieldsNotes?: string[] | ((componentRuntimeData: ComponentRuntimeData, scope: PopupWindowStateContext<any>['scope']) => string[]), // for extra notes at the bottom that depend on runtime data
     canShowBottomNavigation?: (componentRuntimeData: ComponentRuntimeData) => boolean
     prename?: (componentData: ComponentRuntimeData[]) => string,

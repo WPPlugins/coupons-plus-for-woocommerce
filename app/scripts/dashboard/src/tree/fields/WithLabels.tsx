@@ -3,11 +3,13 @@ import classNames from "classnames";
 
 export type WithLabelsProps = {
     bottom?: string,
-    centered?: boolean
+    centered?: boolean,
+    fullWidth?: boolean
 }
 
-export const WithLabels: FC<WithLabelsProps & PropsWithChildren> = ({children, bottom, centered}) => {
-    return <div className={classNames("grid w-full", {
+export const WithLabels: FC<WithLabelsProps & PropsWithChildren> = ({children, bottom, centered, fullWidth = true }) => {
+    return <div className={classNames("grid", {
+        'w-full': fullWidth,
         'justify-center': centered,
         'gird-rows-2': bottom,
         'gap': 'gap-1',

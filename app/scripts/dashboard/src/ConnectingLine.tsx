@@ -1,121 +1,136 @@
-import React, {FC} from "react";
-import {EdgeProps, getSmoothStepPath, SmoothStepEdge, SmoothStepEdgeProps} from "@xyflow/react";
-import {getNode, TestableCompositeData, useNodesStore} from "./tree/store";
+import React, {memo, useMemo} from "react";
+import {EdgeProps, getSmoothStepPath, SmoothStepEdgeProps} from "@xyflow/react";
 import {Color} from "./tree/Color";
 import {colors, getColorForComponentType} from "./tree/Colors";
-import {useShallow} from "zustand/react/shallow";
-import {getIdWithoutLastSuffix} from "./tree/testables";
-import {AnimatePresence, motion} from 'motion/react';
-import {useAtomValue} from "jotai";
-import {LayoutAnimationInProgressAtom} from "./tree/atoms";
-import tree, {findNodeDomElement} from "./Tree";
-import {TestableNode} from "./tree/TestableNode";
+import {useNodesStore} from "./tree/store";
 import {StateBranchNode} from "./tree/StateBranchNode";
-import {NodesFinder} from "./tree/NodesFinder";
 import {TestableCompositeNode} from "./tree/TestableCompositeNode";
 import {TreeNode} from "./tree/TreeNode";
+import {getConditionPaletteFromNodeData, getTierBaseColor} from "./tree/tierColorTheme";
 
 export type ConnectingLineProps = SmoothStepEdgeProps & EdgeProps
 
-export const ConnectingLine: FC<ConnectingLineProps> = ({id, source: sourceID, target: targetID, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, ...props}) => {
-    const getGroveNode = useNodesStore(store => store.getGroveNode);
-    const findColor = (node: unknown, sourceOrtarget: 'source' | 'target') => state => {
-        const getBaseTestableColor = (node: StateBranchNode) => {
-            // @ts-ignore
-            const baseTestable = getGroveNode(node.data.data.baseTestableId) as TestableCompositeNode
-            //const mode = baseTestable.getMode()
-            return getColorForComponentType(baseTestable.getMode()) ?? colors.gray
-        }
+function resolveComponentType(mode: string): 'condition' | 'filter' | 'offer' | string {
+    return mode === 'test' ? 'condition' : mode
+}
 
-        /*if (typeof node === 'undefined') {
-            node = getGroveNode(id)
-        }*/
-        if (node instanceof TestableCompositeNode) {
-            return getColorForComponentType(node.getTestable().getMode())
-        } else if (node instanceof StateBranchNode) {
-            if (node.isSimple()) {
-                // both offers and select action are blue
-                return colors.blue;
-            } else {
-                // this is a tiered branch, so let's figure out the mode of the base testable
-                if (node.isTiered()) {
-                    try {
-                        return getBaseTestableColor(node);
-                    } catch (e) {
-                        return colors.gray
-                    }
+function getTestableNodeColor(node: TestableCompositeNode): Color {
+    const testable = node.getTestable()
+    const testableData = testable.getData()
+    const parentData = testable.getParent()?.getData()
+    const testableType = (
+        testableData
+        && typeof testableData === 'object'
+        && 'testableType' in testableData
+        && typeof testableData.testableType === 'string'
+    ) ? testableData.testableType : undefined
+    const conditionPalette =
+        getConditionPaletteFromNodeData(testableData)
+        || getConditionPaletteFromNodeData(parentData)
+    const isTierTestableNode = node.getTreeNode().isTier() || node.isBaseTestableForTier()
 
-                } else {
-                    return colors.gray
-                }
+    if (isTierTestableNode) {
+        return getTierBaseColor({
+            place: 'tier-edge',
+            mode: testable.getMode(),
+            testableType,
+            inheritedConditionPalette: conditionPalette,
+        })
+    }
 
-                return colors.gray
-            }
-        } else if (node instanceof TreeNode) {
-            // this is a step anchor branch from a tier that is represented as a treenode
-            // lets confirm that this is a tier by checking if it has a parent
-            if (node.hasParent()) {
-                // this is indeed a tier! so let's get the color of its parent's base testable
-                const parentBranch = node.getParentBranch()
+    return getColorForComponentType(
+        resolveComponentType(testable.getMode()),
+        {conditionPalette}
+    )
+}
 
-                return parentBranch? getBaseTestableColor(parentBranch) : colors.gray
-            }
+function resolveColor(getGroveNode: (id: string) => unknown, nodeId: string): Color {
+    const node = getGroveNode(nodeId);
+
+    const getBaseTestableColor = (branch: StateBranchNode): Color => {
+        const baseTestableId = branch.getExtraData<{baseTestableId?: string}>()?.baseTestableId
+
+        if (!baseTestableId) {
             return colors.gray
-        } else {
-            // return a default so that the typescript can stop bitching abt this
-            return colors.gray;
         }
 
-        if (!sourceOrTargetRenderedNode) {
-            return colors.gray;
+        const baseTestable = getGroveNode(baseTestableId)
+
+        if (baseTestable instanceof TestableCompositeNode) {
+            return getTestableNodeColor(baseTestable)
         }
-        // this should prolly be abstracted to they own node component
-        const sourceOrTargetRenderedNodeData = sourceOrTargetRenderedNode.data
-        const {renderedNodeType} = sourceOrTargetRenderedNodeData || {}
 
-        if (renderedNodeType === 'root') {
-            const nodeData = getNode(state, getIdWithoutLastSuffix(sourceID)) as TestableCompositeData
-            // we know it's a testable composite so lets get the color based on the mode: test or filter
-            return getColorForComponentType(nodeData.mode);
-        } else if (renderedNodeType === 'step-anchor') {
-            //if the step anchor is a tiered base (not an a, b, c anchor but the anchor for the base tier)
-            if (sourceOrTargetRenderedNodeData.type === 'tiered-base') {
-                // then get color of the anchor's target
-                const branch = tree.getRenderedNode(sourceOrTargetRenderedNodeData.targetNodeId!)!
-                const nodeData = tree.testables.getNode(branch.data.testableID!) as TestableCompositeData
+        return colors.gray
+    }
 
-                return getColorForComponentType(nodeData.testableType);
-            }
+    if (node instanceof TestableCompositeNode) {
+        return getTestableNodeColor(node)
+    } else if (node instanceof StateBranchNode) {
+        if (node.isSimple()) {
+            return colors.blue;
+        } else if (node.isTiered()) {
+            return getBaseTestableColor(node);
+        }
+        return colors.gray;
+    } else if (node instanceof TreeNode) {
+        if (node.hasParent()) {
+            const parentBranch = node.getParentBranch()
+            return parentBranch ? getBaseTestableColor(parentBranch) : colors.gray
+        }
+        return colors.gray;
+    }
+    if (nodeId.endsWith('.add-tier-button')) {
+        const tieredBranch = getGroveNode(nodeId.replace(/\.add-tier-button$/, ''))
 
-            if (sourceOrtarget === 'target') {
-                // get me the color of the source
-            } else if (sourceOrtarget === 'source') {
-                // get me the color of the target
-            }
-
-            return colors.gray;
-            //return getColorForComponentType(nodeData.mode);
-        } else if (renderedNodeType === 'branch-first-passing-node') {
-            if (sourceOrTargetRenderedNode.type === 'tiered-base-node') {
-                const nodeData = tree.testables.getNode(sourceOrTargetRenderedNodeData.testableID!) as TestableCompositeData
-
-                return getColorForComponentType(nodeData.testableType);
-            }
-
-            return colors.gray;
-
+        if (tieredBranch instanceof StateBranchNode && tieredBranch.isTiered()) {
+            return getBaseTestableColor(tieredBranch)
         }
     }
 
-    // i believe this could be inside the other useNodesStore call above this might affect performance
-    const sourceNode = getGroveNode(sourceID);
-    const targetNode = getGroveNode(targetID);
-    const sourceColor: Color = useNodesStore<Color>(useShallow(findColor(sourceNode, 'source')))
-    const targetColor: Color = useNodesStore<Color>(useShallow(findColor(targetNode, 'target')))
+    return colors.gray;
+}
 
-    // Generate a unique ID for this gradient
-    const gradientId = `gradient-${id}`;
-    const [edgePath] = getSmoothStepPath({
+function getEdgeColorSource(color: Color, preferredIntensity: number, fallbackIntensity: number = 100): string {
+    const preferredColor = color.get(preferredIntensity) as { source?: string } | undefined
+
+    if (preferredColor?.source) {
+        return preferredColor.source
+    }
+
+    const fallbackColor = color.get(fallbackIntensity) as { source?: string } | undefined
+
+    if (fallbackColor?.source) {
+        return fallbackColor.source
+    }
+
+    const defaultColor = color.get(100) as { source?: string } | undefined
+
+    return defaultColor?.source || '#9ca3af'
+}
+
+// Single selector extracts both colors in one subscription to avoid redundant re-renders.
+// Returns stable string tuple so useShallow isn't needed.
+function useEdgeColors(sourceID: string, targetID: string): [string, string] {
+    return useNodesStore(
+        (state) => {
+            const getGroveNode = state.getGroveNode;
+            const srcColor = resolveColor(getGroveNode, sourceID);
+            const tgtColor = resolveColor(getGroveNode, targetID);
+            return [
+                getEdgeColorSource(srcColor, 80),
+                getEdgeColorSource(tgtColor, 100)
+            ] as [string, string];
+        },
+        // Custom equality: only re-render when the actual color strings change
+        (a, b) => a[0] === b[0] && a[1] === b[1]
+    );
+}
+
+export const ConnectingLine = memo<ConnectingLineProps>(({id, source: sourceID, target: targetID, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition}) => {
+    const [sourceColorStr, targetColorStr] = useEdgeColors(sourceID, targetID);
+
+    const gradientId = `edge-gradient-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+    const [edgePath] = useMemo(() => getSmoothStepPath({
         sourceX,
         sourceY,
         targetX,
@@ -123,40 +138,23 @@ export const ConnectingLine: FC<ConnectingLineProps> = ({id, source: sourceID, t
         sourcePosition,
         targetPosition,
         borderRadius: 30
-    });
+    }), [sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition]);
+
     return <>
-        {/* Define the gradient in defs */}
         <defs>
             <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={sourceX} y1={sourceY} x2={targetX} y2={targetY}>
-                <stop offset="0%" style={{stopColor: sourceColor.get(80).source, stopOpacity: 1}} />
-                <stop offset="100%" style={{stopColor: targetColor.get(100).source, stopOpacity: 1}} />
+                <stop offset="0%" style={{stopColor: sourceColorStr, stopOpacity: 1}} />
+                <stop offset="100%" style={{stopColor: targetColorStr, stopOpacity: 1}} />
             </linearGradient>
         </defs>
 
-        {/* Use the gradient in the edge */}
-            <motion.path
-                id={gradientId}
-                style={{
-                    transition: 'all 0.5s ease-in-out',
-                }}
-                d={edgePath}
-                fill="none"
-                strokeWidth={2}
-                strokeLinecap={'round'}
-                strokeLinejoin={'round'}
-                stroke={`url(#${gradientId})`}
-                // Framer Motion animation props
-                initial={{ d: edgePath }}
-                animate={{
-                    opacity: 1,
-                    strokeWidth: 2,
-                    d: edgePath
-                }}
-                exit={{
-                    opacity: 0,
-                    strokeWidth: 0,
-                    transition: { duration: 0.3, ease: "easeOut" }
-                }}
-            />
+        <path
+            d={edgePath}
+            fill="none"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            stroke={`url(#${gradientId})`}
+        />
     </>
-}
+})

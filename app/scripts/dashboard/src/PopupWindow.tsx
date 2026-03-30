@@ -1,5 +1,5 @@
 import React, { FC, ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Drawer } from "vaul";
 import { useDashboardDimensions, useViewPortDimensionsStyle } from "./tree/hooks";
 import { PopupWindowHeader } from "./PopupWindowHeader";
@@ -8,6 +8,7 @@ import { PopupWindowContent, PopupWindowContentProps } from "./PopupWindowConten
 import { usePreviousDistinct } from "react-use";
 import { useAtomValue, useSetAtom } from "jotai";
 import { ActivePopupWindowIdsAtom } from "./tree/atoms";
+import {Color, ColorWithCustomTint} from "./tree/Color";
 
 export type NavigationDirection = "forwards" | "backwards";
 
@@ -28,6 +29,7 @@ export interface ScreenProps {
         label?: string,
     },
     canNavigateToThisScreen?: (direction: NavigationDirection) => boolean | (() => any),
+    disableScreenTransition?: boolean,
 }
 
 export type ScreenNavigation = {
@@ -47,6 +49,7 @@ export type PopupWindowProps = ScreenNavigation & {
     customTop?: (existingTop: number) => number,
     customWidth?: (existingWidth: number) => number,
     headerCenteredContent?: ReactNode,
+    color?: Color | ColorWithCustomTint,
 }
 
 type PopupCloseContext = 'success' | 'fail'
@@ -59,21 +62,45 @@ const DRAWER_CLOSE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const STACKED_POPUP_DROP_PX = 80
 const STACKED_POPUP_SHIFT_ANIMATION_MS = 590
 const STACKED_POPUP_SHIFT_EASING = 'cubic-bezier(0.16, 1, 0.3, 1)'
+
+const SCREEN_TRANSITION_PUSH_OFFSET = '120%'
+const SCREEN_TRANSITION_PUSH_OFFSET_NEGATIVE = '-120%'
+const SCREEN_TRANSITION_EASING = [0.32, 0.72, 0, 1]
+const SCREEN_TRANSITION_DURATION = .3
+const SCREEN_TRANSITION_ENTER_OPACITY = .8
+const SCREEN_TRANSITION_EXIT_OPACITY = .3
 const SCREEN_TRANSITION_VARIANTS = {
     initial: (direction: ScreenTransitionDirection) => ({
-        opacity: 0,
-        x: direction === 0 ? 0 : direction > 0 ? 18 : -18,
-        scale: 0.997,
+        zIndex: direction > 0 ? 2 : 1,
+        opacity: direction === 0 ? 1 : SCREEN_TRANSITION_ENTER_OPACITY,
+        x: direction === 0
+            ? 0
+            : direction > 0
+                ? SCREEN_TRANSITION_PUSH_OFFSET
+                : SCREEN_TRANSITION_PUSH_OFFSET_NEGATIVE,
     }),
-    animate: {
+    animate: (direction: ScreenTransitionDirection) => ({
+        zIndex: direction > 0 ? 2 : 1,
         opacity: 1,
         x: 0,
-        scale: 1,
         transition: {
-            duration: 0.2,
-            ease: [0.23, 1, 0.32, 1],
+            duration: SCREEN_TRANSITION_DURATION,
+            ease: SCREEN_TRANSITION_EASING,
         },
-    },
+    }),
+    exit: (direction: ScreenTransitionDirection) => ({
+        zIndex: direction > 0 ? 1 : 2,
+        opacity: direction === 0 ? 1 : SCREEN_TRANSITION_EXIT_OPACITY,
+        x: direction === 0
+            ? 0
+            : direction > 0
+                ? SCREEN_TRANSITION_PUSH_OFFSET_NEGATIVE
+                : SCREEN_TRANSITION_PUSH_OFFSET,
+        transition: {
+            duration: SCREEN_TRANSITION_DURATION,
+            ease: SCREEN_TRANSITION_EASING,
+        },
+    }),
 }
 
 export const PopupWindow: FC<PopupWindowProps> = ({
@@ -90,6 +117,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
     customTop,
     customWidth,
     headerCenteredContent,
+    color,
 }) => {
     const { width, height, y, x } = useDashboardDimensions()
     const activePopupWindowIds = useAtomValue(ActivePopupWindowIdsAtom)
@@ -100,14 +128,60 @@ export const PopupWindow: FC<PopupWindowProps> = ({
     const [footerHeight, setFooterHeight] = useState(0)
     const [isDrawerOpen, setIsDrawerOpen] = useState(isOpen)
     const [isClosing, setIsClosing] = useState(false)
+    const [areScreenTransitionsEnabled, setAreScreenTransitionsEnabled] = useState(false)
     const [renderedScreenId, setRenderedScreenId] = useState(currentScreenId)
+    const [isScreenTransitioning, setIsScreenTransitioning] = useState(false)
+    const canAnimateScreenTransitions = areScreenTransitionsEnabled && isDrawerOpen && isOpen && !isClosing
     const closeTimeoutRef = useRef<number | null>(null)
+    const enableScreenTransitionsTimeoutRef = useRef<number | null>(null)
     const openedAtPopupCountRef = useRef<number | null>(null)
     //const [currentScreenId, setCurrentScreenId] = useState<number | null>(defaultScreenId || 1)
     /*const currentScreenId = UseCurrentScreenId(id, defaultScreenId)
     const setCurrentScreenId = useSetCurrentScreenId(id)*/
 
-    const previousScreenId = usePreviousDistinct<number>(currentScreenId) || 1
+    const screensArray = (screens).filter(Boolean)
+    const previousScreenId = usePreviousDistinct<number>(currentScreenId) ?? currentScreenId
+    const shouldAnimateBetweenScreens = (fromScreenId: number, toScreenId: number) => {
+        if (!canAnimateScreenTransitions || fromScreenId === toScreenId) {
+            return false
+        }
+
+        const fromScreen = screensArray.find(screen => screen.id === fromScreenId)
+        const toScreen = screensArray.find(screen => screen.id === toScreenId)
+
+        return !fromScreen?.disableScreenTransition && !toScreen?.disableScreenTransition
+    }
+
+    const resolveNavigableScreenId = (targetID: number, fromScreenId?: number) => {
+        let idToNavigateTo: number = targetID
+        let checkedScreens = 0
+
+        while (checkedScreens < screensArray.length) {
+            const direction: NavigationDirection = idToNavigateTo < (fromScreenId ?? currentScreenId) ? "backwards" : "forwards"
+            const targetScreen = screensArray.find(screen => screen.id === idToNavigateTo)
+
+            if (!targetScreen?.canNavigateToThisScreen) {
+                break
+            }
+
+            const canNavigateToThisScreenResult = targetScreen.canNavigateToThisScreen(direction)
+
+            if (canNavigateToThisScreenResult === false) {
+                idToNavigateTo = direction === "forwards" ? idToNavigateTo + 1 : idToNavigateTo - 1
+                checkedScreens += 1
+                continue
+            }
+
+            if (typeof canNavigateToThisScreenResult === 'function') {
+                return fromScreenId ?? targetID
+            }
+
+            break
+        }
+
+        return idToNavigateTo
+    }
+    const resolvedCurrentScreenId = resolveNavigableScreenId(currentScreenId, previousScreenId)
 
     useLayoutEffect(() => {
         navigateToScreen(currentScreenId, previousScreenId)
@@ -162,6 +236,30 @@ export const PopupWindow: FC<PopupWindowProps> = ({
         setIsDrawerOpen(false)
     }, [isOpen])
 
+    useEffect(() => {
+        if (enableScreenTransitionsTimeoutRef.current !== null) {
+            window.clearTimeout(enableScreenTransitionsTimeoutRef.current)
+            enableScreenTransitionsTimeoutRef.current = null
+        }
+
+        if (!isDrawerOpen) {
+            setAreScreenTransitionsEnabled(false)
+            return
+        }
+
+        enableScreenTransitionsTimeoutRef.current = window.setTimeout(() => {
+            setAreScreenTransitionsEnabled(true)
+            enableScreenTransitionsTimeoutRef.current = null
+        }, DRAWER_OPEN_ANIMATION_MS)
+
+        return () => {
+            if (enableScreenTransitionsTimeoutRef.current !== null) {
+                window.clearTimeout(enableScreenTransitionsTimeoutRef.current)
+                enableScreenTransitionsTimeoutRef.current = null
+            }
+        }
+    }, [isDrawerOpen])
+
     const closeWithAnimation = (context: PopupCloseContext) => {
         if (!isDrawerOpen || closeTimeoutRef.current !== null) return
 
@@ -178,41 +276,51 @@ export const PopupWindow: FC<PopupWindowProps> = ({
             if (closeTimeoutRef.current !== null) {
                 window.clearTimeout(closeTimeoutRef.current)
             }
+            if (enableScreenTransitionsTimeoutRef.current !== null) {
+                window.clearTimeout(enableScreenTransitionsTimeoutRef.current)
+            }
         }
     }, [])
 
     const navigateToScreen = (targetID: number, fromScreenId?: number) => {
-        // Determine navigation direction
-        let idToNavigateTo: number = targetID;
-        // fromscreenId can be undefined from calls outisde this component, like from calls from header or footer buttons in which case we use the current screen id
-        const direction: NavigationDirection = idToNavigateTo < (fromScreenId ?? currentScreenId) ? "backwards" : "forwards";
-        // Find the target screen
-        const targetScreen = screensArray.find(screen => screen.id === targetID);
+        let idToNavigateTo: number = targetID
+        let checkedScreens = 0
 
-        // Check if the target screen can be navigated to
-        if (targetScreen?.canNavigateToThisScreen) {
-            let canNavigateToThisScreenResult = targetScreen.canNavigateToThisScreen(direction);
+        while (checkedScreens < screensArray.length) {
+            const direction: NavigationDirection = idToNavigateTo < (fromScreenId ?? currentScreenId) ? "backwards" : "forwards"
+            const targetScreen = screensArray.find(screen => screen.id === idToNavigateTo)
+
+            if (!targetScreen?.canNavigateToThisScreen) {
+                break
+            }
+
+            const canNavigateToThisScreenResult = targetScreen.canNavigateToThisScreen(direction)
             if (canNavigateToThisScreenResult === false) {
-                // target screen cannot be navigated to, find the next valid screen in the same direction
-                idToNavigateTo = direction === "forwards" ? targetID + 1 : targetID - 1
-            } else if (typeof canNavigateToThisScreenResult === 'function') {
-                // cannot either, lets call the action and return
+                idToNavigateTo = direction === "forwards" ? idToNavigateTo + 1 : idToNavigateTo - 1
+                checkedScreens += 1
+                continue
+            }
+
+            if (typeof canNavigateToThisScreenResult === 'function') {
                 canNavigateToThisScreenResult()
                 return
             }
+
+            break
         }
 
         if (currentScreenId !== idToNavigateTo) {
-            setCurrentScreenId(idToNavigateTo);
+            setIsScreenTransitioning(shouldAnimateBetweenScreens(currentScreenId, idToNavigateTo))
+            setCurrentScreenId(idToNavigateTo)
         }
     }
 
     useLayoutEffect(() => {
         // here we need to call the onbacktothissrceen if it exists on the screen
-        let wereBack = currentScreenId <= previousScreenId;
+        let wereBack = resolvedCurrentScreenId <= previousScreenId;
 
         if (wereBack) {
-            const targetScreen = screensArray.find(screen => screen.id === currentScreenId) || {}
+            const targetScreen = screensArray.find(screen => screen.id === resolvedCurrentScreenId) || {}
             const { onBackToThisScreen } = targetScreen as ScreenProps
             //const {onBackToThisScreen} = screens[toScreenId - 2] || {}
 
@@ -221,19 +329,32 @@ export const PopupWindow: FC<PopupWindowProps> = ({
             }
         }
 
-    }, [previousScreenId, currentScreenId]);
+    }, [previousScreenId, resolvedCurrentScreenId]);
 
-    // Process screens first to get the array
-    const screensArray = (screens).filter(Boolean)
-    const currentScreen = screensArray.find(screen => screen.id === currentScreenId)
+    const currentScreen = screensArray.find(screen => screen.id === resolvedCurrentScreenId)
 
     useEffect(() => {
-        if (currentScreen && renderedScreenId !== currentScreenId) {
-            setRenderedScreenId(currentScreenId)
+        if (currentScreen && renderedScreenId !== resolvedCurrentScreenId) {
+            setRenderedScreenId(resolvedCurrentScreenId)
         }
-    }, [currentScreen, currentScreenId, renderedScreenId])
+    }, [currentScreen, resolvedCurrentScreenId, renderedScreenId])
 
-    const renderedScreen = screensArray.find(screen => screen.id === renderedScreenId) || currentScreen
+    useEffect(() => {
+        if (!canAnimateScreenTransitions) {
+            setIsScreenTransitioning(false)
+        }
+    }, [canAnimateScreenTransitions])
+
+    useLayoutEffect(() => {
+        if (!shouldAnimateBetweenScreens(previousScreenId, currentScreenId)) {
+            setIsScreenTransitioning(false)
+            return
+        }
+
+        setIsScreenTransitioning(true)
+    }, [currentScreenId, previousScreenId, shouldAnimateBetweenScreens])
+
+    const renderedScreen = currentScreen || screensArray.find(screen => screen.id === renderedScreenId)
 
     if (!renderedScreen) {
         return null;
@@ -254,6 +375,15 @@ export const PopupWindow: FC<PopupWindowProps> = ({
     const { label: customBackLabel, id: idToBackTo } = backTo?.() || {}
 
     const canShowBottomNavigation = !!(typeof showBottomNavigation === 'function' ? showBottomNavigation() : showBottomNavigation);
+    const reservedFooterHeight = canShowBottomNavigation ? footerHeight : 0
+
+    useEffect(() => {
+        if (canShowBottomNavigation || footerHeight === 0) {
+            return
+        }
+
+        setFooterHeight(0)
+    }, [canShowBottomNavigation, footerHeight])
 
     let top = 16 * 3
     let defaultWidth = 132 * 4
@@ -267,6 +397,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
     const drawerAnimationEasing = isDrawerOpen ? DRAWER_OPEN_EASING : DRAWER_CLOSE_EASING
     const drawerBackdropFilter = isDrawerOpen ? 'blur(16px)' : 'blur(12px)'
     const drawerBoxShadow = isDrawerOpen ? '0 14px 220px rgba(0, 0, 0, 0.08)' : '0 10px 140px rgba(0, 0, 0, 0.07)'
+
     const animationStyle = {
         animationDuration: `${drawerAnimationMs}ms`,
         transitionDuration: `${drawerAnimationMs}ms, ${drawerAnimationMs}ms, ${STACKED_POPUP_SHIFT_ANIMATION_MS}ms`,
@@ -276,10 +407,12 @@ export const PopupWindow: FC<PopupWindowProps> = ({
         willChange: 'transform, opacity',
     }
     const screenTransitionDirection: ScreenTransitionDirection = renderedScreen.id === previousScreenId
-        ? 0
-        : renderedScreen.id > previousScreenId
-            ? 1
-            : -1
+            ? 0
+            : renderedScreen.id > previousScreenId
+                ? 1
+                : -1
+    const shouldAnimateRenderedScreenTransition = shouldAnimateBetweenScreens(previousScreenId, renderedScreen.id)
+
     return (
         <Drawer.Root
             open={isDrawerOpen}
@@ -307,71 +440,76 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                         width: renderedWidth,
                         height: height - (renderedTop / 2),
                         zIndex,
-                        background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.75) 55%, rgba(255,255,255,.45) 100%)',
+                        background: 'linear-gradient(90deg, rgba(0,0,0,.96) 0%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.90) 89%, rgba(255,255,255,.88) 100%)',
                         backdropFilter: drawerBackdropFilter,
                         boxShadow: drawerBoxShadow,
                         transform: 'translateZ(0)',
-                        contain: 'paint',
+                        overflow: isScreenTransitioning ? 'hidden' : undefined,
                     }}
                 >
-                    <div className="relative w-[calc(100%-80px)] h-full mx-10">
-                        <motion.div
-                            key={`${id}-screen-${renderedScreen.id}`}
-                            className="h-full flex flex-col items-center"
-                            custom={screenTransitionDirection}
-                            variants={SCREEN_TRANSITION_VARIANTS}
-                            initial="initial"
-                            animate="animate"
-                        >
-                            <PopupWindowHeader
-                                popupId={id}
-                                currentScreenId={renderedScreen.id}
-                                setCurrentScreenId={navigateToScreen}
-                                title={title}
-                                description={description}
-                                icon={icon?.()}
-                                screensLength={screensArray.length}
-                                onClose={() => closeWithAnimation('fail')}
-                                canGoBack={canGoBack}
-                                backLabel={customBackLabel}
-                                onBack={(fromScreenId, toScreenId) => {
-                                    /*
-                                                        const targetScreen = screensArray.find(screen => screen.id === toScreenId) || {}
-                                                        const {onBackToThisScreen} = targetScreen as ScreenProps
-                                                        //const {onBackToThisScreen} = screens[toScreenId - 2] || {}
-
-                                                        if (onBackToThisScreen) {
-                                                            onBackToThisScreen()
-                                                        }
-                                    */
-                                }}
-                                backId={idToBackTo}
-                                onHeight={(height) => {
-                                    if (headerHeight === height) return
-
-                                    setHeaderHeight(height)
-                                }}
-                                showNavigationButtons={showBackNavigation}
-                                centeredContent={headerCenteredContent}
-                            />
-                            <PopupWindowContent height={height - (headerHeight + footerHeight + 40)}
-                                content={content}
-                                width={contentWidth && contentWidth()}
-                                screenId={renderedScreen.id}
-                                setCurrentScreenId={navigateToScreen}
-                                onClose={closeWithAnimation}
-                            />
-                            {canShowBottomNavigation &&
-                                <BottomButtons currentScreenId={renderedScreen.id}
-                                    setCurrentScreenId={navigateToScreen}
-                                    buttons={!primaryBottom ? undefined : [primaryBottom?.(), secondaryBottom?.()].filter(Boolean) as ButtonMeta[]}
+                    <div className="relative w-[calc(100%-80px)] h-full mx-4">
+                        <AnimatePresence initial={false} mode="sync" custom={screenTransitionDirection}
+                                         onExitComplete={() => setIsScreenTransitioning(false)}>
+                            <motion.div
+                                key={`${id}-screen-${renderedScreen.id}`}
+                                className="absolute inset-0 h-full flex flex-col items-center"
+                                custom={screenTransitionDirection}
+                                variants={SCREEN_TRANSITION_VARIANTS}
+                                initial={shouldAnimateRenderedScreenTransition ? "initial" : false}
+                                animate="animate"
+                                exit={shouldAnimateRenderedScreenTransition ? "exit" : undefined}
+                            >
+                                <PopupWindowHeader
                                     popupId={id}
-                                    screensLength={screensArray.length} onHeight={(height) => {
-                                        if (footerHeight === height) return
+                                    currentScreenId={renderedScreen.id}
+                                    setCurrentScreenId={navigateToScreen}
+                                    color={color}
+                                    title={title}
+                                    description={description}
+                                    icon={icon?.()}
+                                    screensLength={screensArray.length}
+                                    onClose={() => closeWithAnimation('fail')}
+                                    canGoBack={canGoBack}
+                                    backLabel={customBackLabel}
+                                    onBack={(fromScreenId, toScreenId) => {
+                                        /*
+                                                            const targetScreen = screensArray.find(screen => screen.id === toScreenId) || {}
+                                                            const {onBackToThisScreen} = targetScreen as ScreenProps
+                                                            //const {onBackToThisScreen} = screens[toScreenId - 2] || {}
 
-                                        setFooterHeight(height)
-                                    }} contentWidth={contentWidth && contentWidth()} />}
-                        </motion.div>
+                                                            if (onBackToThisScreen) {
+                                                                onBackToThisScreen()
+                                                            }
+                                        */
+                                    }}
+                                    backId={idToBackTo}
+                                    onHeight={(height) => {
+                                        if (headerHeight === height) return
+
+                                        setHeaderHeight(height)
+                                    }}
+                                    showNavigationButtons={showBackNavigation}
+                                    centeredContent={headerCenteredContent}
+                                />
+                                <PopupWindowContent height={height - (headerHeight + reservedFooterHeight + 60)}
+                                    content={content}
+                                    width={contentWidth && contentWidth()}
+                                    screenId={renderedScreen.id}
+                                    setCurrentScreenId={navigateToScreen}
+                                    onClose={closeWithAnimation}
+                                />
+                                {canShowBottomNavigation &&
+                                    <BottomButtons currentScreenId={renderedScreen.id}
+                                        setCurrentScreenId={navigateToScreen}
+                                        buttons={!primaryBottom ? undefined : [primaryBottom?.(), secondaryBottom?.()].filter(Boolean) as ButtonMeta[]}
+                                        popupId={id}
+                                        screensLength={screensArray.length} onHeight={(height) => {
+                                            if (footerHeight === height) return
+
+                                            setFooterHeight(height)
+                                        }} contentWidth={contentWidth && contentWidth()} />}
+                            </motion.div>
+                        </AnimatePresence>
                     </div>
                 </Drawer.Content>
             </Drawer.Portal>

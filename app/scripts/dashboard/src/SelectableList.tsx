@@ -1,9 +1,6 @@
-import React, {FC, ReactNode} from "react";
+import React, {ReactNode} from "react";
 import {mapValues, values} from "lodash";
 import {componentCategories} from "./tree/components";
-import {getCardRendererFromType} from "./tree/cards";
-import {getNamePrefixedForCardRenderer} from "./tree/CardRenderers";
-import {getComponentMetaData, hasImplementation} from "./tree/ComponentsMeta";
 import {ProBadge} from "./ProBadge";
 
 export type SelectableListProps<Item> = {
@@ -13,6 +10,7 @@ export type SelectableListProps<Item> = {
         // here possible in the future to add 'desc', 'icon', 'style', etc.
     }>,
     itemRenderer: {
+        customRender: (item: Item, selectItem: () => void) => React.ReactNode;
         example?: (item: Item) => ReactNode,
         icon?: (item: Item, defaults: {className: string}) => any,
         content: (item: Item) => ReactNode,
@@ -32,10 +30,16 @@ export function SelectableList<Item>({categorizedItems, categoryData, itemRender
                 <div className="space-y-3">
                     {items.map((item) => {
                         const example = itemRenderer.example?.(item)
+                        const selectItem = () => onSelect(item)
+
+                        if (itemRenderer?.customRender) {
+                            return itemRenderer.customRender(item, selectItem)
+                        }
+
                         return <div className="space-y-1">
                             <button
                                 className="flex items-center space-x-3 py-[8px] px-7 text-gray-800 rounded-2 border-px border-gray-200 w-full hover:bg-purple-tint-10 hover:border-purple-tint-50 hover:bg-opacity-50 group"
-                                onClick={onSelect.bind(this, item)}>
+                                onClick={selectItem}>
                                 {itemRenderer.icon?.(item, {className: "w-5 h-5 text-gray-350 group-hover:text-purple-tint-90"})}
                                 <div className="flex flex-col items-start space-y-0">
                                     <div className="space-x-1 flex items-center gap-2">

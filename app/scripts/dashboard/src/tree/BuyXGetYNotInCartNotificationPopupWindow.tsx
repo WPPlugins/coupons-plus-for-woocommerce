@@ -32,7 +32,7 @@ export const BuyXGetYNotInCartNotificationPopupWindow: FC<BuyXGetYNotInCartNotif
                                 description: () =>  [
                                     __("This is the notifcation that is shown to the customer in the cart page when the elegible item for discount is not in the cart and wasn't added automatically."),
                                 ].map(t => <p className="text-base">{t}</p>),
-                                content: () => <BuyXGetYNotInCartNotificationConfigFields notification={windowContext?.notification!} onDataModified={data => {
+                                content: () => !!windowContext && <BuyXGetYNotInCartNotificationConfigFields notification={windowContext?.notification!} onDataModified={data => {
                                     dataRef.current = data
                                 }} /> ,
                                 primaryBottom: () => ({

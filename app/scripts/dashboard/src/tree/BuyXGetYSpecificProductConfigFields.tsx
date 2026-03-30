@@ -3,13 +3,12 @@ import {MultiSelect} from "./fields/MultiSelect";
 import {ProductsFieldProps} from "./cards/Products";
 import {__, CouponsPlus} from "../globals";
 import {MultiSelectSearch} from "./fields/MultiSelectSearch";
-import {Number, NumberProps} from "./fields/Number";
-import {convertDictToArrayOfOptions, mapLocalMetaFieldOptions} from "./cards/FieldHelpers";
+import {mapLocalMetaFieldOptions} from "./cards/FieldHelpers";
 import {NumberInput, NumberInputProps} from "./fields/NumberInput";
-import {getNumberContainerClasses} from "./fields/NumberFieldUtils";
+import {getBOGOOfferNumberInputProps, getNumberContainerClasses} from "./fields/NumberFieldUtils";
 import {Tabs} from "./fields/tabs";
 import {mapFromMeta} from "./fields/TabHelpers";
-import {BuyXGetXOptions, ProductDiscountOptions, qtyType} from "./cards/BuyXGetX";
+import {BuyXGetXOptions, Qty, qtyType} from "./cards/BuyXGetX";
 import {BuyXGetYSpecificProductWindowContextData} from "./atoms";
 
 export type BuyXGetYSpecificProductConfigFieldsProps = {
@@ -35,6 +34,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
     const [isVariable, setIsVariable] = useState<boolean>(context?.data?.isVariable ?? false);
     const [quantity, setQuantity] = useState<number>(context?.data?.quantity ?? 1);
     const [qtyType, setQtyType] = useState<qtyType>(context?.data?.qtyType ?? 'simple');
+    const [qty, setQty] = useState<Qty>(context?.data?.qty ?? {type: 'any', amount: 1});
     const [discountType, setDiscountType] = useState<BuyXGetXOptions['discount']['type']>(context?.data?.discount?.type ?? 'free');
     const [discountAmount, setDiscountAmount] = useState<number>(context?.data?.discount?.amount ?? 100);
     const [notInCartMode, setNotInCartMode] = useState<BuyXGetXOptions['missingItemsInCart']['mode']>(context?.data?.missingItemsInCart.mode ?? 'auto-add');
@@ -53,6 +53,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
             isVariable,
             quantity,
             qtyType,
+            qty,
             discount: {
                 type: discountType,
                 amount: discountAmount
@@ -61,7 +62,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
                 mode: notInCartMode
             }
         })
-    }, [productId, isVariable, quantity, discountType, discountAmount, notInCartMode, qtyType])
+    }, [productId, isVariable, quantity, discountType, discountAmount, notInCartMode, qtyType, qty])
 
     let inputtype = ({
         free: 'free',
@@ -86,26 +87,26 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
                      })}
         />
         {productId && <div className={'space-y-4'}>
-            <div className="flex items-start justify-center gap-10">
-                <div className={getNumberContainerClasses()}>
+            <div className="flex items-start justify-center gap-2 px-6 py-10 bg-gray-250/10 rounded-[28px]">
+                <div className={getNumberContainerClasses({border: false})}>
                     <NumberInput numberId={'buyxgety.discount.quantity'}
                                  value={quantity}
                                  onChange={setQuantity}
                                  fieldType={'text'}
                                  type={qtyType == 'advanced' ? 'custom' : undefined}
                                  customRenderer={<div className={"flex flex-col gap-0 items-center"}>
-                                     <div className={'--text-gray-400'}>{__('1+')}</div>
-                                     {qtyType === 'advanced' && <p className="text-smaller-2 text-gray-350 mt-0">{__('Manually only')}</p>}
+                                     {qtyType === 'advanced' && <p className="uppercase text-4x">{__('Unlimited')}</p>}
+                                     {qtyType === 'advanced' && <p className="text-smaller-2 text-gray-300 mt-0 font-normal">{__('Manual only')}</p>}
                                  </div>}
                                  input={{
                                      top:() => <div className="">
-                                         <MultiSelectSearch size={'small'}
-                                                                     style={'transparent-gray'}
-                                                                     options={qtyTypesOptions}
-                                                                     selectedValue={qtyType}
-                                                                     onSelectedValue={({id}) => {
-                                                                         setQtyType(id as qtyType)
-                                                                     }}
+                                         <MultiSelectSearch size={'extra-small'}
+                                                            style={'gray-lighter'}
+                                                            options={qtyTypesOptions}
+                                                            selectedValue={qtyType}
+                                                            onSelectedValue={({id}) => {
+                                                                setQtyType(id as qtyType)
+                                                            }}
                                         />
                                      </div>
 
@@ -115,9 +116,9 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
                                  }}
                     />
                 </div>
-                <div className={getNumberContainerClasses()}>
-                    <MultiSelectSearch size={'small'}
-                                       style={'transparent-gray'}
+                <div className={getNumberContainerClasses({border: false})}>
+                    <MultiSelectSearch size={'extra-small'}
+                                       style={'gray-lighter'}
                                        options={mapLocalMetaFieldOptions(CouponsPlus.components.offers.BuyXGetX.fields.discount.type.meta._allowed)}
                                        selectedValue={discountType}
                                        onSelectedValue={({id}) => {
@@ -130,10 +131,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
                         onChange={setDiscountAmount}
                         fieldType={'text'}
                         type={inputtype}
-                        labels={{
-                            inputRight: ['percentage', 'amount'].includes(discountType) ?
-                                <span className="inline-flex pl-1 text-gray-300">OFF</span> : undefined,
-                        }}
+                        labels={getBOGOOfferNumberInputProps(discountType).labels?.input}
                     />
                 </div>
             </div>

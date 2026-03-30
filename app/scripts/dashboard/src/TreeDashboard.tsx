@@ -21,6 +21,9 @@ import {TreePreferences} from "./tree/sections/TreePreferences";
 import {MobileBetaBadge} from "./tree/MobileBetaBadge";
 import {ExamplesPopupWindow} from "./tree/ExamplesPopupWindow";
 import {SelectMenuPopupWindows} from "./tree/SelectMenuPopupWindows";
+import {ProUpgradePopupWindow} from "./tree/ProUpgradePopupWindow";
+import {TestableCompositeOverlay} from "./tree/TestableCompositeOverlay";
+import {TestableGroupModePopupWindow} from "./tree/TestableGroupModePopupWindow";
 
 export type TreeDashboardProps = {}
 
@@ -86,11 +89,14 @@ const TreeDashboardContent: FC<{}> = () => {
             */}
             <SelectActionPopupWindow/>
             <AddNewTreePopupWindow />
+            <ProUpgradePopupWindow />
+            <TestableGroupModePopupWindow />
             <PopupWindows/>
             <BuyXGetYSpecificProductWindow />
             <BuyXGetYNotInCartNotificationPopupWindow />
             <ExamplesPopupWindow />
             <SelectMenuPopupWindows />
+            <TestableCompositeOverlay />
             {/* --popups end--*/}
 
             <MobileBetaBadge />

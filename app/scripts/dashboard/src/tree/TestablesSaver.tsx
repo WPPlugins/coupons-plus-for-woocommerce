@@ -1,5 +1,5 @@
 import {ComponentRuntimeDataWithParentType, getDefaultRuntimeComponentData} from "./components";
-import {PopupWindowStateContext} from "./atoms";
+import {PopupWindowStateContext, TreeContextData} from "./atoms";
 import {convertTestableData, TestableCompositeData, TestableData, TestablePartial, useNodesStore} from "./store";
 import {cloneDeep, update} from "lodash";
 import {ComponentType} from "./ComponentsMeta";
@@ -9,15 +9,15 @@ import {
     wrapTestablesInDefaultGroup
 } from "./NodeHelpers";
 import {AnyProductsMeta} from "./cards/AnyProducts";
-import {ContextData} from "@floating-ui/react";
 import {getLazyTestables} from "./hooks";
 import {Testables} from "./testables";
+import {TestableGroupTypeId} from "./testableGroupTypes";
 
 export class TestablesSaver {
-    private readonly context: PopupWindowStateContext<ContextData>;
+    private readonly context: PopupWindowStateContext<TreeContextData>;
     private testableType = 'filter'
 
-    constructor(context: typeof this.context) {
+    constructor(context: PopupWindowStateContext<TreeContextData>) {
         this.context = context;
     }
 
@@ -27,7 +27,7 @@ export class TestablesSaver {
             addTestables,
             addTestable,
             wrapAllContexts,
-            changeTestableGroupOptions,
+            write,
             testables,
             testableRelations,
             testablePartials
@@ -78,22 +78,23 @@ export class TestablesSaver {
         } else {
             const testablesManager = new Testables({testables, testableRelations, testablePartials})
             const targetId = this.context.data.targetId
+            const groupType = this.context.data.groupType
             // is this a context or a testableComposite (group)?
             if (testablesManager.isContext(targetId as string)) {
+                if (!groupType) {
+                    addTestables([convertTestableData(filters), targetId as string])
+                    return
+                }
+
                 // here we have to create a parent group if the context is not a default AND (is an AND and only has 1 context)
                 const parentTestableGroup = testablesManager.getParent(targetId as string)!;
                 let parentGroupToUse: TestableCompositeData
-                const changeGroup = (parentGroupToUseid: string) => changeTestableGroupOptions(parentGroupToUseid, {
-                    // @ts-ignore
-                    type: this.context.data.groupType,
-                })
 
                 if (testablesManager.isDefaultGroup(parentTestableGroup.id)) {
                     parentGroupToUse = parentTestableGroup as TestableCompositeData
                     addTestables([convertTestableData(filters), parentTestableGroup.id], (a, testables) => {
                         testables.changeTestableGroupOptions(parentGroupToUse.id, {
-                            // @ts-ignore
-                            type: this.context.data.groupType,
+                            type: groupType,
                         })
                     })
                 } else {
@@ -104,15 +105,31 @@ export class TestablesSaver {
                         testables.addTestables(...[convertTestableData(filters), newParentGroup!.id])
                         parentGroupToUse = newParentGroup as TestableCompositeData
                         testables.changeTestableGroupOptions(parentGroupToUse.id, {
-                            // @ts-ignore
-                            type: this.context.data.groupType,
+                            type: groupType,
                         })
                     })
 
                 }
             } else {
-                // this is a testable composite am i right?
-                addTestables([convertTestableData(filters), targetId as string])
+                if (!groupType || !testablesManager.isTestableCompositeGroup(targetId as string)) {
+                    addTestables([convertTestableData(filters), targetId as string])
+                    return
+                }
+
+                write(state => {
+                    const writableTestables = new Testables(state)
+                    const targetGroup = writableTestables.getNode(targetId as string) as TestableCompositeData | undefined
+
+                    if (!targetGroup) {
+                        throw new Error(`Expected "${targetId}" to be an existing testable group.`)
+                    }
+
+                    writableTestables.wrapChildrenInNewGroup(targetId as string)
+                    writableTestables.changeTestableGroupOptions(targetId as string, {type: groupType})
+
+                    const newGroup = writableTestables.createGroup(targetId as string, TestableGroupTypeId.AND, targetGroup.mode)
+                    writableTestables.addTestables(convertTestableData(filters), newGroup.id)
+                })
             }
         }
     }

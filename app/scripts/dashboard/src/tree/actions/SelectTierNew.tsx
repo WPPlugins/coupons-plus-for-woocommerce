@@ -20,7 +20,7 @@ import {QuantityMeta} from "../cards/Quantity";
 import {ComponentMeta, ComponentsMeta, getComponentMeta, getComponentMetaData} from "../ComponentsMeta";
 import {__, CouponsPlus} from "../../globals";
 import {NonImplementedMessage} from "./NonImplementedMessage";
-import {useOpenPopupsCount} from "../hooks";
+import {getOpenPopupsCount} from "../hooks";
 import {getPopupStackDimensionCalculators} from "../ulitilies";
 
 
@@ -92,7 +92,6 @@ export const selectTierNew: Action = {
                     return
                 }
                 const openTestablesPopup = useOpenTestablesPopupWindow();
-                const popupsCount = useOpenPopupsCount()
 
                 if (isNotImplemented) {
                     return <div className="max-w-100">
@@ -115,7 +114,7 @@ export const selectTierNew: Action = {
                             title: __('What will the tiers be based on?'),
                             description: '',
                         },
-                        ...getPopupStackDimensionCalculators(popupsCount)
+                        ...getPopupStackDimensionCalculators(getOpenPopupsCount())
                     }
                 } as PopupWindowStateContext<TreeContextData>;
 

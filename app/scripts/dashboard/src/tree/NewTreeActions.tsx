@@ -44,6 +44,7 @@ export const NewTreeActions: FC<NewTreeActionsProps> = ({onClose, onselectelegib
                                     onClose?.(data);
                                 }
                             },
+                            showTabs: false,
                             ...getPopupStackDimensionCalculators(popupsCount)
                         }
                     } as PopupWindowStateContext<TreeContextData>

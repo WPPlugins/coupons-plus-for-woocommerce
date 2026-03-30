@@ -9,6 +9,11 @@ export const SuggestedWrapper: FC<{ show: boolean, children: React.ReactNode, la
                                                                                                        className
                                                                                                    }) => {
     if (!show) return <>{children}</>;
+
+    return <div className={""}>
+        {children}
+    </div>;
+
     return (
         <div className="relative inline-flex flex-col">
             <style>{`

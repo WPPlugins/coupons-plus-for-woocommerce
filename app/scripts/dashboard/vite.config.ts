@@ -55,11 +55,10 @@ export default defineConfig({
                 }
             }
         },
-        react({
-            include: "**/*.tsx",
-            fastRefresh: true, // Enable Fast Refresh
-        }),
+        react(),
         inject({
+            include: ['src/**/*.{js,jsx,ts,tsx}'],
+            exclude: ['node_modules/**'],
             // Inject variables from src/globals.ts
             $: [path.resolve(__dirname, 'src/globals.ts'), '$'],
             CouponsPlus: [path.resolve(__dirname, 'src/globals.ts'), 'CouponsPlus'],
@@ -72,20 +71,6 @@ export default defineConfig({
                     server.ws.send({type: 'full-reload'});
                 }
             },
-        },
-        // Additional plugin for ensuring HMR works properly with React
-        {
-            name: 'force-hmr',
-            handleHotUpdate({file, server}) {
-                if (file.endsWith('.tsx') || file.endsWith('.ts') || file.endsWith('.jsx') || file.endsWith('.js')) {
-                    console.log('Forcing HMR reload for:', file);
-                    server.ws.send({
-                        type: 'full-reload',
-                        path: '*'
-                    });
-                    return [];
-                }
-            }
         }
     ],
     server: {
@@ -94,14 +79,6 @@ export default defineConfig({
         // tip: choose a different port per project to run them at the same time
         strictPort: true,
         port: 5173,
-        hmr: {
-            protocol: 'ws',
-            host: 'localhost',
-            port: 5173,
-            clientPort: 5173,
-            timeout: 5000,
-            overlay: true,
-        },
         cors: {
             origin: 'https://coupons-plus.test',
         },

@@ -104,7 +104,8 @@ export const InclusionValueValidatorFields: FC<InclusionValueValidatorFieldsProp
         })}>
             <Suspense fallback={<div className={'h-66 p-5'}></div>}>
                 <div className="p-4">
-                    <SingleFieldRenderer componentRuntimeData={componentRuntimeData as any}
+                    <SingleFieldRenderer key={options.inclusionType}
+                                         componentRuntimeData={componentRuntimeData as any}
                                         onUpdate={onUpdate}
                                         field={
                                             {

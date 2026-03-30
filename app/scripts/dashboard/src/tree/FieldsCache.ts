@@ -15,17 +15,25 @@ export class FieldCache {
     }
 
     set(value: SelectOption): void {
+        if (!value || value.id === undefined || value.id === null) {
+            return;
+        }
+
         if (!this.has(value.id)) {
             this.cache.push(value);
         }
     }
 
-    setValues(values: SelectOption[]): void {
+    setValues(values: SelectOption[] = []): void {
         values.forEach(value => this.set(value));
     }
 
-    has(key: string): boolean {
-        return this.cache.some(option => option.id === key.toString());
+    has(key: string | number | null | undefined): boolean {
+        if (key === undefined || key === null) {
+            return false;
+        }
+
+        return this.cache.some(option => option?.id?.toString() === key.toString());
     }
 
     clear(): void {

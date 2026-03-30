@@ -6,7 +6,7 @@ import {CardRenderer, CardRendererContext} from "./CardRenderers";
 import {EmulatedButton} from "./EmulatedButton";
 
 export type CardItemProps = ColorOptionWithCustomTint & {
-    position: 'first' | 'last' | 'middle' | 'first last',
+    position: 'first' | 'last' | 'middle' | 'first last' | 'single',
     cardRenderer: CardRenderer,
     colors?: {
         background?: ColorWithCustomTint,
@@ -25,6 +25,11 @@ export type CardItemProps = ColorOptionWithCustomTint & {
     onRemoveClick?: React.MouseEventHandler<HTMLButtonElement> | undefined,
     dynamicRemoveButton?: boolean,
     active?: boolean,
+    customPadding?: string,
+    topConnectorMarker?: React.ReactNode,
+    topConnectorMarkerCenterOffset?: number,
+    onMeasuredHeightChange?: (height: number) => void,
+    className?: string,
 }
 
 export const CardItem: FC<CardItemProps> = ({
@@ -37,25 +42,47 @@ export const CardItem: FC<CardItemProps> = ({
                                                 onClick,
                                                 onRemoveClick,
                                                 active = false,
-                                                dynamicRemoveButton
+                                                dynamicRemoveButton,
+                                                customPadding,
+                                                topConnectorMarker,
+                                                topConnectorMarkerCenterOffset,
+                                                onMeasuredHeightChange,
+                                                className,
                                             }) => {
     const [ref, {height}] = useMeasure<HTMLButtonElement>();
     const isFirst = position === 'first'
     const isMiddle = position === 'middle'
     const isLast = position === 'last'
-    const isSingle = position.includes('first') && position.includes('last')
+    const isSingle = position === 'single' || (position.includes('first') && position.includes('last'))
     const isClickable = !!onClick
-    if (!cardRenderer) {
+    const connectorPadding = 6 * 2
+    const connectorTopHeight = !isSingle && !isFirst
+        ? (isMiddle ? (height + connectorPadding) / 2 : height / 2)
+        : 0
+    const connectorBottomHeight = !isSingle && !isLast
+        ? (isMiddle ? (height + connectorPadding) / 2 : height / 2)
+        : 0
+    const resolvedTopConnectorMarkerCenterOffset = topConnectorMarkerCenterOffset ?? (connectorTopHeight / 2)
+
+    if (!cardRenderer || typeof cardRenderer?.icon === 'undefined' || !cardRenderer.ComputedValue) {
         return <></>;
     }
 
     const removeButtonRef = React.useRef<HTMLDivElement>(null);
 
+    React.useEffect(() => {
+        if (height > 0) {
+            onMeasuredHeightChange?.(height)
+        }
+    }, [height, onMeasuredHeightChange])
+
     return <EmulatedButton ref={ref}
-                           className={classNames(`group flex space-x-2 items-center w-full py-[6px] pl-[6px] pr-3 border-b-px ${request(color).get('border.light.primary')} border-opacity-50 last:border-none transition-all ${request(colors?.background ?? color, 'card-background').get('background.light')}`, {
-                               'pointer-events-none': !isClickable,
-                               [request(colors?.background ?? color, 'card-background-active').get('background.extra')]: active,
-                           })}
+                           className={classNames(`group flex space-x-2 items-center w-full border-b-px ${request(color).get('border.light.primary')} border-opacity-50 last:border-none transition-all ${request(colors?.background ?? color, 'card-background').get('background.light')}`, className, {
+                                'py-[6px] pl-[6px] pr-3': !customPadding,
+                                [customPadding ?? '--no-custom-padding']: customPadding,
+                                'pointer-events-none': !isClickable,
+                                [request(colors?.background ?? color, 'card-background-active').get('background.extra')]: active,
+                            })}
                            onClick={onClick}
                            onMouseDownCapture={(event) => {
                                // Check if the click target is the remove button or its children
@@ -63,37 +90,48 @@ export const CardItem: FC<CardItemProps> = ({
                                    return false;
                                }
                            }}>
-        <div
+        {cardRenderer.icon && <div
             ref={removeButtonRef}
             className={classNames(`relative z-10 flex items-center justify-center min-w-5 min-h-5 max-w-5 max-h-5 rounded-4 ${request(colors?.icon?.background ?? color, 'icon-background').get('background.dark')}`, {
                 'group-hover:rounded-full transition duration-300 hover:scale-[1.08] active:scale-[.98]': dynamicRemoveButton,
             })} onClick={(event) => {
-                // @ts-ignore
-                onRemoveClick?.(event)
+            // @ts-ignore
+            onRemoveClick?.(event)
         }}>
-            {!isSingle && <div className={classNames({
-                [`absolute w-px ${request(color).get('background.dark')} bg-opacity-40`]: true,
-                'bottom-0 translate-y-full': isFirst,
-                'top-0 -translate-y-full': isLast,
-                'bottom-half -translate-y-half': isMiddle,
-            })} style={{
-                height: classNames({
-                    [`${height + /*padding*/(6 * 2)}px`]: isMiddle,
-                    [`${height / 2}px`]: !isMiddle
-                })
-            }}></div>}
+            {!isSingle && connectorTopHeight > 0 && <div
+                className={`absolute left-1/2 -translate-x-1/2 w-px ${request(color).get('background.dark')} bg-opacity-40`}
+                style={{
+                    height: `${connectorTopHeight}px`,
+                    top: `-${connectorTopHeight}px`,
+                }}
+            ></div>}
+            {!isSingle && connectorBottomHeight > 0 && <div
+                className={`absolute left-1/2 -translate-x-1/2 w-px ${request(color).get('background.dark')} bg-opacity-40`}
+                style={{
+                    height: `${connectorBottomHeight}px`,
+                    top: '100%',
+                }}
+            ></div>}
+            {topConnectorMarker && connectorTopHeight > 0 && <div
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20"
+                style={{
+                    marginTop: `-${resolvedTopConnectorMarkerCenterOffset}px`,
+                }}
+            >
+                {topConnectorMarker}
+            </div>}
             <cardRenderer.icon
                 className={classNames(`relative z-10 min-w-3 max-w-3 min-h-3 max-h-3 transition duration-500  ${request(colors?.icon?.color ?? color, 'icon-color').text(10)}`, {
                     'scale-100 group-hover:scale-0': dynamicRemoveButton,
                 })}
                 context={'card'}/>
             {dynamicRemoveButton && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                  className="min-w-4 min-h-4 max-w-4 max-h-4 scale-0 group-hover:scale-100 absolute top-1/2 left-1/2 translate-x-[-50%] translate-y-[-50%] transition duration-400 text-gray-100">
+                                         className="min-w-4 min-h-4 max-w-4 max-h-4 scale-0 group-hover:scale-100 absolute top-1/2 left-1/2 translate-x-[-50%] translate-y-[-50%] transition duration-400 text-gray-100">
                 <path
                     d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/>
             </svg>}
         </div>
-        <div className="w-full flex items-center space-x-2 justify-between">
+        }        <div className="w-full flex items-center space-x-2 justify-between">
             <div className={classNames('font-medium text-left', {
                 'space-y-[2px]': !verticalDistance,
                 [verticalDistance || 'default-vertical-distance']: verticalDistance

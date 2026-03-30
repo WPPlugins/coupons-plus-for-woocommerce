@@ -13,16 +13,19 @@ import {PopupWindowStateContext, TreeContextData} from "./tree/atoms";
 import {clone} from "lodash";
 import classNames from "classnames";
 import {incompatibleOffersFromInsideTiers} from "./tree/actions/SelectOffersNew";
-import {LeftFloatingMarker} from "./tree/LeftFloatingMarker";
+import {FloatingMarker} from "./tree/FloatingMarker";
+import {getCardRendererFromType} from "./tree/cards";
+import type {CardRenderer} from "./tree/CardRenderers";
 
 export type OffersBranchData = RenderedNodeDataInBranch & {
     renderedNodeType: 'branch-offers',
 }
-export const getOffersPopupWindowContext = (excludedOfferTypes: string[] = []): PopupWindowStateContext<TreeContextData> => {
+export const getOffersPopupWindowContext = (excludedOfferTypes: string[] = [], windowData?: TreeContextData['mainWindow']): PopupWindowStateContext<TreeContextData> => {
     return {
         id: 'offers-new',
         scope: 'tier-branch',
         data: {
+            mainWindow: windowData,
             componentType: 'offer',
             supportsMultipleComponents: false,
             unsupportedComponents: excludedOfferTypes,
@@ -32,7 +35,34 @@ export const getOffersPopupWindowContext = (excludedOfferTypes: string[] = []): 
     } as PopupWindowStateContext<TreeContextData>;
 }
 
-function OffersCard({isFirst, shiftedOffers, branchId, offer, color, onNewOfferClick, index, afterContentInside}: {
+type SuggestedScopeMarker = ReturnType<NonNullable<CardRenderer['suggestedScopeMarker']>>;
+type SuggestedScopeMarkerData = { prefix?: string, label: string };
+const isSuggestedScopeMarkerData = (marker: SuggestedScopeMarker): marker is SuggestedScopeMarkerData => {
+    return !!marker && typeof marker === 'object' && 'label' in marker;
+}
+const getSuggestedScopeMarker = (offer: OfferData, suggestedScope?: string): ReactNode => {
+    const offerCardRendererData = getCardRendererFromType(offer.type) as CardRenderer | undefined
+    const marker = offerCardRendererData?.suggestedScopeMarker?.(suggestedScope || '')
+
+    if (isSuggestedScopeMarkerData(marker)) {
+        return <FloatingMarker prefix={marker.prefix} label={marker.label}/>
+    }
+
+    return marker ?? null
+}
+
+function OffersCard({
+                        isFirst,
+                        shiftedOffers,
+                        branchId,
+                        offer,
+                        color,
+                        onNewOfferClick,
+                        index,
+                        afterContentInside,
+                        suggestedScope,
+                        suggestedScopeMarker
+                    }: {
     id?: string,
     isFirst: boolean,
     shiftedOffers: OfferData[],
@@ -41,49 +71,67 @@ function OffersCard({isFirst, shiftedOffers, branchId, offer, color, onNewOfferC
     color: Color,
     onNewOfferClick: () => any,
     index: number,
-    afterContentInside?: ReactNode
+    afterContentInside?: ReactNode,
+    suggestedScope?: string,
+    suggestedScopeMarker?: ReactNode
 }) {
     if (!shiftedOffers) {
         return null;
     }
     const itsTheLast = index === shiftedOffers.length - 1 && shiftedOffers.length
     const hasMoreThanOneOffer = shiftedOffers.length > 0 // it will be 0 when there's only one offer (because its been array.shifted out and passed manually)
+    const offerCardRendererData = getCardRendererFromType(offer.type) as CardRenderer
+
+    const rightContextButton = <div className={'absolute right-[-2px] translate-x-full top-1/2 translate-y-[-50%]'}>
+            <RightContextButton type={'add'}
+                               scope={'offer'}
+                               color={{
+                                   color: colors.gray,
+                                   tint: (color, type, context) => {
+                                       if (context === 'button.label') {
+                                           return color.text(40);
+                                       } else if (context === 'hover:button.background') {
+                                           return color.background(hover(0));
+                                       } else if (context === 'group-hover:anchor') {
+                                           // @ts-ignore
+                                           return color[type](groupHover(50));
+                                       }
+                                       // @ts-ignore
+                                       return color[type](30);
+                                   }
+                               }}
+                               thickness={2}
+                               bringButtonToFrontOnHover={false}
+                               uppercased={false}
+                               labelSize="text-smaller-1"
+                               label={(buttonIsHovered) => false && buttonIsHovered && __('Extra offer')}
+                               onClick={onNewOfferClick}
+        /></div>
+
+    let itsTheOnlyOffer = isFirst && !hasMoreThanOneOffer;
+    let itHasMoreOffersAndThisIsntTheFirstOffer = hasMoreThanOneOffer && !isFirst;
+    let isTheLast = shiftedOffers.length === index + 1;
+    const showRightContextButton = (itsTheOnlyOffer || (itHasMoreOffersAndThisIsntTheFirstOffer && isTheLast))
+    // here render  custom card if supported and enabled
+    const customCardExtraData = {
+        isFirst, hasMoreThanOneOffer, itsTheLast, afterContentInside, rightContextButton, showRightContextButton, branchId, suggestedScope
+    }
+
+    const CustomCard = offerCardRendererData?.CustomCardComponent?.({color, context: 'offers', id: offer.id, localData: offer}, customCardExtraData)
+
+    if (!!CustomCard) {
+        return <CustomCard parameters={{color, context: 'offers', id: offer.id, localData: offer}} extraData={customCardExtraData} />
+    }
+
     return <div key={offer?.id} className="relative flex items-center space-x-2">
         <OfferCard id={offer?.id} offer={offer} branchID={branchId} color={color}
                    afterContentInside={() => afterContentInside}
                    afterContent={() => {
-                       let itsTheOnlyOffer = isFirst && !hasMoreThanOneOffer;
-                       let itHasMoreOffersAndThisIsntTheFirstOffer = hasMoreThanOneOffer && !isFirst;
-                       let isTheLast = shiftedOffers.length === index + 1;
 
-                       return (itsTheOnlyOffer || (itHasMoreOffersAndThisIsntTheFirstOffer && isTheLast)) &&
-                           <div className={'absolute right-[-2px] translate-x-full top-1/2 translate-y-[-50%]'}>
-                               <RightContextButton type={'add'}
-                                                   scope={'offer'}
-                                                   color={{
-                                                       color: colors.gray,
-                                                       tint: (color, type, context) => {
-                                                           if (context === 'button.label') {
-                                                               return color.text(40);
-                                                           } else if (context === 'hover:button.background') {
-                                                               return color.background(hover(0));
-                                                           } else if (context === 'group-hover:anchor') {
-                                                               // @ts-ignore
-                                                               return color[type](groupHover(50));
-                                                           }
-                                                           // @ts-ignore
-                                                           return color[type](30);
-                                                       }
-                                                   }}
-                                                   thickness={2}
-                                                   bringButtonToFrontOnHover={false}
-                                                   uppercased={false}
-                                                   labelSize="text-smaller-1"
-                                                   label={(buttonIsHovered) => false && buttonIsHovered && __('Extra offer')}
-                                                   onClick={onNewOfferClick}
-                               />
-                           </div>
-
+                       return <>
+                           {suggestedScopeMarker}
+                           {showRightContextButton && rightContextButton}
+                       </>
                    }}/>
     </div>;
 }
@@ -105,7 +153,10 @@ export const OffersBranch: FC<{ data: OffersBranchData } & NodeProps> = ({id}) =
             context: getOffersPopupWindowContext([
                 ...allSelectedOffers.map(o => o.type),
                 ...(branch?.isInsideAnotherBranch() ? incompatibleOffersFromInsideTiers : [])
-            ]),
+            ], {
+                title: __('Add another offer'),
+                description: __('You can combine multiple offers per branch like a cart discount + gift, cart discount + shipping discount, etc.')
+            }),
             onClose: (data) => {
                 const {status, components} = data
 
@@ -132,19 +183,20 @@ export const OffersBranch: FC<{ data: OffersBranchData } & NodeProps> = ({id}) =
     const isInsideBranch = branch.isInsideAnotherBranch()
     const suggestedScope = branch.getTreeNode().suggestedScope
 
-    return <div className={'flex items-start gap-1'}>
-        {suggestedScope === 'bogo' && <LeftFloatingMarker prefix={__('BOGO')} label={__('Get')} />}
+    return <div className={'relative flex items-start gap-1'}>
         <div className={isInsideBranch ? 'relative flex items-center' : ''}>
             <OffersCard isFirst
                         shiftedOffers={offers}
                         offer={firstOffer}
                         branchId={id}
                         color={color}
-                        index={0}
-                        onNewOfferClick={openPopup}
-                        afterContentInside={<div className={classNames({
-                            'relative -top-y-4 z-[100000]': !isInsideBranch,
-                        })}>
+                         index={0}
+                         onNewOfferClick={openPopup}
+                         suggestedScope={suggestedScope}
+                         suggestedScopeMarker={getSuggestedScopeMarker(firstOffer, suggestedScope)}
+                         afterContentInside={<div className={classNames({
+                             'relative -top-y-4 z-[100000]': !isInsideBranch,
+                         })}>
                             <Handle
                                 id={isInsideBranch ? `left` : 'top'}
                                 type={'target'}
@@ -166,6 +218,8 @@ export const OffersBranch: FC<{ data: OffersBranchData } & NodeProps> = ({id}) =
                     </div>}
                 <OffersCard isFirst={false} shiftedOffers={offers} offer={offer} branchId={id} color={color}
                             index={index}
+                            suggestedScope={suggestedScope}
+                            suggestedScopeMarker={getSuggestedScopeMarker(offer, suggestedScope)}
                             onNewOfferClick={openPopup}/>
             </>
         })}

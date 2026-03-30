@@ -4,7 +4,6 @@ import {FieldsMap, FieldType} from "../fields";
 import {NumberProps} from "../fields/Number";
 import {__, CouponsPlus} from "../../globals";
 import {TabsProps} from "../fields/tabs";
-import {CustomFilteredItemsMapField} from "./CustomFilteredItemsMapField";
 import {CardRenderer} from "../CardRenderers";
 import {usingOfferOptions} from "./CardHelpers";
 import {renderCurrencyValue} from "../fields/helpers";
@@ -12,6 +11,8 @@ import {CardItemSecondaryValue} from "../CardItemSecondaryValue";
 import classNames from "classnames";
 import {iconWithClassName} from "../IconWithClassName";
 import {ListItem} from "./ListItem";
+import {RowOptions} from "./Fields/RowOptions";
+import {ComponentCategory} from "../components";
 
 export enum DiscountScope {
     FilteredItems = 'filtereditems',
@@ -61,6 +62,8 @@ export type DiscountOptions = {
 export const DiscountMeta: ComponentMeta = {
     id: 'Discount',
     type: 'offers',
+    category: ComponentCategory.CartItemDiscounts,
+    priority: 1,
     description: ({suggestedScope}) => {
         if(suggestedScope === 'item_discounts') {
             return __('Select a discount that will be applied to all the filtered items.')
@@ -94,12 +97,17 @@ export const DiscountMeta: ComponentMeta = {
             }
         ],
         [
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto'
+            }),
             {
                 id: 'amount',
                 renderType: FieldType.Number,
                 fieldProps: {
                     hasAmountStructure: false,
-                    type: type === 'percentage' ? 'percentage' : 'currency'
+                    type: type === 'percentage' ? 'percentage' : 'currency',
+                    border: false
                 } as Partial<NumberProps>
             }
         ],
@@ -109,8 +117,8 @@ export const DiscountMeta: ComponentMeta = {
                 title: __('Apply to'),
                 renderType: FieldType.Tab,
                 fieldProps: {
-                    size: 'extra-small',
                     dimUnselected: true,
+                    direction: 'vertical',
                 } as TabsProps,
                 fieldOptions: {}
             },

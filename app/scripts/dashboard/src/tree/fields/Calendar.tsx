@@ -1,7 +1,10 @@
-import React, {FC} from "react";
+import React, {FC, useEffect} from "react";
 import DatePicker, {CalendarContainerProps} from "react-datepicker";
 import classNames from "classnames";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+
+dayjs.extend(customParseFormat);
 
 export type CalendarProps = {
     source: string,
@@ -13,17 +16,29 @@ export type CalendarProps = {
  * Works with dates in the format: Y-m-d H:i:s
  */
 export const Calendar: FC<CalendarProps> = ({source, onChange, size = 'normal'}) => {
-    const parseYmdHisDate = (dateString: string): Date => {
-        if (!dateString) return new Date();
-        const parsed = dayjs(dateString, 'YYYY-MM-DD HH:mm:ss');
-        return parsed.isValid() ? parsed.toDate() : new Date();
+    const parseYmdHisDate = (dateString: string): { date: Date, isValid: boolean } => {
+        if (!dateString) return {date: dayjs().startOf('day').toDate(), isValid: false};
+
+        const parsed = dayjs(dateString, ['YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD HH:mm', 'YYYY-MM-DD'], true);
+
+        if (parsed.isValid()) {
+            return {date: parsed.toDate(), isValid: true};
+        }
+
+        return {date: dayjs().startOf('day').toDate(), isValid: false};
     };
 
     const formatToYmdHis = (date: Date): string => {
         return dayjs(date).format('YYYY-MM-DD HH:mm:ss');
     };
 
-    const selectedDate = parseYmdHisDate(source);
+    const {date: selectedDate, isValid: isValidSourceDate} = parseYmdHisDate(source);
+
+    useEffect(() => {
+        if (!isValidSourceDate) {
+            onChange(formatToYmdHis(selectedDate));
+        }
+    }, [isValidSourceDate, source]);
 
     // Calculate min/max dates dynamically based on the source date
     const getDateRange = () => {

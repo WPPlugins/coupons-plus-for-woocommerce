@@ -12,15 +12,18 @@ import {DiscountValue} from "./DiscountValue";
 import {ListItem} from "./ListItem";
 import {BaseOfferOptions} from "./OfferTypes";
 import {RepeatingLabel} from "./Recusrive";
+import {RowOptions} from "./Fields/RowOptions";
+import {getBOGOOfferNumberInputProps} from "../fields/NumberFieldUtils";
 
 export type qtyType = 'simple' | 'advanced'
+export type Qty = {
+    "type": "any", // currently only 'any' is supported
+    "amount": 1 // this is a placeholder for future advanced types
+}
 export type ProductDiscountOptions = {
     // new added in 1.1
     qtyType: qtyType,
-    "qty": {
-        "type": "any", // currently only 'any' is supported
-        "amount": 1 // this is a placeholder for future advanced types
-    },
+    "qty": Qty,
     quantity: number,
     discount: {
         type: 'free' | 'percentage' | 'amount' | 'fixed-price',
@@ -78,60 +81,59 @@ export const BuyXGetXMeta: ComponentMeta = {
         </svg>
     }),
 
-    fieldsMap: ({options}) => [
-        [
-            {
-                id: 'quantityType',
-                renderType: FieldType.Tab,
-                fieldOptions: {
-                    direction: 'horizontal',
+    fieldsMap: ({options}) => {
+
+        return ([
+            [
+                new RowOptions({
+                    type: 'featured',
+                    colWidth: 'auto'
+                }),
+                options.quantityType === 'fixed' && {
+                    id: 'quantity',
+                    renderType: FieldType.Number,
+                    fieldProps: {
+                        hasAmountStructure: false,
+                        labels: {
+                            input: {
+                                inputLeftOutside: <span
+                                    className="inline-flex pl-1 text-gray-300 !font-normal uppercase">{__('Get')}</span>
+                            }
+                        },
+                        border: false
+                    } as Partial<NumberProps>,
+                },
+                {
+                    id: 'discount',
+                    renderType: FieldType.Number,
+                    fieldProps: getBOGOOfferNumberInputProps(options.discount.type) as Partial<NumberProps>,
+                },
+            ],
+            options.quantityType === 'fixed' && [
+                {
+                    title: __('When items eligible for discount aren\'t in the cart'),
+                    id: 'missingItemsInCart.mode',
+                    renderType: FieldType.Tab,
+                    fieldOptions: {
+                        direction: 'vertical',
+                    }
                 }
-            }
-        ],
+            ],
+        ])
+    },
+    fieldsMapLast: ({options}) => [
         [
-            options.quantityType === 'fixed' && {
-                id: 'quantity',
-                renderType: FieldType.Number,
-                fieldProps: {
-                    hasAmountStructure: false,
-                    labels: {
-                        input: {top: __('Get')
-                        }
-                    },
-                } as Partial<NumberProps>,
-            },
-            {
-                id: 'discount',
-                renderType: FieldType.Number,
-                fieldProps: {
-                    hasAmountStructure: true,
-                    labels: {
-                        input: {
-                            /*
-                                                        inputLeft: ['percentage', 'amount'].includes(options.discount.type) ? '-' : undefined,
-                            */
-                            inputRight: ['percentage', 'amount'].includes(options.discount.type) ?
-                                <span className="inline-flex pl-1 text-gray-300">OFF</span> : undefined,
-                        }
-                    },
-                    type: ({
-                        free: 'free',
-                        percentage: 'percentage',
-                        amount: 'currency',
-                        'fixed-price': 'currency',
-                    }[options.discount.type])
-                } as Partial<NumberProps>,
-            },
-        ],
-        options.quantityType === 'fixed' && [
-            {
-                title: __('When eligible items aren\'t in the cart'),
-                id: 'missingItemsInCart.mode',
-                renderType: FieldType.Tab,
-                fieldOptions: {
-                    direction: 'vertical',
+            [
+                {
+                    id: 'quantityType',
+                    title: __('Experimental mode'),
+                    renderType: FieldType.Tab,
+                    fieldOptions: {
+                        direction: 'vertical',
+                    }
+
                 }
-            }
+            ]
         ]
     ],
     fieldsNotes: ({options}) => options.quantityType === 'fixed' ? [
@@ -147,6 +149,14 @@ export const BuyXGetXRenderer: CardRenderer = {
     example: __('Buy 1 t-shirt, get 1 free, Buy 2 t-shirts, get 1 at 50% off'),
     icon: BuyXGetXMeta.icon!,
     AboveComputedValue: () => false, // No above computed value for this card
+    suggestedScopeMarker: (suggestedScope) => {
+        if (suggestedScope === 'bogo') {
+            return {
+                prefix: __('BOGO'),
+                label: __('Get')
+            }
+        }
+    },
     ComputedValue: usingOfferOptions<BuyXGetXOptions>((options, {color,}) => {
         const {quantity, discount} = options
         return <div className="space-y-1">
@@ -189,7 +199,7 @@ export const BuyXGetXRenderer: CardRenderer = {
                 {__('Matches quantity of eligible items.')}
             </ListItem>}
             <ListItem>
-                {missingItemsInCart.mode === 'auto-add' || quantityType === 'duplicate'? __('Automatically added.') : __('Manually added.')}
+                {missingItemsInCart.mode === 'auto-add' || quantityType === 'duplicate'? __('Automatically added') : __('Manually added')}
             </ListItem>
             {isRecursive && <RepeatingLabel /> }
         </ul>

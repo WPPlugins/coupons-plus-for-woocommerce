@@ -16,12 +16,14 @@ export type NumberInputProps = {
     type?: 'currency' | 'percentage' | 'free' | 'custom',
     customRenderer?: ReactNode, // for 'custom' === type (unexpected yoda)
     labels?: {
+        inputRightOutside: string | ReactNode;
+        inputLeftOutside: string | ReactNode;
         top?: string,
         bottom?: string,
         beforeSymbol?: string,
         afterSymbol?: string,
-        inputLeft?: string | React.ReactNode,
-        inputRight?: string | React.ReactNode,
+        inputLeft?: string | ReactNode,
+        inputRight?: string | ReactNode,
         lineHeight?: {
             top?: string,
             bottom?: string,
@@ -34,6 +36,11 @@ export type NumberInputProps = {
 }
 
 type ButtonAction = 'increase' | 'decrease';
+
+function convert(value: string | number) {
+    return typeof value === 'string'? value.includes('.') ? parseFloat(value) : parseInt(value) : value
+}
+
 export const NumberInput: FC<NumberInputProps> = ({
                                                       id,
                                                       numberId,
@@ -102,14 +109,15 @@ export const NumberInput: FC<NumberInputProps> = ({
         {labels?.beforeSymbol}
         {input?.top && <input.top/>}
         <div
-            className={classNames('flex flex-col items-center bg-white bg-opacity-30 rounded-1 --border-gray-150 --border-[2px] text-5x text-gray-750 font-semibold', {
+            className={classNames('flex flex-col items-center bg-white/[.40]  rounded-1 --border-gray-150 --border-[2px] text-5x text-gray-750 font-semibold', {
                 [`py-2 px-4 ${fontSizes[size]}`]: size === 'normal',
                 [`py-0 px-1 ${fontSizes[size]}`]: size === 'small',
             })}>
             {labels?.top && <p className={`text-gray-500 ${labels?.lineHeight?.top}`}>{labels.top}</p>}
             <div className="flex items-center space-x-3">
+                {labels?.inputLeftOutside}
                 {!isCustomRender && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                                         className={classNames('p-[2px] bg-gray-200 bg-opacity-40 rounded-full', {
+                                         className={classNames('p-[2px] bg-gray-200 bg-opacity-40 rounded-full active:scale-[.80] transition-all duration-75 hover:cursor-pointer', {
                                              'min-w-4 min-h-4 max-w-4 max-h-4': size === 'normal',
                                              'min-w-[14px] min-h-[14px] max-w-[14px] max-h-[14px]': size === 'small',
                                          })}
@@ -134,7 +142,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                 <div className="flex items-center space-x-0">
                     {labels?.inputLeft}
                     {(type === 'currency' ? renderCurrencyValue : v => v)(<>
-                        {type === 'free' && <span>{__('FREE')}</span>}
+                        {type === 'free' && <span className={'--text-greenb-90'}>{__('FREE')}</span>}
                         {type === 'custom' && customRenderer}
                         {!isCustomRender && <input key={numberId} ref={inputRef}
                                                    type="number"
@@ -142,9 +150,9 @@ export const NumberInput: FC<NumberInputProps> = ({
                                                        [`${fontSizes[size]}`]: size === 'normal',
                                                        [`${fontSizes[size]}`]: size === 'small',
                                                    })}
-                                                   value={value || 0}
+                                                   value={(value || 0)}
                                                    onChange={({target: {value}}) => {
-                                                       onChange(value.includes('.') ? parseFloat(value) : parseInt(value))
+                                                       onChange(convert(value))
                                                    }}
                                                    onClick={() => {
                                                        inputRef.current?.select()
@@ -166,32 +174,34 @@ export const NumberInput: FC<NumberInputProps> = ({
                     {type === 'percentage' && <span>%</span>}
                     {labels?.inputRight}
                 </div>
-                {!isCustomRender && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                                         className={classNames('p-[2px] bg-gray-200 bg-opacity-40 rounded-full', {
-                                             'min-w-4 min-h-4 max-w-4 max-h-4': size === 'normal',
-                                             'min-w-[14px] min-h-[14px] max-w-[14px] max-h-[14px]': size === 'small',
-                                         })}
-                                         onMouseDownCapture={() => {
-                                             // we need to overhaul it here.
-                                             // so first
-                                             /**
-                                              * 1 - add a settimeout listener, to only trigger this after about 150ms
-                                              * 2- then check if after that its still pressed, if so, start the autp-icnrease
-                                              * 3- if not, that means it was a simple clieck, so abandon it.
-                                              *
-                                              */
-                                             // lets ignore it for now as it is clashing with regular clicks
-                                             //setPressed('increase')
-                                             increaseOrDecrease('increase')()
-                                         }}
-                                         onMouseUpCapture={() => setPressed(null)}>
-                    <path fillRule="evenodd"
-                          d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z"
-                          clipRule="evenodd"/>
-                </svg>}
+                {!isCustomRender &&
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                         className={classNames('p-[2px] bg-gray-200 bg-opacity-40 rounded-full active:scale-[.80] transition-all duration-75 hover:cursor-pointer', {
+                             'min-w-4 min-h-4 max-w-4 max-h-4': size === 'normal',
+                             'min-w-[14px] min-h-[14px] max-w-[14px] max-h-[14px]': size === 'small',
+                         })}
+                         onMouseDownCapture={() => {
+                             // we need to overhaul it here.
+                             // so first
+                             /**
+                              * 1 - add a settimeout listener, to only trigger this after about 150ms
+                              * 2- then check if after that its still pressed, if so, start the autp-icnrease
+                              * 3- if not, that means it was a simple clieck, so abandon it.
+                              *
+                              */
+                             // lets ignore it for now as it is clashing with regular clicks
+                             //setPressed('increase')
+                             increaseOrDecrease('increase')()
+                         }}
+                         onMouseUpCapture={() => setPressed(null)}>
+                        <path fillRule="evenodd"
+                              d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z"
+                              clipRule="evenodd"/>
+                    </svg>}
+                {labels?.inputRightOutside}
             </div>
             {labels?.bottom && <p className="text-gray-500">{labels.bottom}</p>}
         </div>
         {labels?.afterSymbol}
-    </>
+    </>;
 }

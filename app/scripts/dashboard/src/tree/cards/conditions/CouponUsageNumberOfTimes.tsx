@@ -1,16 +1,18 @@
-import {__, CouponsPlus } from "../../../globals"
-import {ComponentMeta, getComponentMetaData} from "../../ComponentsMeta"
-import { FieldType } from "../../fields"
-import { iconWithClassName } from "../../IconWithClassName"
-import { AmountValidatorOptions } from "../filterinterfaces"
-import {NumberProps} from "../../fields/Number";
+import {__, CouponsPlus} from "../../../globals"
+import {ComponentMeta} from "../../ComponentsMeta"
+import {FieldType} from "../../fields"
+import {iconWithClassName} from "../../IconWithClassName"
+import {AmountValidatorOptions} from "../filterinterfaces"
 import {CardRenderer, CardRendererContext} from "../../CardRenderers";
-import { usingTestableOptions } from "../CardHelpers"
-import { getCardComponentData } from "../../cards"
-import {getWithCurrency} from "../../fields/Currency";
-import {MultiSelectProps} from "../../fields/MultiSelect";
+import {usingTestableOptions} from "../CardHelpers"
+import {getCardComponentData} from "../../cards"
 import {MultiSelectSearchProps} from "../../fields/MultiSelectSearch";
-import { findKey } from "lodash";
+import {findKey} from "lodash";
+import {ComponentCategory} from "../../components";
+import {RowOptions} from "../Fields/RowOptions";
+import {NumberProps} from "../../fields/Number";
+import React from "react";
+import {request} from "../../Color";
 
 export type CouponUsageNumberOfTimesOptions = AmountValidatorOptions & {
     interval: 'alltime' | 'everyday' | 'everyweek' | 'everymonth' | 'everyyear'
@@ -20,6 +22,7 @@ const type = CouponsPlus?.components?.conditions?.CouponUsageNumberOfTimes?.type
 export const CouponUsageNumberOfTimesMeta: ComponentMeta = {
     id: type,
     type: 'conditions',
+    category: ComponentCategory.Coupon,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -34,15 +37,20 @@ export const CouponUsageNumberOfTimesMeta: ComponentMeta = {
     }),
     fieldsMap: [
         [
-            {id: 'quantity', renderType: FieldType.Number, /*fieldProps: {} as NumberProps*/},
-        ],
-        [
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto',
+                direction: "vertical",
+                gap: 12
+            }),
+            {id: 'quantity', renderType: FieldType.Number, fieldProps: {border: false, labels: {top: 'Maximum', input: {inputRightOutside: <span
+                                className="inline-flex pl-1 text-gray-300 text-3x !font-normal ">{__('Uses')}</span>
+                        }}, showSingleOption: false} as NumberProps},
             {
                 id: 'interval',
                 renderType: FieldType.Select,
                 fieldOptions: {optionsKey: '_allowed', centered: true},
                 fieldProps: {size: 'small', style: 'gray', width: 'auto'} as MultiSelectSearchProps<any>,
-                wrap: fieldToRender => <div className="w-full flex justify-center">{fieldToRender}</div>
             }
         ],
     ]
@@ -60,16 +68,24 @@ export const CouponUsageNumberOfTimesRenderer: CardRenderer<CouponUsageNumberOfT
 
         return undefined
     }),
-    ComputedValue: usingTestableOptions<CouponUsageNumberOfTimesOptions>(({interval, quantity: {amount, type, range}}, {context}) => {
+    ComputedValue: usingTestableOptions<CouponUsageNumberOfTimesOptions>(({interval, quantity: {amount, type, range}}, {context, color}) => {
         if (context === 'tier-base') {
             return getCardComponentData('condition', type).name
         }
 
         const metaData = CouponsPlus.components.conditions[CouponUsageNumberOfTimesMeta.id]
-        const intervalLabel = findKey(metaData.fields.interval.meta._allowed, (value) => value === interval)
+        const intervalLabel = findKey(metaData.fields.interval.meta._allowed, (value) => value === interval) as CouponUsageNumberOfTimesOptions['interval']
 
-        return <div className="flex items-center space-x-1">
-            <span>{amount}</span> <span>{intervalLabel}</span>
-        </div>
+        return <div className="flex flex-row items-center gap-2">
+            <div className="flex items-center gap-1">
+                <span>{amount}</span> <span className={"opacity-80"}>{__('uses')}</span>
+            </div>
+            {interval !== 'alltime' && <div className={`flex items-center gap-1 text-smaller-1 ${request(color,).text(90)}`}>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="min-w-3 min-h-3 max-w-3 max-h-3">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                <span className="">{intervalLabel}</span>
+            </div>}
+        </div>;
     }),
 }

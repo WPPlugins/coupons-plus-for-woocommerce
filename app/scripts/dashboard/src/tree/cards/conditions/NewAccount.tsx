@@ -1,14 +1,13 @@
 import {__, CouponsPlus} from "../../../globals"
 import {ComponentMeta} from "../../ComponentsMeta"
 import {iconWithClassName} from "../../IconWithClassName"
-import {CardRenderer, CardRendererContext} from "../../CardRenderers";
+import {CardRenderer} from "../../CardRenderers";
 import {usingTestableOptions} from "../CardHelpers"
 import {ComponentCategory} from "../../components";
 import {FieldType} from "../../fields";
 import {MultiSelectSearchProps} from "../../fields/MultiSelectSearch";
-import {CalendarProps} from "../../fields/Calendar";
 import {NumberProps} from "../../fields/Number";
-import dayjs from "dayjs";
+import {RowOptions} from "../Fields/RowOptions";
 
 export type NewAccountOptions = {
     value: number,
@@ -22,6 +21,7 @@ export const NewAccountMeta: ComponentMeta = {
     id: type,
     type: 'conditions',
     category: ComponentCategory.Account,
+    priority: 3,
     fieldsTitlePrefix: false,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
@@ -40,23 +40,30 @@ export const NewAccountMeta: ComponentMeta = {
     }),
     // @ts-ignore
     fieldsMap: ({options: {type}}: Partial<{ options: NewAccountOptions }>) => [
-        ...([
-            [{
+        [
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto',
+                direction: "vertical"
+            }),
+            {
                 id: 'value',
                 renderType: FieldType.Number,
-                fieldProps: {hasAmountStructure: false} as NumberProps
-            }],
-            [{
+                fieldProps: {hasAmountStructure: false, border: false} as NumberProps
+            },
+            {
                 id: 'unit',
                 renderType: FieldType.Select,
                 fieldOptions: {/*optionsKey: '_allowed',*/ centered: true},
                 fieldProps: {size: 'small', style: 'gray', width: 'auto'} as MultiSelectSearchProps<any>,
-            }],
+            },
+        ],
+        [
             [{
                 id: 'allowGuests',
                 renderType: FieldType.BooleanTab,
             }]
-        ]),
+        ],
     ]
 }
 

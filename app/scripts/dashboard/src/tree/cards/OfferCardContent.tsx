@@ -10,17 +10,18 @@ import {withDecodedEntities} from "../../helpers";
 
 export type OfferCardContentProps = {
     color: Color,
-    offer: OfferData
+    offer: OfferData,
+    title?: string
 }
 
-export const OfferCardContent: FC<OfferCardContentProps & PropsWithChildren> = ({color, offer, children}) => {
+export const OfferCardContent: FC<OfferCardContentProps & PropsWithChildren> = ({color, offer, children, title}) => {
     const cardData = getCardComponentData('offer', offer.type)
 
     return <div className="space-y-1">
         <CardItemSecondaryValue color={{
             color,
             tint: (color) => color.text(20)
-        }}>{withDecodedEntities(cardData).name}</CardItemSecondaryValue>
+        }}>{title || withDecodedEntities(cardData).name}</CardItemSecondaryValue>
         <div className={`${color.text(10)} flex items-center`}>
             <div
                 className={classNames("flex items-center text-3x font-semibold subpixel-antialiased leading-5 whitespace-nowrap", {

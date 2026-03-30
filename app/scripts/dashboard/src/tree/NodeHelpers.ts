@@ -3,12 +3,13 @@ import {TestableCompositeData, TestableCompositeDataWithChildren, TestableData} 
 import {NestedTestableNodeData} from "./InMemoryTestableNode";
 import {cloneDeep} from "lodash";
 import {NestedBranchData} from "./MemoryBranchNode";
+import {isNonContextTestableGroupType, TestableGroupTypeId} from "./testableGroupTypes";
 
 type TestableIdTypes = 'testable.group' | 'testable.context' | 'testable' | 'testable.partial'
 export const getIdTypeForTestable = (type: TestableCompositeData['type'] | undefined | TestableData['type']): TestableIdTypes => {
-    if (type === 'AND' || type === 'OR' || type === 'ANDOR') {
+    if (isNonContextTestableGroupType(type)) {
         return 'testable.group';
-    } else if (type === 'context') {
+    } else if (type === TestableGroupTypeId.CONTEXT) {
         return 'testable.context';
     } else if (typeof type === 'undefined') {
         return 'testable.partial';
@@ -78,7 +79,7 @@ export const removeIds = <Data extends Record<any, any> = Record<any, any>>(nest
  *
  * New objects are created, the references in the returned object are not the same as the input object
  */
-export const wrapTestablesInDefaultGroup = (testables: (TestableData | Omit<TestableData, 'id'>)[], mode: TestableCompositeData['mode'] = 'filter', type: TestableCompositeData['type'] = 'AND'): NestedTestableNodeData => {
+export const wrapTestablesInDefaultGroup = (testables: (TestableData | Omit<TestableData, 'id'>)[], mode: TestableCompositeData['mode'] = 'filter', type: TestableCompositeData['type'] = TestableGroupTypeId.AND): NestedTestableNodeData => {
     // we need a way to figure out the mode based on the testables. For now though, let's just ask the caller
     return {
         id: generateIdForType('testable.group'),
@@ -91,7 +92,7 @@ export const wrapTestablesInDefaultGroup = (testables: (TestableData | Omit<Test
 }
 export const wrapTestablesInContext = (testables: (TestableData | Omit<TestableData, 'id'>)[], mode: TestableCompositeData['mode'] = 'filter') => ({
     id: generateIdForType('testable.context'),
-    type: 'context',
+    type: TestableGroupTypeId.CONTEXT,
     mode,
     children: cloneDeep(testables.map(addIdToComponent)) as TestableData[]
 })

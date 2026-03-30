@@ -11,24 +11,25 @@ import {request} from "./tree/Color";
 import {__, CouponsPlus} from "./globals";
 import {EmulatedButton} from "./tree/EmulatedButton";
 import {useOpenTestablesPopupWindow} from "./tree/useOpenTestablesPopupWindow";
-import {useOpenPopupsCount} from "./tree/hooks";
+import {getOpenPopupsCount} from "./tree/hooks";
 import {cloneDeep, merge} from "lodash";
 import {getPopupStackDimensionCalculators} from "./tree/ulitilies";
 import {getOffersPopupWindowContext} from "./OffersBranch";
 import {incompatibleOffersFromInsideTiers} from "./tree/actions/SelectOffersNew";
 import {NonImplementedMessage} from "./tree/actions/NonImplementedMessage";
-import {PopupWindowStateContext, TreeContextData} from "./tree/atoms";
+import {PopupWindowStateContext, ProUpgradePopupWindowIsOpen, TreeContextData} from "./tree/atoms";
 import {ComponentMeta, getComponentMeta, getComponentMetaData} from "./tree/ComponentsMeta";
 import {generateIdForType} from "./tree/NodeHelpers";
 import {equals, TierType} from "./tree/tiers";
 import {AmountValidatorOptions} from "./tree/cards/filterinterfaces";
 import {pickByPaths} from "./tree/actions/SelectTierNew";
 import {Button} from "./tree/cards/Button";
-import {SuggestedWrapper} from "./tree/SuggestedWrapper";
+import {SuggestedArrow} from "./tree/SuggestedArrow";
 import {useSuggestedScopeForTestableId} from "./tree/getSuggestedScopeForTestable";
 import {ComponentCategory} from "./tree/components";
-import {LeftFloatingMarker} from "./tree/LeftFloatingMarker";
+import {FloatingMarker} from "./tree/FloatingMarker";
 import {DiscountMeta} from "./tree/cards/Discount";
+import {useSetAtom} from "jotai";
 
 export type SelectActionSplitNodeData = RenderedNodeDataInBranch & {
     renderedNodeType: 'action-split',
@@ -133,11 +134,11 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
     const isInsideBranch = branch?.isInsideAnotherBranch();
 
     const openTestablesPopup = useOpenTestablesPopupWindow()
-/*
+    const setIsProUpgradePopupOpen = useSetAtom(ProUpgradePopupWindowIsOpen)
+    /*
     const openExamplesPopup = useOpenExamplesPopupWindow()
 */
     const addBranchOffer = useNodesStore(store => store.addBranchOffer)
-    const popupsCount = useOpenPopupsCount()
 
     const splitContainerRef = useRef<HTMLDivElement | null>(null);
     const offerButtonRef = useRef<HTMLDivElement | null>(null);
@@ -165,7 +166,7 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
             context: merge(
                 {
 
-                    data: getPopupStackDimensionCalculators( popupsCount)
+                    data: getPopupStackDimensionCalculators( getOpenPopupsCount())
                 },
                 {
                     data: {
@@ -258,9 +259,11 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
         }
 
         if (tierIsNotImplemented) {
-            return <div className="max-w-100">
-                <NonImplementedMessage />
-            </div>
+            setIsProUpgradePopupOpen({
+                isOpen: true,
+                title: __('Create Bulk and Tiered Offers with Pro'),
+            })
+            return
         }
         //const addBranchOffer = useNodesStore(store => store.addBranchOffer)
         // @ts-ignore
@@ -278,7 +281,7 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
                     title: __('What will the tiers be based on?'),
                     description: '',
                 },
-                ...getPopupStackDimensionCalculators(popupsCount)
+                ...getPopupStackDimensionCalculators(getOpenPopupsCount())
             }
         } as PopupWindowStateContext<TreeContextData>;
 
@@ -409,7 +412,7 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
     // Vertical layout (when NOT inside another branch)
     const verticalSplitContent = (
         <div className="relative flex flex-col items-start pt-8" ref={splitContainerRef}>
-            {suggestedScope === 'bogo' && <LeftFloatingMarker prefix={__('BOGO')} label={__('Get')} />}
+            {suggestedScope === 'bogo' && <FloatingMarker prefix={__('BOGO')} label={__('Get')} />}
             {/* The inverted Y SVG lines that branch out to the two buttons */}
             {splitPaths && (
                 <svg
@@ -480,7 +483,7 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
                         style={buttonAnchorHandleStyle}
                     />
                     <div className="inline-flex flex-col items-start gap-2 w-fit">
-                        <SuggestedWrapper show={['bogo', 'item_discounts', 'cart_discounts'].includes(suggestedScope!)} label={{
+                        <SuggestedArrow show={['bogo', 'item_discounts', 'cart_discounts'].includes(suggestedScope!)} label={{
                             'bogo': __('Add BOGO Offer'),
                             'item_discounts': __('Add Discount Offer'),
                             'cart_discounts': __('Add Discount Offer'),
@@ -491,7 +494,7 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
                                 onClick={handleAddOffer}
                                 color={colors.blue}
                             />
-                        </SuggestedWrapper>
+                        </SuggestedArrow>
                         <p className="max-w-29 text-smaller-1 text-gray-500 leading-[14px]">
                             {getAddOfferDescription(suggestedScope)}
                         </p>
@@ -602,7 +605,7 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
 
     return (
         <motion.div
-            layout={true}
+            layout="position"
             transition={{type: 'spring'}}
             className={classNames({
                 'flex relative items-center': isInsideBranch,

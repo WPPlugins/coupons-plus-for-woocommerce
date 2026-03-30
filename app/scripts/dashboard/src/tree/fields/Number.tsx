@@ -8,6 +8,7 @@ import {__} from "../../globals";
 import {lastChanged, NumberFieldType} from "./LastChanged";
 import {ToolTip} from "../../ToolTip";
 import classNames from "classnames";
+import ReactDOM from "react-dom";
 
 export type NumberProps = Pick<NumberInputProps, 'type' | 'input' | 'size'> & {
     id?: string,
@@ -23,11 +24,13 @@ export type NumberProps = Pick<NumberInputProps, 'type' | 'input' | 'size'> & {
     value: Omit<NumericOptions, 'type'> & { type?: NumericOptions['type'] } | number,
     onChange: (fieldId: string, value: any) => void,
     labels?: {
-        top?: string,
+        top?: string,z
         input?: NumberInputProps['labels'],
         // may add more placements in the future
     },
-    border?: boolean
+    border?: boolean,
+    bottomNoticesPortalRef?: React.MutableRefObject<HTMLDivElement | null>,
+    showSingleOption?: boolean
 }
 
 export const Number: FC<NumberProps> = ({
@@ -40,7 +43,9 @@ export const Number: FC<NumberProps> = ({
                                             input,
                                             size,
                                             hasAmountStructure = true,
-                                            border = true
+                                            border = true,
+                                            bottomNoticesPortalRef,
+                                            showSingleOption = true
                                         }) => {
 
     const options = map(fieldMeta.type?.meta._allowed, (one, two) => ({id: one, value: one, label: two}))
@@ -58,23 +63,27 @@ export const Number: FC<NumberProps> = ({
     }
 
     const selectedType = value.type;
+    const floatingSelector = true;
 
-    return <div className={'flex flex-col space-y-2 items-center'}>
+    return <div className={'relative flex flex-col gap-2 items-center'}>
         {labels?.top && <span className={`text-gray-500 text-base`}>{labels.top}</span>}
-        <div
-            className={classNames('inline-flex flex-col space-y-1 items-center --min-w-36 rounded-1 bg-white bg-opacity-30', {
-                'hover:ring-[4px] hover:ring-gray-150 hover:ring-opacity-40 hover:ring-offset-[1px] ---ring-offset-transparent border-gray-150 border-[2px] py-1 px-1': border === true
-            })}>
-            {fieldMeta.type?.meta._allowed && <MultiSelectSearch size={'small'}
-                                                                 style={options.length > 1? 'gray' : 'transparent-gray'}
+        <div className={classNames('', {
+            'absolute -bottom-1 translate-y-full': floatingSelector
+        })}>
+            {fieldMeta.type?.meta._allowed && (options.length === 1? showSingleOption : true) && <MultiSelectSearch size={'extra-small'}
+                                                                 style={options.length > 1 ? 'gray-lighter' : 'transparent-gray'}
                                                                  options={options}
                                                                  selectedValue={
                                                                      options.find(({id}) => id === selectedType)
                                                                  }
                                                                  onSelectedValue={({id}) => {
                                                                      onChange('type', id)
-                                                                 }}
-            />}
+                                                                 }}></MultiSelectSearch>}
+        </div>
+        <div
+            className={classNames('inline-flex flex-col space-y-1 items-center --min-w-36 rounded-1 --fbg-white bg-opacity-30', {
+                'hover:ring-[4px] hover:ring-gray-150 hover:ring-opacity-40 hover:ring-offset-[1px] ---ring-offset-transparent border-gray-150 border-[2px] py-1 px-1': border === true
+            })}>
             {numberType !== 'range' && <NumberInput numberId={id!}
                                                     fieldType={'amount'}
                                                     value={hasAmountStructure ? value.amount : (value as unknown as number)}
@@ -98,18 +107,20 @@ export const Number: FC<NumberProps> = ({
                 </div>
             </div>}
         </div>
-        {(fieldMeta.type?.meta?.notes?.[selectedType || ''] as unknown as string[]) && (
-            <ToolTip id={'note'} title={findKey(fieldMeta.type?.meta?._allowed || {}, (type, label) => (
-                type === selectedType
-            )) || ''} content={(fieldMeta.type?.meta?.notes?.[selectedType || ''] as unknown as string[])}
-                     style={'light'} width={'full'} animate={false}
-            />
-        )}
-        {(fieldMeta.meta?.notes as unknown as string[]) && fieldMeta.meta?.notes?.map(note => (
-            <ToolTip id={'note'}
-                     content={[note]}
-                     style={'light'} width={'full'} animate={false}
-            />
-        ))}
+        {bottomNoticesPortalRef?.current && ReactDOM.createPortal(<div>
+            {(fieldMeta.type?.meta?.notes?.[selectedType || ''] as unknown as string[]) && (
+                <ToolTip id={'note'} title={findKey(fieldMeta.type?.meta?._allowed || {}, (type, label) => (
+                    type === selectedType
+                )) || ''} content={(fieldMeta.type?.meta?.notes?.[selectedType || ''] as unknown as string[])}
+                         style={'light'} width={'full'} animate={false}
+                />
+            )}
+            {(fieldMeta.meta?.notes as unknown as string[]) && fieldMeta.meta?.notes?.map(note => (
+                <ToolTip id={'note'}
+                         content={[note]}
+                         style={'light'} width={'full'} animate={false}
+                />
+            ))}
+        </div>, bottomNoticesPortalRef?.current)}
     </div>
 };

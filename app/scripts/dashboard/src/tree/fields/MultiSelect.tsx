@@ -11,7 +11,7 @@ export type MultiSelectProps<Option extends SelectOption> = {
     onSelectedValue: (value: Option) => void,
     onRemovedValue: (value: Option) => void,
     SelectStateProps?: MultiSelectStateProps,
-    SelectSearchProps?: Omit<MultiSelectSearchProps<Option>, 'options' | 'selectedValues' | 'onSelectedValue'>,
+    SelectSearchProps?: Omit<MultiSelectSearchProps<Option>, 'options' | 'selectedValues' | 'onSelectedValue' | 'autoFocusTrigger'>,
     stateFirst?: boolean,
 } & ({
     value?: SelectOption['id'][],
@@ -81,11 +81,19 @@ export const MultiSelect = <Option extends SelectOption = SelectOption>({
         },
         [value]
     )
+    const shouldAutoFocusSearch = typeof SelectSearchProps?.autoFocus === 'boolean' ? SelectSearchProps.autoFocus : true
+    const [autoFocusTrigger, triggerAutoFocus] = useReducer((current: number) => current + 1, 0)
 
     const multiSelectState = <MultiSelectState
         {...SelectStateProps || emptyProps}
         values={selectedValues}
-        onRemoveValue={value => onRemovedValue(value)}
+        onRemoveValue={value => {
+            onRemovedValue(value)
+
+            if (shouldAutoFocusSearch) {
+                triggerAutoFocus()
+            }
+        }}
     />;
 
     // only when is local options and has no values selected
@@ -95,11 +103,18 @@ export const MultiSelect = <Option extends SelectOption = SelectOption>({
         {stateFirst && multiSelectState}
         <MultiSelectSearch<Option> {...{
             ...SelectSearchProps || emptyProps,
-            forceMenuToOpen
+            forceMenuToOpen,
+            autoFocusTrigger
         }}
                                    options={options}
-                                   onSelectedValue={value => onSelectedValue(value)}
-                                   selectedValues={selectedValues}
+                                    onSelectedValue={value => {
+                                        onSelectedValue(value)
+
+                                        if (shouldAutoFocusSearch) {
+                                            triggerAutoFocus()
+                                        }
+                                    }}
+                                    selectedValues={selectedValues}
         />
         {!stateFirst && multiSelectState}
     </div>

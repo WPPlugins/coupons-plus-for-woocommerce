@@ -1,15 +1,14 @@
-import React, {FC, ReactNode, useCallback, useMemo, useReducer, useRef, useState} from "react";
+import React, {FC, ReactNode, useContext, useMemo, useRef} from "react";
 import {TabField} from "./tree/fields/TabField";
 import {ComponentRuntimeData, ComponentRuntimeDataWithParentType,} from "./tree/components";
 import {type ComponentMeta, getComponentMeta, getComponentMetaData} from "./tree/ComponentsMeta";
 import {WithLabels} from "./tree/fields/WithLabels";
-import {cloneDeep, get, map, mapValues} from "lodash";
+import {cloneDeep, get, map} from "lodash";
 import {CardType, Note} from "./tree/cards";
 import {ToolTips} from "./tree/fields/ToolTip";
 import {FieldItem, FieldRow, FieldType} from "./tree/fields";
 import {MultiSelect} from "./tree/fields/MultiSelect";
 import {Number} from "./tree/fields/Number";
-import {title} from "process";
 import classNames from "classnames";
 import {Button} from "./tree/cards/Button";
 import {MultiSelectSearch} from "./tree/fields/MultiSelectSearch";
@@ -21,9 +20,11 @@ import dayjs from "dayjs";
 import {__} from "./globals";
 import {ToolTip} from "./ToolTip";
 import {PopupWindowStateContext} from "./tree/atoms";
-import {useTreeNodeTestable} from "./tree/TreeHooks";
 import {getLazyTestables} from "./tree/hooks";
 import {TestableData} from "./tree/store";
+import {RowOptions} from "./tree/cards/Fields/RowOptions";
+import {FieldSection} from "./tree/FieldSection";
+import {SuggestedScopeContext} from "./tree/suggestedScopes";
 
 
 export enum FieldUpdateAction {
@@ -34,12 +35,16 @@ export enum FieldUpdateAction {
     Remove = 'remove',
 }
 
-export type FieldsProps<Value = any, Action = undefined | { action: FieldUpdateAction }> = {
+export type FieldsProps<Value = any, Action = undefined | {
+    action: FieldUpdateAction,
+    merge?: Record<string, any>
+}> = {
     componentRuntimeData: ComponentRuntimeDataWithParentType,
     onUpdate: (componentRuntimeData: ComponentRuntimeData, field: FieldItem, value: Value, action: Action, extraNestedFieldPathRelative?: string) => void,
     notes: Note[],
     setNotes: (notes: Note[]) => void,
-    scope: PopupWindowStateContext<any>['scope']
+    scope: PopupWindowStateContext<any>['scope'],
+    origin?: string | 'testables'
 }
 
 export type UpdateField = <Value = any, Action = {
@@ -68,7 +73,7 @@ export type RenderFieldProps = {
 }
 
 export const FieldRenderer: FC<RenderFieldProps> = ({field, context, extraOptionalStructure = true}) => {
-    return <>{renderField(field, context, extraOptionalStructure)}</>
+    return <>{renderField(field, context, undefined, extraOptionalStructure)}</>
 }
 
 export type SingleFieldRendererProps = FieldsProps & {
@@ -98,6 +103,7 @@ export function useFieldRenderContext(
     const componentMeta = getComponentMeta(parentType, type);
     const cardType = getComponentMetaData(componentMeta)
     const lastNoteAddedOnHover = useRef<Note | null>(null)
+    const bottomNoticesPortalRef = useRef<HTMLDivElement>(null)
 
     const toolTips = useMemo(() => {
         const toolTips = new ToolTips()
@@ -131,9 +137,9 @@ export function useFieldRenderContext(
                 return [];
             }
 
-            return <div className="grid grid-cols-2 gap-x-2 gap-y-5 items-center">
+            return <div className={classNames("grid grid-cols-2 gap-x-2 gap-y-5 items-center")}>
                 {fields.map((field) => {
-                    const renderedField = renderField(field, renderContext, false)
+                    const renderedField = renderField(field, renderContext, undefined, false, bottomNoticesPortalRef)
 
                     return <>
                         <div className="space-y-1">
@@ -164,18 +170,36 @@ export function useFieldRenderContext(
         renderContext.renderFieldRow = renderFieldRow
         renderContext.renderFieldsGrid = renderFieldsGrid
 
-        return (
-            <div className="flex flex-row space-x-1">
-                {fieldRow.map(field => {
-                    if (Array.isArray(field)) {
-                        return <div className={'flex flex-col space-y-2'}>
-                            {field.map(f => renderField(f, renderContext))}
-                        </div>
-                    }
+        const actualFieldRow = fieldRow?.filter?.(field => !(field instanceof RowOptions)) as FieldItem[] || []
+        const fieldRowOptions = fieldRow?.find?.(field => (field instanceof RowOptions)) as RowOptions | undefined
+        const autoWidthCols = fieldRowOptions?.options.colWidth === 'auto'
 
-                    return renderField(field, renderContext)
-                })}
-            </div>
+        if (!actualFieldRow.length) {
+            return
+        }
+
+        return (
+            <>
+                <div className={classNames('flex gap-1', {
+                    'flex-row': fieldRowOptions?.options.direction === 'horizontal',
+                    'flex-col': fieldRowOptions?.options.direction === 'vertical',
+                    'px-6 py-10 bg-gray-250/[.13] rounded-[28px]': fieldRowOptions?.options.type === 'featured',
+                    'justify-center': autoWidthCols
+                })} style={{gap: typeof fieldRowOptions?.options.gap === 'number'? fieldRowOptions?.options.gap : undefined}}>
+                    {actualFieldRow.map(field => {
+                        if (Array.isArray(field)) {
+                            return <div className={classNames('flex flex-col space-y-2', {
+                                'w-full': !autoWidthCols
+                            })}>
+                                {field.map(f => renderField(f, renderContext, undefined, true, bottomNoticesPortalRef))}
+                            </div>
+                        }
+
+                        return renderField(field, renderContext, undefined, !autoWidthCols, bottomNoticesPortalRef)
+                    })}
+                </div>
+                <div ref={bottomNoticesPortalRef} className={'empty:hidden'}></div>
+            </>
         );
     };
 
@@ -197,7 +221,7 @@ export function useFieldRenderContext(
             }
             return <div className="grid grid-cols-2 gap-x-2 gap-y-5 items-center">
                 {fieldsToRender.map((field) => {
-                    const renderedField = renderField(field, context, false)
+                    const renderedField = renderField(field, context, undefined, false, bottomNoticesPortalRef)
                     return <>
                         <div className="space-y-1">
                             <h2 className="text-2x text-gray-650">{field.title}</h2>
@@ -211,7 +235,7 @@ export function useFieldRenderContext(
         },
     }
 
-    return { context, renderFieldRow }
+    return {context, renderFieldRow}
 }
 
 /**
@@ -219,16 +243,17 @@ export function useFieldRenderContext(
  * Use this when you need to render an individual field outside of the Fields component.
  */
 export const SingleFieldRenderer: FC<SingleFieldRendererProps> = ({
-    componentRuntimeData,
-    onUpdate,
-    notes = [],
-    setNotes = () => {},
-    scope,
-    field,
-    extraOptionalStructure = true
-}) => {
-    const { context } = useFieldRenderContext(componentRuntimeData, onUpdate, notes, setNotes, scope)
-    return <>{renderField(field, context, extraOptionalStructure)}</>
+                                                                      componentRuntimeData,
+                                                                      onUpdate,
+                                                                      notes = [],
+                                                                      setNotes = () => {
+                                                                      },
+                                                                      scope,
+                                                                      field,
+                                                                      extraOptionalStructure = true
+                                                                  }) => {
+    const {context} = useFieldRenderContext(componentRuntimeData, onUpdate, notes, setNotes, scope)
+    return <>{renderField(field, context, undefined, extraOptionalStructure)}</>
 }
 
 function getInternalExtraFieldsMap(componentRuntimeData: ComponentRuntimeDataWithParentType, componentMeta: ComponentMeta, cardType: CardType): FieldRow[] {
@@ -240,6 +265,9 @@ function getInternalExtraFieldsMap(componentRuntimeData: ComponentRuntimeDataWit
                 {
                     id: '__BASE__.isRecursive',
                     renderType: FieldType.DualBooleanTab,
+                    fieldOptions: {
+                        direction: 'vertical',
+                    },
                     title: __('How many times can this be applied?'),
                     fieldOptions: {
                         booleanLabels: isRecursiveField?.meta?.booleanLabels
@@ -251,8 +279,10 @@ function getInternalExtraFieldsMap(componentRuntimeData: ComponentRuntimeDataWit
     return []
 }
 
-export const Fields: FC<FieldsProps> = ({componentRuntimeData, onUpdate, notes, setNotes, scope}) => {
+export const Fields: FC<FieldsProps> = ({componentRuntimeData, onUpdate, notes, setNotes, scope, origin}) => {
     let {parentType, type, options} = componentRuntimeData
+    const suggestedScope = useContext(SuggestedScopeContext)
+
     if (scope === 'tier-subchild') {
         /**
          * Tier subchild is always in 'edit' mode so we know we can get its parent from the store
@@ -265,38 +295,32 @@ export const Fields: FC<FieldsProps> = ({componentRuntimeData, onUpdate, notes, 
     }
     const componentMeta = getComponentMeta(parentType, type);
     const cardType = getComponentMetaData(componentMeta)
-    const fieldsMap = ((typeof componentMeta?.fieldsMap === 'function' ? componentMeta.fieldsMap(componentRuntimeData, scope) : componentMeta?.fieldsMap) || []).filter(Boolean)
+    const fieldsMap = ((typeof componentMeta?.fieldsMap === 'function' ? componentMeta.fieldsMap(componentRuntimeData, scope, suggestedScope) : componentMeta?.fieldsMap) || []).filter(Boolean)
+    const fieldsMapLast = ((typeof componentMeta?.fieldsMapLast === 'function' ? componentMeta.fieldsMapLast(componentRuntimeData, scope) : componentMeta?.fieldsMapLast) || []).filter(Boolean)
     const internalExtraFieldsMap = getInternalExtraFieldsMap(componentRuntimeData, componentMeta!, cardType)
-    const clientNotes = typeof componentMeta?.fieldsNotes === 'function'? componentMeta.fieldsNotes(componentRuntimeData, scope) : (componentMeta?.fieldsNotes || [])
+    const clientNotes = typeof componentMeta?.fieldsNotes === 'function' ? componentMeta.fieldsNotes(componentRuntimeData, scope) : (componentMeta?.fieldsNotes || [])
 
-    const { renderFieldRow } = useFieldRenderContext(componentRuntimeData, onUpdate, notes, setNotes, scope)
+    const {renderFieldRow} = useFieldRenderContext(componentRuntimeData, onUpdate, notes, setNotes, scope)
 
     // one p-1 to account for the scaled items on hover (they would be clipped otherwise because of the overflow-y-scroll situation)
-    return <div className="relative space-y-2 w-full overflow-y-scroll p-1">
-        {[...fieldsMap, internalExtraFieldsMap].map(renderFieldRow)}
+    return <div className="flex flex-col gap-6 w-full overflow-y-scroll p-1 pb-5">
+        {[...fieldsMap, internalExtraFieldsMap, ...fieldsMapLast].filter(i => !!i).map(renderFieldRow)}
         {[...(cardType?.notes || []), ...clientNotes]?.map(note => <ToolTip id={'note'}
-                                               title={''}
-                                               content={[note]}
-                                               style={'light'} width={'full'} animate={false}
+                                                                            title={''}
+                                                                            content={[note]}
+                                                                            style={'light'} width={'full'}
+                                                                            animate={false}
         />)}
     </div>
 }
 
 function renderFieldWithTitle(field: FieldItem, fieldToRender: JSX.Element, fieldOptions) {
-    return <div className={classNames('space-y-3 w-full', {
-        '--mt-6 pt-3 border-gray-200': !field.wrap,
-        'border-t-px': typeof fieldOptions?.topBorder !== "boolean" || fieldOptions?.topBorder
-    })}>
-        <div className="space-y-1">
-            <h2 className="text-3x text-gray-650">{field.title}</h2>
-            {field.description &&
-                <p className="text-gray-500 text-smaller-1 leading-[18px]]">{field.description}</p>}
-        </div>
-        <div className="w-full">{fieldToRender}</div>
-    </div>;
+    return <FieldSection title={field.title} description={field.description}>
+        {fieldToRender}
+    </FieldSection>;
 }
 
-export const renderField = (field: FieldItem, context: RenderFieldContext, extraOptionalStructure = true): ReactNode => {
+export const renderField = (field: FieldItem, context: RenderFieldContext, extraOptionalStructure = true, fullWidth: boolean = true, bottomNoticesPortalRef?: React.MutableRefObject<HTMLDivElement | null>): React.ReactNode => {
     const {
         componentRuntimeData,
         fields,
@@ -384,10 +408,10 @@ export const renderField = (field: FieldItem, context: RenderFieldContext, extra
             renderedField =
                 <TabField selectedTabId={selectedTabId}
                           field={field1}
-                          format={isBooleanTab? 'boolean' : fieldOptions?.format}
+                          format={isBooleanTab ? 'boolean' : fieldOptions?.format}
                           multiple={fieldOptions?.multiple}
                           direction={fieldOptions?.direction}
-                          onChange={useCallback(value => {
+                          onChange={value => {
                               if (isBooleanTab) {
                                   value = !optionValue;
                               } else if (useTabValues) {
@@ -402,7 +426,7 @@ export const renderField = (field: FieldItem, context: RenderFieldContext, extra
                               }
 
                               updateField(value)
-                          }, [onUpdate])}
+                          }}
                           onTabHover={value => {
                               const note = getNoteForFieldValue(field.id, value);
                               if (note) {
@@ -438,9 +462,9 @@ export const renderField = (field: FieldItem, context: RenderFieldContext, extra
                           field={{meta: {booleanLabels: dualBooleanLabels}} as any}
                           format={'dualBoolean'}
                           direction={fieldOptions?.direction}
-                          onChange={useCallback(value => {
+                          onChange={value => {
                               updateField(value === 'true')
-                          }, [onUpdate])}
+                          }}
                           onTabHover={value => {
                               const note = getNoteForFieldValue(field.id, value === 'true');
                               if (note) {
@@ -509,6 +533,7 @@ export const renderField = (field: FieldItem, context: RenderFieldContext, extra
                         }
                         labels={numberFieldMeta.meta?.labels}
                         {...(extraFieldProps)}
+                        bottomNoticesPortalRef={bottomNoticesPortalRef}
                 />
             </div>;
             break;
@@ -611,7 +636,7 @@ export const renderField = (field: FieldItem, context: RenderFieldContext, extra
         return renderedField
     }
 
-    let fieldToRender = <WithLabels centered={fieldOptions?.centered}>
+    let fieldToRender = <WithLabels centered={fieldOptions?.centered} fullWidth={fullWidth}>
         {renderedField}
     </WithLabels>;
 

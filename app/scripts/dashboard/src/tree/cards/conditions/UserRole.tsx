@@ -3,7 +3,7 @@ import {ComponentMeta} from "../../ComponentsMeta"
 import {iconWithClassName} from "../../IconWithClassName"
 import {CardRenderer, CardRendererContext} from "../../CardRenderers";
 import {usingTestableOptions} from "../CardHelpers"
-import {findKey, invert} from "lodash";
+import {invert} from "lodash";
 import {ComponentCategory} from "../../components";
 import {inclusionValueValidatorFieldsMap} from "../InclusionValueValidator";
 import {TierType} from "../../tiers";
@@ -18,6 +18,7 @@ export const UserRoleMeta: ComponentMeta = {
     id: type,
     type: 'conditions',
     category: ComponentCategory.Account,
+    priority: 1,
     supportsTiers: true,
     tierFields: ['roles'],
     tierType: TierType.Fixed,

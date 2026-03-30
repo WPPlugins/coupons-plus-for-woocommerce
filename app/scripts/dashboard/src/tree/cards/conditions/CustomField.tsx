@@ -1,10 +1,10 @@
+import {lazy, Suspense} from "react";
 import {FieldType} from "../../fields";
 import {MultiSelectSearchProps} from "../../fields/MultiSelectSearch";
 import {NumberProps} from "../../fields/Number";
 import {AmountValidatorOptions} from "../filterinterfaces";
 import {usingTestableOptions} from "../CardHelpers";
-import {__, CouponsPlus} from "../../../globals";
-import {CheckoutFieldMeta, CheckoutFieldOptions} from "./CheckoutField";
+import {__} from "../../../globals";
 
 export type CustomFieldOptions = {
     name: string, // the html name of the field
@@ -19,16 +19,54 @@ export type CustomFieldOptions = {
     }
 }
 
+const SingleFieldRenderer = lazy(() =>
+    import('../../../Fields').then(module => ({default: module.SingleFieldRenderer}))
+);
+
+function CustomFieldTopRow(props: {
+    componentRuntimeData: any,
+    onUpdate: any,
+    type: CustomFieldOptions['type'],
+}) {
+    return <Suspense fallback={null}>
+        <SingleFieldRenderer
+            componentRuntimeData={props.componentRuntimeData}
+            onUpdate={props.onUpdate}
+            extraOptionalStructure={false}
+            field={{
+                id: 'name',
+                renderType: FieldType.Text,
+                fieldProps: {
+                    name: __('Name'),
+                    emptyMinWidth: 120,
+                    inputRight: props.type === 'text' && <SingleFieldRenderer
+                        componentRuntimeData={props.componentRuntimeData}
+                        onUpdate={props.onUpdate}
+                        extraOptionalStructure={false}
+                        field={{
+                            id: 'comparisonTypes.text.comparisonType',
+                            renderType: FieldType.Select,
+                            fieldOptions: {optionsKey: '_allowed', centered: false},
+                            fieldProps: {size: 'small', style: 'gray', width: 'auto'} as MultiSelectSearchProps<any>,
+                        }}
+                    />
+                }
+            }}
+        />
+    </Suspense>
+}
+
 export const customFieldFieldsMap = ({options: {type}}: {options: CustomFieldOptions}) => [
-    [ {id: 'type', renderType: FieldType.Tab}, ],
+    [{id: 'type', renderType: FieldType.Tab},],
     [
-        {id: 'name', renderType: FieldType.Text},
-        /**
-         * This is horrible, but we are in a hurry so this will have to do for now.
-         */
+        {
+            id: 'name',
+            renderType: FieldType.Custom,
+            fieldProps: (options, onUpdate, {componentRuntimeData}) => ({
+                component: <CustomFieldTopRow componentRuntimeData={componentRuntimeData} onUpdate={onUpdate} type={type}/>
+            }),
+        },
         ...(type === 'text' ? [
-            {id: 'comparisonTypes.text.comparisonType', renderType: FieldType.Select, fieldOptions: {optionsKey: '_allowed', centered: false},
-                fieldProps: {size: 'small', style: 'gray', width: 'auto'} as MultiSelectSearchProps<any>,},
             {id: 'comparisonTypes.text.expectedValue', renderType: FieldType.Text},
         ] : (type === 'number' ? [
             {id: 'comparisonTypes.number.quantity', renderType: FieldType.Number, fieldProps: {} as NumberProps}

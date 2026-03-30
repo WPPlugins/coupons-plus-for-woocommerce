@@ -8,6 +8,7 @@ import {wrapTestablesInDefaultGroup} from "./NodeHelpers";
 import {TestableFormat} from "./testables";
 import {WeeklyScheduleMeta} from "./cards/conditions/WeeklySchedule";
 import {HolidaysMeta} from "./cards/conditions/Holidays";
+import {predatesConditionPalette} from "./predatesPalette";
 
 export type noPredatesProps = {}
 
@@ -17,10 +18,11 @@ export const NoPredates: FC<noPredatesProps> = ({}) => {
     const openConditionsPanel = () => {
         // @ts-ignore
         const context = {
-            id: 'preconditions-new',
-            scope: 'preconditions',
+            id: 'predates-new',
+            scope: 'predates',
             data: {
                 componentType: 'condition',
+                conditionColorPalette: predatesConditionPalette,
                 targetType: 'ghost', // root | testableComposite
                 supportedComponents: [
                     CouponsPlus?.components?.conditions?.Date?.type,
@@ -29,6 +31,7 @@ export const NoPredates: FC<noPredatesProps> = ({}) => {
 
                 ],
                 supportsMultipleComponents: false,
+                showTabs: false,
                 targetId: null, // string id if testableComposite, index if root (eg: 0 for the first root, 1 for the second root, etc)
                 mainWindow: {
                     title: __('Schedule'),
@@ -65,12 +68,12 @@ export const NoPredates: FC<noPredatesProps> = ({}) => {
 
     return <div className="space-y-1 w-full">
         <EmulatedButton onClick={openConditionsPanel}
-                        className={'rounded-1 min-w-50 w-full flex flex-col gap-y-2 bg-gray-600 bg-opacity-[0.50] border-gray-400 border-px ring-[2px] ring-gray-100 ring-opacity-60 ring-offset-1  z-[100000] --h-[98%] p-4 text-gray-100 group hover:bg-opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98]'}
+                        className={'rounded-1 min-w-50 w-full flex flex-col gap-y-2 bg-gray-600 bg-opacity-[0.40] border-gray-400 border-px ring-[2px] ring-gray-100 ring-opacity-60 ring-offset-1  z-[100000] --h-[98%] p-4 text-gray-100 group hover:bg-opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98]'}
                         style={{
                             /*
                                         background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 55%, rgba(0,0,0,0) 100%)',
                             */
-                            backdropFilter: 'blur(1px)',
+                            backdropFilter: 'blur(12px)',
                         }}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-7 min-h-7 max-w-7 max-h-7">
                 <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6Z" clipRule="evenodd" />

@@ -9,6 +9,9 @@ import {usingTestableOptions} from "./CardHelpers";
 import {amountValidatorTierFields, equals, TierType} from "../tiers";
 import {number} from "motion";
 import classNames from "classnames";
+import {RowOptions} from "./Fields/RowOptions";
+import {NumberProps} from "../fields/Number";
+import React from "react";
 
 export enum QuantityType {
     Any = 'any',
@@ -40,14 +43,30 @@ export const QuantityMeta: ComponentMeta = {
                   d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
         </svg>
     },
-    fieldsMap: [
+    fieldsMap: (componentRuntimeData, scope, suggestedScope) => [
         [
             /* edit: this is no longer going to be needed and if you've found this please delete it
                         {id: 'type', renderType: FieldType.Tab}
             */
         ],
         [
-            {id: 'quantity', renderType: FieldType.Number}
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto'
+            }),
+            {
+                id: 'quantity',
+                renderType: FieldType.Number,
+                fieldProps: {
+                    border: false,
+                    labels: {
+                        input: {
+                            inputLeftOutside: suggestedScope === 'bogo' && scope === 'tree-node'? <span
+                                className="inline-flex pl-1 text-gray-300 !font-normal">{__('Buy')}</span> : undefined
+                        }
+                    }
+                } as Partial<NumberProps>
+            }
         ]
     ],
     fieldsNotes: ({options}, scope) => [

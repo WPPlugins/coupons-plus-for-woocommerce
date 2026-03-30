@@ -47,6 +47,7 @@ export const usingOfferOptions = <Options extends (object | false) = {}>(rendere
     return renderer(offerdata.options as Options, parameters, offerdata);
 })
 
+
 // to do: possible changing of the colors
 export const withPrefix = (prefix: string): ComponentMeta['listTitle'] => (preRenderedTitle) => <div className="flex items-center gap-1">
     {/*<span className={'text-smaller-1 px-2 py-1 rounded-5 bg-blue-20 bg-opacity-40 text-blue-shade-200'}>{prefix}</span>*/}

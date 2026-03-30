@@ -17,8 +17,13 @@ import {ComponentRuntimeDataWithParentType} from "./components";
 import {NestedTestableNodeData} from "./InMemoryTestableNode";
 import mitt from "mitt";
 import {useLazyTestables} from "./hooks";
-import {ComponentType, getComponentMetaData} from "./ComponentsMeta";
+import {ComponentType, getComponentMeta, getComponentMetaData} from "./ComponentsMeta";
 import {exporterImporters} from "./export/CustomImportersAndExporters";
+import {
+    isNonContextTestableGroupType,
+    normalizeTestableGroupMode,
+    TestableGroupTypeId
+} from "./testableGroupTypes";
 
 export const useChildrenIds: (parentId: TestableCompositeData['id'] | TestableCompositeDataWithChildren) => (TestableCompositeData['id'] | TestableCompositeData)[] = parentID => {
     return useNodesStore(
@@ -66,13 +71,13 @@ export const useParentId: (id: TestableCompositeData['id']) => TestableComposite
 export const useNodeData: (id: TestableCompositeData['id'] | undefined) => NodeData | undefined = id => useNodesStore(useShallow(findDataForNodeWithoutChildren(id)))
 
 export const testableTypeLabel: (type: TestableCompositeData['type']) => string = type => {
-    switch (type) {
-        case 'AND':
+    switch (normalizeTestableGroupMode(type)) {
+        case TestableGroupTypeId.AND:
             return '+'
-        case 'OR':
-            return __('OR')
-        case 'ANDOR':
+        case TestableGroupTypeId.OR:
             return __('AND/OR')
+        case TestableGroupTypeId.OR_EXCLUSIVE:
+            return __('OR')
     }
 }
 
@@ -198,8 +203,21 @@ export class Testables {
         }
 
         if (!nodeRelations) {
-            // this is a testable not a composite
-            return node
+            const isCompositeNode =
+                typeof (node as TestableCompositeData).mode === 'string'
+                && (
+                    isNonContextTestableGroupType((node as TestableCompositeData).type)
+                    || (node as TestableCompositeData).type === TestableGroupTypeId.CONTEXT
+                )
+
+            if (isCompositeNode) {
+                return cloneDeep({
+                    ...node,
+                    children: []
+                } as TestableCompositeDataWithChildren)
+            }
+
+            return cloneDeep(node)
         }
 
         if (nodeRelations) {
@@ -250,14 +268,14 @@ export class Testables {
         const node = this.getNode(id)
 
         // @ts-ignore
-        return typeof node?.mode == 'string' && !this?.isContext(id);
+        return typeof node?.mode == 'string' && isNonContextTestableGroupType(node?.type);
     }
 
     isContext(id: string): boolean {
         const node = this.getNode(id)
 
         // @ts-ignore
-        return typeof node?.mode == 'string' && node?.type === 'context';
+        return typeof node?.mode == 'string' && node?.type === TestableGroupTypeId.CONTEXT;
     }
 
     isTestable(id: string): boolean {
@@ -376,7 +394,7 @@ export class Testables {
         testableGroupWithChildren.children = testableGroupWithChildren.children.map(contextID => {
             const parentGroupForThisContext = {
                 id: `group-${generate()}`,
-                type: 'AND',
+                type: TestableGroupTypeId.AND,
                 mode: 'filter'
             } as TestableCompositeData
 
@@ -412,7 +430,7 @@ export class Testables {
         // lets add the context to the testables array
         const context = {
             id: `context-${generate()}`,
-            type: 'context',
+            type: TestableGroupTypeId.CONTEXT,
             mode
         } as TestableCompositeData
         // lets add the context to the testable group relations
@@ -421,6 +439,45 @@ export class Testables {
         this.addChildrenRelations([], context.id)
         this.addChildrenRelations([context.id], testableGroupID)
         this.addTestables(testables, context.id)
+    }
+
+    createGroup(
+        parentGroupID?: string,
+        type: TestableCompositeData['type'] = TestableGroupTypeId.AND,
+        mode: TestableCompositeData['mode'] = 'filter',
+        children: TestableCompositeData['id'][] = []
+    ) {
+        const group = {
+            id: `group-${generate()}`,
+            type,
+            mode
+        } as TestableCompositeData
+
+        this.store.testables.push(group)
+        this.addChildrenRelations(children, group.id)
+
+        if (parentGroupID) {
+            this.addChildrenRelations([group.id], parentGroupID)
+        }
+
+        return group
+    }
+
+    wrapChildrenInNewGroup(testableGroupID: string, type?: TestableCompositeData['type']) {
+        const targetGroup = this.getNode(testableGroupID) as TestableCompositeData | undefined
+        const targetGroupRelations = this.getRelationsForNode(testableGroupID)
+
+        if (!targetGroup || !targetGroupRelations) {
+            throw new Error(`Could not wrap children for testable group "${testableGroupID}".`)
+        }
+
+        const wrappedGroup = this.createGroup(undefined, type || targetGroup.type, targetGroup.mode, [
+            ...targetGroupRelations.children,
+        ])
+
+        targetGroupRelations.children = [wrappedGroup.id]
+
+        return wrappedGroup
     }
 
     getNodeIds = (testables: NodeData[]) => {
@@ -569,14 +626,14 @@ export class Testables {
             // no context or testable group id passed, so let's create a new group
             const newGroup = {
                 id: `group-${generate()}`,
-                type: 'AND',
+                type: TestableGroupTypeId.AND,
                 mode
             } as TestableCompositeData
             // we should also create a context, i bet this hasn't been tested has it
             // so lets create a new context
             const newContext = {
                 id: `context-${generate()}`,
-                type: 'context',
+                type: TestableGroupTypeId.CONTEXT,
                 mode
             }
 
@@ -601,6 +658,10 @@ export class Testables {
         if (contextOrTestableGroupIDOrFormat === TestableFormat.Nested) {
             // let's check if children and if so, add them to the state and the relations
             testables.forEach(testable => {
+                if ('mode' in testable) {
+                    this.addChildrenRelations([], testable.id)
+                }
+
                 if (testable.children) {
                     // use performAddTestables to add the children
                     // if the children are another group, then add them using the nested format
@@ -741,6 +802,62 @@ export class Testables {
 
         if (this.getChildren(id).length < 1) {
             this.remove(id)
+            return
+        }
+
+        if (this.isTestableCompositeGroup(id) && !this.isContext(id)) {
+            this.collapseRedundantSingleChildWrappers(id)
+        }
+    }
+
+    private collapseRedundantSingleChildWrappers(groupId: string) {
+        if (!this.getNode(groupId) || !this.isTestableCompositeGroup(groupId) || this.isContext(groupId)) {
+            return
+        }
+
+        let group = this.getNode(groupId) as TestableCompositeData | undefined
+        let groupRelations = this.getRelationsForNode(groupId)
+
+        if (!group || !groupRelations) {
+            return
+        }
+
+        let onlyChild = this.getChildren(groupId)[0]
+
+        while (groupRelations.children.length === 1 && onlyChild && this.isTestableCompositeGroup(onlyChild.id) && !this.isContext(onlyChild.id)) {
+            const childGroup = this.getNode(onlyChild.id) as TestableCompositeData | undefined
+            const childGroupRelations = this.getRelationsForNode(onlyChild.id)
+
+            if (!childGroup || !childGroupRelations) {
+                break
+            }
+
+            group.type = childGroup.type
+            group.mode = childGroup.mode
+            groupRelations.children = [...childGroupRelations.children]
+            this.removeIDS([onlyChild.id])
+
+            group = this.getNode(groupId) as TestableCompositeData | undefined
+            groupRelations = this.getRelationsForNode(groupId)
+
+            if (!group || !groupRelations) {
+                return
+            }
+
+            onlyChild = this.getChildren(groupId)[0]
+        }
+
+        onlyChild = this.getChildren(groupId)[0]
+
+        if (group && onlyChild && this.isContext(onlyChild.id)) {
+            group.type = TestableGroupTypeId.AND
+            group.mode = (onlyChild as TestableCompositeData).mode
+        }
+
+        const parentGroup = this.getParent(groupId)
+
+        if (parentGroup && this.isTestableCompositeGroup(parentGroup.id) && !this.isContext(parentGroup.id)) {
+            this.collapseRedundantSingleChildWrappers(parentGroup.id)
         }
     }
 
@@ -846,8 +963,15 @@ export class Testables {
 
     mergeWithDefaultCardData(testableWithoutChildren: object) {
         if ('parentType' in testableWithoutChildren) {
+            const runtimeData = testableWithoutChildren as { parentType: string, type: string }
+            const componentMeta = getComponentMeta(runtimeData.parentType as ComponentType, runtimeData.type)
+
+            if (!componentMeta) {
+                return testableWithoutChildren
+            }
+
             // its a filter or condition so lets get the default data
-            const cardData = getComponentMetaData([testableWithoutChildren.parentType as ComponentType, testableWithoutChildren.type])
+            const cardData = getComponentMetaData(componentMeta)
 
             testableWithoutChildren = merge({options: cloneDeep(cardData.defaultOptions)}, testableWithoutChildren)
         }

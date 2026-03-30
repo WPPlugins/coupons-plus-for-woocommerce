@@ -111,7 +111,7 @@ export class GroveActions {
         let testablePartialToClone = targetTreeNodeToClone.testableNode.getTestable();
 
         const testableDataToAdd = removeIds<NestedTestableNodeData>(cloneDeep(testablePartialToClone.getNestedData())) as TestablePartial
-        const branchDataToAdd = removeIds(cloneDeep(targetTreeNodeToClone.branchNode.exportData())) as NestedBranchData
+        const branchDataToAdd = removeIds(cloneDeep(targetTreeNodeToClone.branchNode.exportData('clone-tier'))) as NestedBranchData
 
         const cloneStrategyGroups = cloneStrategies(this.stateObjects)
 

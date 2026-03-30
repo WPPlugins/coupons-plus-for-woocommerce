@@ -16,7 +16,6 @@ import classNames from "classnames";
 import {ColorOptionWithCustomTint, request} from "../Color";
 import {colors} from "../Colors";
 import {merge} from "lodash";
-import {FieldType} from "../fields";
 
 const type = CouponsPlus?.components?.filters?.Products?.type;
 export type ProductsOptions = Pick<InclusionValueValidatorOptions, 'inclusionType'> & {
@@ -60,6 +59,9 @@ export const CustomProductsFieldLabel = ({
     size?: 'normal' | 'small',
     showType?: boolean | 'variation'
 } & Partial<ColorOptionWithCustomTint>) => {
+    if (!value) {
+        return __('Could not load product')
+    }
     const {option: {name, type, parent_name, image_url, attributes, typeLabel}} = value;
 
     const nameToUse = type === 'variation' ? parent_name || name : name;
@@ -70,7 +72,7 @@ export const CustomProductsFieldLabel = ({
 
     if (showType) {
         if (type === 'variable') {
-            topExtraLabel = showType !== 'variation' && __('Any Variations')
+            topExtraLabel = /*showType !== 'variation' &&*/ __('Any Variations')
         } else {
             if (isVariation) {
             } else if (showType !== 'variation') {
@@ -86,7 +88,7 @@ export const CustomProductsFieldLabel = ({
                 'w-5 h-5': size === 'small',
             })}/>}
             <span>{label}</span>
-            {topExtraLabel && <span className="text-smaller-1 text-gray-250 font-medium">{topExtraLabel}</span>}
+            {topExtraLabel && <span className="text-smaller-1 opacity-60 font-medium">{topExtraLabel}</span>}
             {attributes?.length && <div className="flex items-center space-x-1">
                 {attributes.map((({name, value}) => (value && <div className="flex flex-col">
                     {false && <span className="text-smaller-3 text-gray-350">{name}:</span>}<span

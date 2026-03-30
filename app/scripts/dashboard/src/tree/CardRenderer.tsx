@@ -1,6 +1,7 @@
-import {CardRenderer, CardRendererParameters} from "./CardRenderers";
+import type {CardRenderer, CardRendererParameters} from "./CardRenderers";
 import {getCardComponentData} from "./cards";
 import {CardItemSecondaryValue} from "./CardItemSecondaryValue";
+import {__} from "../globals";
 import {Color} from "./Color";
 import {CardItemMainValue} from "./CardItemMainValue";
 import {get, isPlainObject} from "lodash";
@@ -15,8 +16,8 @@ export class CardRendererFromCardComponentDataDecorator implements CardRenderer 
     private partialId: string | undefined;
     private localData: object | undefined;
 
-    constructor(cardRenderer: CardRenderer, testableType: ComponentDataType, id: string, partialId?: string, localData?: TestableData | OfferData) {
-        this.cardRenderer = cardRenderer;
+    constructor(cardRenderer: CardRenderer | undefined, testableType: ComponentDataType, id: string, partialId?: string, localData?: TestableData | OfferData) {
+        this.cardRenderer = cardRenderer || this.getUnavailableCardRenderer(localData?.type);
         this.testableType = testableType;
         this.id = id;
         this.partialId = partialId;
@@ -36,11 +37,30 @@ export class CardRendererFromCardComponentDataDecorator implements CardRenderer 
         });
     }
 
+    private getUnavailableCardRenderer(missingType?: string): CardRenderer {
+        return {
+            type: missingType || 'UnavailableComponent',
+            icon: ({className}) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+                    <path fillRule="evenodd"
+                          d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12ZM12 7.5a.75.75 0 0 1 .75.75v4.19a.75.75 0 0 1-1.5 0V8.25A.75.75 0 0 1 12 7.5Zm0 9a.938.938 0 1 0 0-1.876.938.938 0 0 0 0 1.876Z"
+                          clipRule="evenodd"/>
+                </svg>
+            ),
+            AboveComputedValue: () => __('Unavailable component'),
+            ComputedValue: () => missingType || __('Not available'),
+            BelowComputedValue: () => __('This component is currently unavailable.'),
+        }
+    }
+
     get icon() {
-        return this.cardRenderer.icon;
+        return this?.cardRenderer?.icon;
     }
 
     get ComputedValue() {
+        if (!this.cardRenderer.ComputedValue) {
+            return
+        }
         return (parameters: CardRendererParameters) => <CardItemMainValue color={parameters.color}>
             {this.cardRenderer.ComputedValue(this.getCardRendererParameters(parameters))}
         </CardItemMainValue>;
@@ -64,7 +84,7 @@ export class CardRendererFromCardComponentDataDecorator implements CardRenderer 
                     color={parameters.color} {...isObjectLiteral ? givenAboveComputedValue : {}}>
                     {
                         isObjectLiteral && givenAboveComputedValue.label ? givenAboveComputedValue.label :
-                            getCardComponentData(this.testableType, this.cardRenderer.type!).name
+                            getCardComponentData(this.testableType, this.cardRenderer.type!)?.name || __('Unavailable component')
                     }
                 </CardItemSecondaryValue>
 

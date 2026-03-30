@@ -10,6 +10,7 @@ import {OfferCardContent} from "./OfferCardContent";
 import {renderCurrencyValue} from "../fields/helpers";
 import classNames from "classnames";
 import context from "../../Context";
+import {RowOptions} from "./Fields/RowOptions";
 
 
 export type ShippingDiscountOptions = {
@@ -54,14 +55,21 @@ export const ShippingDiscountMeta: ComponentMeta = {
                         }
             */
         ],
-        [{
-            id: 'amount',
-            renderType: FieldType.Number,
-            fieldProps: {
-                hasAmountStructure: false,
-                type: type === 'percentage' ? 'percentage' : 'currency'
-            } as Partial<NumberProps>
-        }]
+        [
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto'
+            }),
+            {
+                id: 'amount',
+                renderType: FieldType.Number,
+                fieldProps: {
+                    hasAmountStructure: false,
+                    type: type === 'percentage' ? 'percentage' : 'currency',
+                    border: false
+                } as Partial<NumberProps>
+            }
+        ]
     ]
 }
 

@@ -18,11 +18,14 @@ import {GroveActions} from "./GroveActions";
 import {Testable} from "./Testable";
 import {NestedTestableNodeData} from "./InMemoryTestableNode";
 import {AppImporter} from "./export/AppImporter";
+import {TestableCompositeGroupType} from "./testableGroupTypes";
+import type {ConditionColorPalette} from "./Colors";
 
 export type TestableCompositeData = {
     id: string,
-    type: 'AND' | 'OR' | 'context' | string,
+    type: TestableCompositeGroupType | string,
     mode: 'filter' | 'test',
+    conditionColorPalette?: ConditionColorPalette,
 }
 
 export type TestableCompositeDataWithChildren = TestableCompositeData & {
@@ -151,7 +154,7 @@ export type NodesStore = {
     createTierBranch: (options: CreateTierBranchOptions) => void,
     removeRenderedNode: (renderedNodeId: RenderedNode['id']) => void;
     updateTree: (modifier: (tree: Tree, testables: Testables) => void) => void,
-//    setRenderedNodes: (renderedNodes: NodesStore['renderedNodes']) => void,
+    setRenderedNodes: (renderedNodes: NodesStore['renderedNodes']) => void,
 }
 
 export type Anchor = {
@@ -2701,9 +2704,10 @@ export const findTestable = <Options = {}>(id: string) => state => state.testabl
 export const findDataForNodeWithoutChildren = id => store => (
     id ? store.testables.find(node => node.id === id) : undefined
 )
+const EMPTY_CHILDREN: readonly string[] = []
 export const findDataForNode = id => store => ({
     data: store.testables.find(node => node.id === id),
-    children: store.testableRelations.find(node => node.id === id)?.children || []
+    children: store.testableRelations.find(node => node.id === id)?.children || EMPTY_CHILDREN
 })
 
 type TestablesToAddReturnType = {

@@ -3,13 +3,11 @@ import {ComponentMeta} from "../../ComponentsMeta"
 import {iconWithClassName} from "../../IconWithClassName"
 import {CardRenderer, CardRendererContext} from "../../CardRenderers";
 import {usingTestableOptions} from "../CardHelpers"
-import {findKey} from "lodash";
 import {ComponentCategory} from "../../components";
 import {inclusionValueValidatorFieldsMap} from "../InclusionValueValidator";
 import {FieldType} from "../../fields";
-import {MultiSelectProps} from "../../fields/MultiSelect";
 import {SelectOption} from "../../fields/MultiSelectSearch";
-import {fieldsCache, fieldsCacheContainer} from "../../FieldsCache";
+import {fieldsCacheContainer} from "../../FieldsCache";
 import {colors} from "../../Colors";
 import React from "react";
 import {CustomProductOptionValue} from "../Products";
@@ -37,7 +35,18 @@ const type = CouponsPlus?.components?.conditions?.Location?.type || 'Location'
 export const LocationMeta: ComponentMeta = {
     id: type,
     type: 'conditions',
-    category: ComponentCategory.Other,
+    relatedSearchTerms: [
+        'place',
+        'area',
+        'zone',
+        'state',
+        'province',
+        'region',
+        'country',
+        'territory',
+    ],
+    category: ComponentCategory.Account,
+    priority: 4,
     supportsTiers: true,
     tierFields: ['areas'],
     tierType: TierType.Fixed,
@@ -95,7 +104,7 @@ export const LocationMeta: ComponentMeta = {
             },
         ],
     ]
-}
+};
 export const LocationRenderer: CardRenderer<LocationOptions> = {
     type,
     icon: LocationMeta.icon!,

@@ -1,14 +1,15 @@
-import {__, CouponsPlus } from "../../../globals"
-import { ComponentMeta } from "../../ComponentsMeta"
-import { FieldType } from "../../fields"
-import { iconWithClassName } from "../../IconWithClassName"
-import { AmountValidatorOptions } from "../filterinterfaces"
+import {__, CouponsPlus} from "../../../globals"
+import {ComponentMeta} from "../../ComponentsMeta"
+import {FieldType} from "../../fields"
+import {iconWithClassName} from "../../IconWithClassName"
+import {AmountValidatorOptions} from "../filterinterfaces"
 import {NumberProps} from "../../fields/Number";
 import {CardRenderer, CardRendererContext} from "../../CardRenderers";
-import { usingTestableOptions } from "../CardHelpers"
-import { getCardComponentData } from "../../cards"
+import {usingTestableOptions} from "../CardHelpers"
+import {getCardComponentData} from "../../cards"
 import {getWithCurrency} from "../../fields/Currency";
 import {ComponentCategory} from "../../components";
+import {RowOptions} from "../Fields/RowOptions";
 
 export type TotalSpendOptions = { amount: AmountValidatorOptions }
 
@@ -33,7 +34,12 @@ export const TotalSpendMeta: ComponentMeta = {
     }),
     fieldsMap: [
         [
-            {id: 'amount.quantity', renderType: FieldType.Number, fieldProps: {type: 'currency'} as NumberProps}
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto',
+                direction: "vertical",
+            }),
+            {id: 'amount.quantity', renderType: FieldType.Number, fieldProps: {type: 'currency', border: false} as NumberProps}
         ]
     ]
 }

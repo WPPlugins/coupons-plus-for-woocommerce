@@ -1,13 +1,13 @@
-import {__, CouponsPlus } from "../../../globals"
-import { ComponentMeta } from "../../ComponentsMeta"
-import { FieldType } from "../../fields"
-import { iconWithClassName } from "../../IconWithClassName"
-import { AmountValidatorOptions } from "../filterinterfaces"
-import {CardRenderer, CardRendererContext} from "../../CardRenderers";
-import { usingTestableOptions } from "../CardHelpers"
-import { getCardComponentData } from "../../cards"
-import {title} from "process";
+import {__, CouponsPlus} from "../../../globals"
+import {ComponentMeta} from "../../ComponentsMeta"
+import {FieldType} from "../../fields"
+import {iconWithClassName} from "../../IconWithClassName"
+import {CardRenderer} from "../../CardRenderers";
+import {usingTestableOptions} from "../CardHelpers"
 import {ComponentCategory} from "../../components";
+import {TabsProps} from "../../fields/tabs";
+import parse from "html-react-parser";
+import {request} from "../../Color";
 
 export type NewCustomerOptions = {
     shouldHavePurchases: 'yes' | 'no',
@@ -22,6 +22,7 @@ export const NewCustomerMeta: ComponentMeta = {
     type: 'conditions',
     fieldsTitlePrefix: false,
     category: ComponentCategory.Account,
+    priority: 2,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -38,7 +39,7 @@ export const NewCustomerMeta: ComponentMeta = {
     }),
     fieldsMap: (condition) =>  [
         [
-            {id: 'shouldHavePurchases', renderType: FieldType.Tab, /*fieldProps: {} as NumberProps*/},
+            {id: 'shouldHavePurchases', renderType: FieldType.Tab, fieldProps: {direction: 'vertical'} as TabsProps /*fieldProps: {} as NumberProps*/},
         ],
 /*
         [
@@ -57,16 +58,16 @@ export const NewCustomerRenderer: CardRenderer<NewCustomerOptions> = {
     prefix: '[Is]*',
     example: __('New customers with no order history or existing customers only'),
     AboveComputedValue: () => false,
-    ComputedValue: usingTestableOptions<NewCustomerOptions>(({shouldHavePurchases, allowGuests}, {context}) => {
+    ComputedValue: usingTestableOptions<NewCustomerOptions>(({shouldHavePurchases, allowGuests}, {context, color}) => {
 
         let purchaseHistory = ''
 
         let restrictedToNewCustomers = shouldHavePurchases !== 'yes';
 
         if (restrictedToNewCustomers) {
-            purchaseHistory = __('New customers with no previous purchases')
+            purchaseHistory = __('[New customers] with no previous purchases')
         } else {
-            purchaseHistory = __('Customers with previous purchases')
+            purchaseHistory = __('[Existing Customers] with previous purchases')
         }
 
         let strictnessLabel = ''
@@ -84,9 +85,9 @@ export const NewCustomerRenderer: CardRenderer<NewCustomerOptions> = {
             }
         }
 
-        return <div className="space-y-1 ">
-            {purchaseHistory}
-            <p className="text-smaller-1">{strictnessLabel}</p>
+        return <div className="space-y-1">
+            <p className="leading-4 text-base" style={{textWrap: 'initial'}}>{parse(purchaseHistory.replace(/\[(.*?)\]/g, `<span class="font-bold ${request(color).text(110)}">$1</span>`))}</p>
+            <p className="text-smaller-1 opacity-80">{strictnessLabel}</p>
         </div>
     }),
 }

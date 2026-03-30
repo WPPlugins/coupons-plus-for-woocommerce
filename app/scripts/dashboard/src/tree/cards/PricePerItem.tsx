@@ -1,4 +1,3 @@
-import {ComponentMeta} from "../ComponentsMeta";
 import React from "react";
 import {iconWithClassName} from "../IconWithClassName";
 import {CardRenderer} from "../CardRenderers";
@@ -8,6 +7,9 @@ import {FieldType} from "../fields";
 import {NumberProps} from "../fields/Number";
 import {OfferCardContent} from "./OfferCardContent";
 import {renderCurrencyValue} from "../fields/helpers";
+import {RowOptions} from "./Fields/RowOptions";
+import {ComponentCategory} from "../components";
+import type {ComponentMeta} from "../ComponentsMeta";
 
 
 export type PricePerItemOptions = {
@@ -18,6 +20,8 @@ export const type = 'PricePerItem'
 export const PricePerItemMeta: ComponentMeta = {
     id: type,
     type: 'offers',
+    category: ComponentCategory.CartItemDiscounts,
+    priority: 3,
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid
@@ -37,11 +41,21 @@ export const PricePerItemMeta: ComponentMeta = {
         </svg>
     }),
     fieldsMap: [
-        [{
-            id: 'amount',
-            renderType: FieldType.Number,
-            fieldProps: {hasAmountStructure: false, type: 'currency'} as Partial<NumberProps>
-        }]
+        [
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto'
+            }),
+            {
+                id: 'amount',
+                renderType: FieldType.Number,
+                fieldProps: {
+                    hasAmountStructure: false,
+                    type: 'currency',
+                    border: false
+                } as Partial<NumberProps>
+            }
+        ]
     ]
 }
 

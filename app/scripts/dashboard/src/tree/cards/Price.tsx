@@ -9,6 +9,7 @@ import {iconWithClassName} from "../IconWithClassName";
 import {NumberProps} from "../fields/Number";
 import {getWithCurrency} from "../fields/Currency";
 import {ComponentCategory} from "../components";
+import {RowOptions} from "./Fields/RowOptions";
 
 export type ItemPriceOptions = AmountValidatorOptions
 
@@ -33,7 +34,11 @@ export const ItemPriceMeta: ComponentMeta = {
     }),
     fieldsMap: [
         [
-            {id: 'quantity', renderType: FieldType.Number, fieldProps: {type: 'currency'} as NumberProps}
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto'
+            }),
+            {id: 'quantity', renderType: FieldType.Number, fieldProps: {type: 'currency', border: false} as NumberProps}
         ]
     ]
 }

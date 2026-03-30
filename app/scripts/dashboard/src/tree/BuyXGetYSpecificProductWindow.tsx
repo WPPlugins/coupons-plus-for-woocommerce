@@ -9,7 +9,6 @@ import {TreeDashboardSection} from "./TreeDashboardSections";
 import {MultiSelect} from "./fields/MultiSelect";
 import {BuyXGetYSpecificProductConfigFields} from "./BuyXGetYSpecificProductConfigFields";
 import {data} from "autoprefixer";
-import {merge} from "lodash";
 import {useOpenPopupsCount} from "./hooks";
 import {getPopupStackDimensionCalculators} from "./ulitilies";
 
@@ -29,6 +28,9 @@ export const BuyXGetYSpecificProductWindow: FC<BuyXGetYSpecificProductWindowProp
     if (isOpen && typeof windowContext?.index !== 'undefined' && typeof windowContext?.data !== 'undefined') {
         mode = 'edit'
     }
+    useEffect(() => {
+        dataRef.current = windowContext?.data || {}
+    }, [windowContext])
 
     {
         return <PopupWindow id="buy-x-get-y-specific-product"
@@ -52,12 +54,14 @@ export const BuyXGetYSpecificProductWindow: FC<BuyXGetYSpecificProductWindowProp
                                                 if (!dataRef?.current?.id) {
                                                     return
                                                 }
+                                                const payload = {
+                                                    ...(windowContext || {}),
+                                                    data: dataRef.current
+                                                }
+                                                // set the data to the get y
+                                                windowContext?.onClose?.('success', payload)
                                                 // so here we'll close the popup
                                                 setWindowContext(null)
-                                                // set the data to the get y
-                                                windowContext?.onClose?.('success', merge(windowContext, {
-                                                    data: dataRef.current
-                                                }))
                                                 // reset the ref
                                                 dataRef.current = {}
                                             },

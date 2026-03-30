@@ -34,12 +34,12 @@ Class AnyProducts extends Filter
                     __('Cart subtotal tiered discounts: $100 or more - 10% OFF. $200 or more - 15% OFF. $300 or more - 20% off.', 'coupons-plus-for-woocommerce'),
                 ]
             ],
-            [
+/*            [
                 'title' => __('Add a product', 'coupons-plus-for-woocommerce'),
                 'content' => [
                     __('Automatically add a FREE Product A when using this coupon', 'coupons-plus-for-woocommerce'),
                 ]
-            ],
+            ]*/
         ]);
     }
 

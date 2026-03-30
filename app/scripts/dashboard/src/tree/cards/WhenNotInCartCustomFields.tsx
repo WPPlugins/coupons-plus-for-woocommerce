@@ -14,7 +14,7 @@ export const WhenNotInCartCustomFields: FC<WhenNotInCartCustomFieldsProps> = ({n
     const openPopup = useSetAtom(BuyXGetYNotInCartNotificationWindowStateAtom)
 
     return <EmulatedButton
-        className="relative flex items-center justify-between rounded-2 border-px border-gray-200 px-4 py-3"
+        className="relative flex items-center justify-between rounded-2 border-px border-gray-200 px-4 py-3 active:scale-[.96] transition-all ease duration-150"
         onClick={() => {
             openPopup({
                 notification: notification!,

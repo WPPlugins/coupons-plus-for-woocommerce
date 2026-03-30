@@ -12,7 +12,7 @@ import {getOffersPopupWindowContext} from "../../OffersBranch";
 import {useBranch} from "../TreeHooks";
 import {BuyXGetXMeta} from "../cards/BuyXGetX";
 import {__} from "../../globals";
-import {useOpenPopupsCount} from "../hooks";
+import {getOpenPopupsCount} from "../hooks";
 import {getPopupStackDimensionCalculators} from "../ulitilies";
 
 
@@ -58,7 +58,6 @@ export const SelectOffersNew: Action = {
                 const openTestablesPopup = useOpenTestablesPopupWindow();
                 const branch = useBranch(targetBranchId)
                 const addBranchOffer = useNodesStore(store => store.addBranchOffer)
-                const popupsCount = useOpenPopupsCount()
 
                 offersTestableisOpen = true
                 // @ts-ignore
@@ -67,7 +66,7 @@ export const SelectOffersNew: Action = {
                     context: merge(
                         {
 
-                            data: getPopupStackDimensionCalculators( popupsCount)
+                            data: getPopupStackDimensionCalculators( getOpenPopupsCount())
                         },
                         getOffersPopupWindowContext([
                             // exclude get x if innside another branch (aka in tiers) bc get x is not supported in tiers currently

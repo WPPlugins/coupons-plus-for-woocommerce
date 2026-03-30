@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useLayoutEffect, useRef} from 'react';
+import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef} from 'react';
 import {
     Background,
     BackgroundVariant,
@@ -58,7 +58,7 @@ import {AdvancedData, BuyXGetYOptions, ProductData} from "./tree/cards/BuyXGetY"
 import {FeaturedProductsOptions} from "./tree/cards/FeaturedProducts";
 import {AnyProductsOptions} from "./tree/cards/AnyProducts";
 import {useAtom} from "jotai/index";
-import {atomsStore, mainReactFlowInstanceAtom, treeEmitterAtom} from "./tree/atoms";
+import {atomsStore, mainReactFlowInstanceAtom, OverlayOpenCompositeAtom, treeEmitterAtom} from "./tree/atoms";
 import mitt from 'mitt'
 import {useAtomValue} from "jotai";
 import {RootTreeAnchor} from "./RootTreeAnchor";
@@ -118,11 +118,7 @@ export const findNodeDomElement = (id: string) => {
     return element;
 }
 
-let changedNodesWithDimensions: NodeChange<RenderedNode>[] = []
-
-const tryToGetDimensions = (id: string) => {
-    return changedNodesWithDimensions.find((node) => node.id === id)?.dimensions;
-}
+let changedDimensionsMap = new Map<string, { width: number; height: number }>()
 
 const emptyDimensions = {width: 0, height: 0};
 export const getDimensions = (id: string): { width: number, height: number } => {
@@ -130,10 +126,9 @@ export const getDimensions = (id: string): { width: number, height: number } => 
         return emptyDimensions;
     }
 
-    const calculatedDimensions = tryToGetDimensions(id);
-
-    if (calculatedDimensions) {
-        return calculatedDimensions;
+    const cached = changedDimensionsMap.get(id);
+    if (cached) {
+        return cached;
     }
 
     return findNodeDomElement(id)?.getBoundingClientRect() || emptyDimensions
@@ -141,7 +136,7 @@ export const getDimensions = (id: string): { width: number, height: number } => 
 
 type RenderableNode = FirstRenderedNodeData | MiddleRenderedNodeData | LastRenderedNodeData;
 
-function calculateNodePosition(targetNode: RenderableNode, sourceNode: RenderedNode | undefined, direction: Direction, getNode: GeneralHelpers['getNode'], options: CalculatePositionOptions): RenderedNode['position'] {
+function calculateNodePosition(targetNode: RenderableNode, sourceNode: RenderedNode | undefined, direction: Direction, getNode: GeneralHelpers['getNode'], options: CalculatePositionOptions): RenderedNode['position'] | undefined {
     if (direction === 'vertical') {
         // vertical needs to have a source node
         return calculateNodePositionVertically(targetNode, sourceNode!, getNode, options as CalculateVerticalPositionOptions);
@@ -228,11 +223,15 @@ const newCalculateTierHeight = (treeNode: TreeNode, getNode: GeneralHelpers['get
     }
 }
 
-const calculateYOfRenderedNode = (nodeId: string): number => {
-    // js take the node's y and the noed's height
-    const node = findNode(nodeId)
+// Positions calculated during the current handleNodesChange pass.
+// Later nodes in the loop read from this so they see up-to-date positions
+// from nodes already processed — single-pass convergence.
+let positionOverrides = new Map<string, { x: number; y: number }>()
 
-    return (node?.position?.y || 0) + (getDimensions(nodeId).height || 0);
+const calculateYOfRenderedNode = (nodeId: string): number => {
+    const node = findNode(nodeId)
+    const y = positionOverrides.get(nodeId)?.y ?? node?.position?.y ?? 0;
+    return y + (getDimensions(nodeId).height || 0);
 }
 const calculateYOfPreviousTier = (previousAnchorNode: RendererNode, getNode: GeneralHelpers['getNode']): number => {
     const previousAnchorTargetNodeFlowData = getNode(previousAnchorNode.getTargetRenderNode()?.getId() as string) as RenderedNodeData
@@ -307,13 +306,8 @@ function calculateNodePositionVertically(targetNode: RendererNodeData & Renderer
 
     const targetDOMElement = findNodeDomElement(targetNode.getId())!;
     if (!targetDOMElement) {
-        // if this is a step anchor, maybe we can get the dom eleement of the previous step anchor becasue this error
-        //happens when adding a new tier
-        console.error('targetDOMElement not found', targetNode.getId())
-        return {
-            x: 0,
-            y: 0
-        }
+        // DOM not ready yet — keep current position to avoid jumping to (0,0)
+        return undefined
     }
     // i figure we should get the parent of the handle element inside the target dom element instead of using the target element itself
     const targetHandleDOMElement = targetDOMElement.querySelector('.react-flow__handle')?.parentElement;
@@ -422,7 +416,8 @@ const findWidthAndPosition = (nodeIdToCheck: string, getNode: GeneralHelpers['ge
         return 0;
     }
 
-    return (getDimensions(nodeIdToCheck).width || 0) + (node?.position?.x || 0);
+    const x = positionOverrides.get(nodeIdToCheck)?.x ?? node?.position?.x ?? 0;
+    return (getDimensions(nodeIdToCheck).width || 0) + x;
 };
 
 function calculateNodePositionHorizontally(targetNode: MiddleRenderedNodeData & RendererNode, sourceNode: RenderedNode | undefined, getNode: GeneralHelpers['getNode'], options?: CalculateHorizontalPositionOptions): RenderedNode['position'] {
@@ -906,7 +901,8 @@ JSON.stringify([{
 const ProductFiltersFlow = () => {
     const renderedNodes = useNodesStore((state => state.renderedNodes))
     const edges = useNodesStore((state => state.edges))
-    const {setRenderedNodes} = useNodesStore()
+    const rootTreeCount = useNodesStore((state => state.grove.length))
+    const setRenderedNodes = useNodesStore(state => state.setRenderedNodes)
     const {getNode, getNodes, updateNode} = useReactFlow();
     const editorContainerRef = useRef<HTMLDivElement>(null)
     const [reactFlowInstance, setReactFlowInstance] = useAtom(mainReactFlowInstanceAtom)
@@ -963,76 +959,77 @@ const ProductFiltersFlow = () => {
         };
     }, [renderedNodes]); // The effect is dependent on the nodes state.
 
-    return (
-        <div ref={editorContainerRef} className="relative w-full h-full">
-            {(renderedNodes.length === 0) ?
-                <Welcome/> : undefined}
-            <ReactFlow
-                nodes={renderedNodes}
-                edges={edges}
-                onInit={newReactFlowInstance => {
-                    // @ts-ignore
-                    if (newReactFlowInstance === reactFlowInstance) {
-                        return
+    const reactFlowInstanceRef = useRef(reactFlowInstance);
+    reactFlowInstanceRef.current = reactFlowInstance;
+
+    const handleInit = useCallback((newReactFlowInstance) => {
+        // @ts-ignore
+        if (newReactFlowInstance === reactFlowInstanceRef.current) {
+            return
+        }
+        // @ts-ignore
+        setReactFlowInstance(newReactFlowInstance)
+    }, [setReactFlowInstance]);
+
+    const handleNodeClick = useCallback(() => {
+        console.log('clicked node')
+    }, []);
+
+    const reactFlowStyle = useMemo(() => ({
+        background: 'rgba(255, 255, 255, 0)',
+    }), []);
+
+    const handleNodesChange = useCallback((changedNodes: NodeChange<RenderedNode>[]) => {
+                    // Skip layout when composite overlay is open — the inline node is frozen
+                    if (atomsStore.get(OverlayOpenCompositeAtom) !== null) {
+                        return;
                     }
 
-                    // @ts-ignore
-                    setReactFlowInstance(newReactFlowInstance)
-                }}
-                fitView={false}
-                className="bg-gray-50"
-                style={{
-                    background: 'rgba(255, 255, 255, 0)',
-                }}
-                nodeTypes={nodeTypes}
-                edgeTypes={edgeTypes}
-                onNodeClick={() => {
-                    console.log('clicked node')
-                }}
-                onNodesChange={((changedNodes) => {
-                    changedNodesWithDimensions = changedNodes
+                    const dimensionChanges = changedNodes.filter(c => c.type === 'dimensions');
+                    const hasStructuralChanges = changedNodes.some(c => c.type === 'remove' || c.type === 'add' || c.type === 'replace')
+
+                    if (dimensionChanges.length === 0 && !hasStructuralChanges) {
+                        // Non-layout changes (selection, etc.) don't affect layout — skip entirely
+                        return;
+                    }
+
+                    // Store ONLY dimension changes for O(1) getDimensions() lookups
+                    changedDimensionsMap = new Map()
+                    for (const c of dimensionChanges) {
+                        if (c.type === 'dimensions' && c.dimensions) {
+                            changedDimensionsMap.set(c.id, c.dimensions)
+                        }
+                    }
                     const renderedNodes = useNodesStore.getState().renderedNodes
-                    const nodes = changedNodes.length === renderedNodes.length ? getNodes() : renderedNodes
+                    const nodes = (hasStructuralChanges || dimensionChanges.length === renderedNodes.length) ? getNodes() : renderedNodes
                     // if this gets updated bellow the REFERENCES should be different, if the references are the same don't update the state
                     let updatedNodes = [...nodes]
                     let updateNodes = false
-                    let nodesToCheck = changedNodes
-                    //const tree = getTree()
                     const grove = getGroveForReading()
-                    // find the smallest index in changed nodes
-                    let smallestIndex: number = -1
 
-                    /**
-                     * Now, this will only work for chnages IN EXISTING NODES!
-                     *
-                     * ADDING OR REMOVING NODES WILL NOT WORK here because they won't have the index in the existing renderednodes!
-                     * */
-                    changedNodes.forEach((changedNode) => {
-                        const renderedNodeIndex = nodes.findIndex(renderedNode => renderedNode.id === changedNode.id)
+                    // O(1) index lookups instead of O(n) findIndex in the inner loop
+                    const nodeIndexMap = new Map<string, number>()
+                    for (let i = 0; i < nodes.length; i++) {
+                        nodeIndexMap.set(nodes[i].id, i)
+                    }
 
-                        if (smallestIndex === -1) {
-                            smallestIndex = renderedNodeIndex
-                        } else if (renderedNodeIndex < smallestIndex) {
-                            smallestIndex = renderedNodeIndex
+                    // Feed-forward: as we calculate positions, store them so subsequent
+                    // nodes see fresh positions instead of stale React Flow state.
+                    // This achieves single-pass convergence (no multi-cycle oscillation).
+                    positionOverrides = new Map()
+                    const getNodeFeedForward: typeof getNode = (id) => {
+                        const node = getNode(id)
+                        const pos = positionOverrides.get(id as string)
+                        if (node && pos) {
+                            return { ...node, position: pos } as typeof node
                         }
-                    })
-
-                    const nodesAfterThisOne = nodes.slice(smallestIndex > 0 ? smallestIndex : 0)
-
-                    nodesToCheck = nodes//nodesAfterThisOne
-                    if (changedNodes.length === 1) {
-
-                        /*const changedNode = getNode(changedNodes[0].id) as RenderedNode | undefined
-
-                        if (changedNode?.data.renderedNodeType === 'root') {
-                            nodesToCheck = nodes
-                        }*/
-
+                        return node
                     }
 
                     const nodesChangedByUs: RenderedNode[] = []
 
-                    nodesToCheck.forEach((changedNode: RenderedNodeData) => {
+                    for (let i = 0; i < nodes.length; i++) {
+                        const changedNode: RenderedNodeData = nodes[i];
                         //const changedNodeNode = grove.get(changedNode.id)
                         let direction: Direction = 'vertical';
                         let options: CalculatePositionOptions | {} = {}
@@ -1116,19 +1113,21 @@ const ProductFiltersFlow = () => {
                                 targetRenderNode,
                                 /*sourceNode as RenderedNode | undefined*/undefined,
                                 direction,
-                                getNode,
+                                getNodeFeedForward,
                                 // @ts-ignore
                                 options
                             );
 
-                            if (!isEqual(changedNode.position, newPosition)) {
+                            if (newPosition && !isEqual(changedNode.position, newPosition)) {
 //                                    if ((newPosition.x < 1 || newPosition.y < 1) === false) {
                                 //if ((newPosition.y < 1) === false) {
                                 if ((newPosition.y >= 0)) {
                                     // by creating a new array reference here we tell our code below that this has changed and needs to be updated
                                     //updatedNodes = [...updatedNodes]
                                     updateNodes = true
-                                    const index = updatedNodes.findIndex(node => node.id === changedNode.id);
+                                    // Feed this position forward so later nodes see it
+                                    positionOverrides.set(changedNode.id, newPosition)
+                                    const index = nodeIndexMap.get(changedNode.id)!;
                                     const updatedNode = {
                                         ...changedNode,
                                         position: newPosition
@@ -1140,12 +1139,57 @@ const ProductFiltersFlow = () => {
                             }
                         }
 
-                    })
+                    }
 
                     if (updateNodes/*nodes !== updatedNodes*/) {
                         setRenderedNodes([...updatedNodes]);
                     }
-                })}
+    }, [getNodes, getNode, setRenderedNodes]);
+
+    const previousRootTreeCountRef = useRef(rootTreeCount)
+    useEffect(() => {
+        const previousRootTreeCount = previousRootTreeCountRef.current
+        previousRootTreeCountRef.current = rootTreeCount
+
+        if (rootTreeCount >= previousRootTreeCount) {
+            return
+        }
+
+        const frameId = requestAnimationFrame(() => {
+            handleNodesChange([{id: '__root-tree-removed__', type: 'remove'} as NodeRemoveChange<RenderedNode>])
+        })
+
+        return () => {
+            cancelAnimationFrame(frameId)
+        }
+    }, [rootTreeCount, handleNodesChange])
+
+    return (
+        <div ref={editorContainerRef} className="relative w-full h-full">
+            {(renderedNodes.length === 0) ?
+                <Welcome/> : undefined}
+            <ReactFlow
+                nodes={renderedNodes}
+                edges={edges}
+                onInit={handleInit}
+                fitView={false}
+                className="bg-gray-50"
+                style={reactFlowStyle}
+                nodeTypes={nodeTypes}
+                edgeTypes={edgeTypes}
+                onNodeClick={handleNodeClick}
+                onNodesChange={handleNodesChange}
+
+                nodesDraggable={false}
+                elementsSelectable={false} // Optional: prevents the blue selection outline
+
+                // 2. Fix the Mac Trackpad / Scroll Wheel behavior
+                panOnScroll={true}
+                panOnScrollSpeed={2.2}     // Fixes the "heavy" feeling
+
+                // 3. Keep the super-smooth Pointer Drag behavior for mouse users
+                panOnDrag={true}           // Lets you left-click-drag to move the canvas
+                selectionOnDrag={false}
             >
                 <Background variant={BackgroundVariant.Cross} gap={28} size={10} style={{opacity: 0.8}}/>
                 <Controls/>

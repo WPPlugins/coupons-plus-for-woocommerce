@@ -10,6 +10,8 @@ import {getCardComponentData} from "../../cards"
 import {getWithCurrency} from "../../fields/Currency";
 import {amountValidatorTierFields, TierType} from "../../tiers";
 import classNames from "classnames";
+import {ComponentCategory} from "../../components";
+import {RowOptions} from "../Fields/RowOptions";
 
 export type CartTotalOptions = AmountValidatorOptions
 
@@ -17,6 +19,7 @@ const type = CouponsPlus?.components?.conditions?.CartTotal?.type || 'CartTotal'
 export const CartTotalMeta: ComponentMeta = {
     id: type,
     type: 'conditions',
+    category: ComponentCategory.Cart,
     supportsTiers: true,
     tierFields: amountValidatorTierFields(),
     tierType: TierType.Numeric,
@@ -39,7 +42,11 @@ export const CartTotalMeta: ComponentMeta = {
     }),
     fieldsMap: [
         [
-            {id: 'quantity', renderType: FieldType.Number, fieldProps: {type: 'currency'} as NumberProps}
+            new RowOptions({
+                type: 'featured',
+                colWidth: 'auto'
+            }),
+            {id: 'quantity', renderType: FieldType.Number, fieldProps: {type: 'currency', border: false} as NumberProps}
         ]
     ]
 }

@@ -63,7 +63,10 @@ export class Offers {
             return undefined;
         };
 
-        return mergeWith({options: cloneDeep(CouponsPlus.components.offers[offerData.type].defaultOptions)}, offerData, customizer);
+        const offerComponentDefinition = CouponsPlus.components.offers[offerData.type]
+            || CouponsPlus?.stubs?.offers?.[offerData.type]
+
+        return mergeWith({options: cloneDeep(offerComponentDefinition?.defaultOptions || {})}, offerData, customizer);
     }
 
 }

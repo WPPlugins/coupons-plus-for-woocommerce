@@ -3,7 +3,7 @@ Contributors: neblabs
 Tags: woocommerce, coupons, bogo, discounts, pricing
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.1.1
+Stable tag: 1.1.2.0
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -47,6 +47,8 @@ We've developed a gorgeous, tree-based engine that allows you to see your coupon
 
 *   **One-Click Importable Presets**
     Need inspiration or want to get started quickly? Browse our library of pre-built coupon presets and import them with a single click.
+
+Translators: UI labels are not yet final and may change in future releases. We may change them at any time to provide a better user experience.
 
 = Coupons+ Services (external) =
 

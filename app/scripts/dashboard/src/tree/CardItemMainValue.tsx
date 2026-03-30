@@ -5,7 +5,7 @@ export type CardItemMainValueProps = ColorOptionWithCustomTint & {
 }
 
 export const CardItemMainValue: FC<CardItemMainValueProps & PropsWithChildren> = ({color, children}) => {
-    return <div className={`text-base leading-5 ${request(color).get('text.dark.primary')}`}>
+    return <div className={`text-base leading-5 ${request(color, 'card-main-value').get('text.dark.primary')}`}>
         {children}
     </div>;
 }

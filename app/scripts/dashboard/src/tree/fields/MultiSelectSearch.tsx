@@ -29,12 +29,14 @@ export type MultiSelectSearchProps<Option extends SelectOption> = {
     onSelectedValue: (value: Option) => void,
     selectedValues?: Option[],
     selectedValue?: MultiSelectSearchProps<Option>['options'] extends RemoteOptions ? Option : Option['id'],
+    autoFocus?: boolean,
+    autoFocusTrigger?: number,
     placeholder?: () => string,
     isSearchable?: boolean,
     openMenuOnClick?: boolean,
     size?: 'large' | 'small' | 'extra-small',
     width?: 'full' | 'auto',
-    style?: 'normal' | 'transparent-gray' | 'gray',
+    style?: 'normal' | 'transparent-gray' | 'gray' | 'gray-lighter',
     showMode?: 'always' | 'focus-only',
     MultiSelectSearchItemProps?: Partial<MultiSelectSearchItemProps>,
     requiredLengthToSearch?: number,
@@ -48,14 +50,53 @@ export type SelectOption<T extends any = string> = {
     label: string,
 }
 
+// Check if the element's center point is visible in the viewport and not clipped by scrollable ancestors
+const isElementVisibleInViewport = (element: HTMLElement | null): boolean => {
+    if (!element || typeof window === 'undefined' || typeof document === 'undefined') {
+        return false
+    }
+
+    const rect = element.getBoundingClientRect()
+    const centerX = (rect.left + rect.right) / 2
+    const centerY = (rect.top + rect.bottom) / 2
+
+    const vw = window.innerWidth || document.documentElement.clientWidth
+    const vh = window.innerHeight || document.documentElement.clientHeight
+
+    if (centerX < 0 || centerX > vw || centerY < 0 || centerY > vh) {
+        return false
+    }
+
+    let current: HTMLElement | null = element.parentElement
+    while (current) {
+        const styles = window.getComputedStyle(current)
+        const clips = ['auto', 'scroll', 'hidden', 'clip', 'overlay']
+        if (clips.includes(styles.overflowY) || clips.includes(styles.overflowX)) {
+            const cr = current.getBoundingClientRect()
+            if (centerX < cr.left || centerX > cr.right || centerY < cr.top || centerY > cr.bottom) {
+                return false
+            }
+        }
+        current = current.parentElement
+    }
+
+    return true
+}
+
+// When multiple MultiSelectSearch instances mount in the same React commit,
+// only the last one should auto-focus (the newest/bottom-most one).
+let pendingMountFocusRef: React.MutableRefObject<any> | null = null
+
 export const MultiSelectSearch = <Option extends SelectOption>({
                                                                    options,
-                                                                   onSelectedValue,
-                                                                   selectedValues,
-                                                                   selectedValue,
-                                                                   placeholder,
-                                                                   isSearchable,
-                                                                   size = 'large',
+                                                                    onSelectedValue,
+                                                                    selectedValues,
+                                                                    selectedValue,
+                                                                    autoFocus,
+                                                                    autoFocusTrigger,
+                                                                    placeholder,
+                                                                    isSearchable,
+                                                                    size = 'large',
                                                                    width = 'full',
                                                                    style = 'normal',
                                                                    MultiSelectSearchItemProps,
@@ -64,10 +105,12 @@ export const MultiSelectSearch = <Option extends SelectOption>({
                                                                    openMenuOnClick,
                                                                    showMode = 'always',
                                                                    forceMenuToOpen
-                                                                }: MultiSelectSearchProps<Option>) => {
+}: MultiSelectSearchProps<Option>) => {
     const [focused, setFocused] = useState(false);
     const [query, setQuery] = useState('');
     const selectRef = useRef<any>(null);
+    const hasFocusedOnMountRef = useRef(false)
+    const previousAutoFocusTriggerRef = useRef<number | undefined>(autoFocusTrigger)
     const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement | null>(null);
 
     useEffect(() => {
@@ -85,8 +128,53 @@ export const MultiSelectSearch = <Option extends SelectOption>({
     }, [options])
 
     const isMulti = Array.isArray(selectedValues)
+    const shouldAutoFocus = typeof autoFocus === 'boolean' ? autoFocus : isMulti
     const searchable = typeof isSearchable === 'undefined' ? (isMulti ? true : false) : isSearchable
     const excludeSelected = ({id}) => Array.isArray(selectedValues) ? !(selectedValues.find(option => option.id.toString() === id.toString())) : (selectedValue as SelectOption | undefined)?.id !== id
+
+        useEffect(() => {
+        if (!shouldAutoFocus) {
+            return
+        }
+
+        const hasTriggerChanged = typeof autoFocusTrigger === 'number' && autoFocusTrigger !== previousAutoFocusTriggerRef.current
+        previousAutoFocusTriggerRef.current = autoFocusTrigger
+
+        if (hasFocusedOnMountRef.current && !hasTriggerChanged) {
+            return
+        }
+        hasFocusedOnMountRef.current = true
+
+        if (hasTriggerChanged) {
+            // Explicit trigger (user selected/removed in THIS instance): focus directly
+            requestAnimationFrame(() => {
+                const focusTarget: HTMLElement | null = selectRef.current?.controlRef ?? selectRef.current?.inputRef ?? null
+                if (!isElementVisibleInViewport(focusTarget)) return
+                selectRef.current?.focus()
+            })
+        } else {
+            // Mount focus: only the last-mounted instance in a batch gets focus.
+            // Retries if not visible yet (e.g. inside animating popup/screen transition).
+            pendingMountFocusRef = selectRef
+            const attemptFocus = (retriesLeft: number) => {
+                if (pendingMountFocusRef !== selectRef) return
+
+                const focusTarget: HTMLElement | null = selectRef.current?.controlRef ?? selectRef.current?.inputRef ?? null
+                if (!isElementVisibleInViewport(focusTarget)) {
+                    if (retriesLeft > 0) {
+                        setTimeout(() => attemptFocus(retriesLeft - 1), 350)
+                    } else {
+                        pendingMountFocusRef = null
+                    }
+                    return
+                }
+
+                pendingMountFocusRef = null
+                selectRef.current?.focus()
+            }
+            requestAnimationFrame(() => attemptFocus(2))
+        }
+    }, [shouldAutoFocus, autoFocusTrigger])
 
     const optionsWithoutSelected = useMemo(
         () => localOptions.filter(excludeSelected),
@@ -208,16 +296,16 @@ export const MultiSelectSearch = <Option extends SelectOption>({
     const onlyASingleOption = Array.isArray(options) && options.length === 1;
 
     const isHidden = showMode === 'focus-only' && !focused;
-    const menuIsOpen = forceMenuToOpen === true ? true : (searchable && !openMenuOnClick ? (query?.length || 0) !== 0 : undefined);
+    const menuIsOpen = (forceMenuToOpen === true && focused) ? true : (searchable && !openMenuOnClick ? (query?.length || 0) !== 0 : undefined);
 
     const SearchLabelPlaceholder = __('Type to search')
+
     return <><SelectOrAsyncSelect
         ref={selectRef}
         {...optionsToPass}
         classNamePrefix="cp-select"
         blurInputOnSelect={false}
         isMulti={isMulti}
-        autoFocus={isMulti}
         onFocus={() => setFocused(true)}
         onBlur={() => {
             setFocused(false)
@@ -232,7 +320,7 @@ export const MultiSelectSearch = <Option extends SelectOption>({
             {placeholder?.() || <span>{SearchLabelPlaceholder}</span>}
             <span>{__('or')}</span>
             <div
-                className="py-[2px] px-[6px] rounded-3 bg-gray-150 bg-opacity-70 text-gray-400 text-smaller-1 flex items-center gap-1">
+                className="py-[2px] px-[6px] rounded-3 bg-gray-150 bg-opacity-70 text-gray-400 text-smaller-1 flex items-center gap-1 hover:cursor-pointer">
                 <span>{__('click to open')}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5"
                      stroke="currentColor" className="h-3 w-3 text-gray-400">
@@ -281,15 +369,17 @@ export const MultiSelectSearch = <Option extends SelectOption>({
             control: ({
                           isFocused,
                           menuIsOpen
-                      }) => classNames('rounded-[24px] caret-gray-400 transition --bg-transparent', {
+                      }) => classNames('rounded-[24px] caret-gray-400 transition --bg-transparent active:scale-[.90] transition-all duration-200 hover:cursor-pointer', {
                 'inline-flex': width === 'auto',
                 '--bg-white bg-gray-100 bg-opacity-60 border-[1px]': style === 'normal',
                 'border-none bg-transparent hover:bg-gray-200 hover:bg-opacity-60 hover:border-none': !menuIsOpen && style === 'transparent-gray',
                 '!bg-gray-200 !bg-opacity-60 border-none': menuIsOpen && style === 'transparent-gray',
                 'border-none bg-gray-200 bg-opacity-60': !menuIsOpen && style === 'transparent-gray',
                 '!bg-gray-200 !bg-opacity-60 border-none --gray': style === 'gray',
-                'px-3 h-14': size === 'large',
-                'px-1 min-h-[auto]': size === 'small',
+                '!bg-gray-150 !bg-opacity-60 border-none --gray': style === 'gray-lighter',
+                'px-3 h-11': size === 'large',
+                'px-1 !min-h-7 h-7': size === 'small' && !searchable,
+                'px-1 min-h-10 h-7': size === 'small' && searchable,
                 'px-[2px] min-h-3': size === 'extra-small',
                 'text-base ': size === 'large' || size === 'small',
                 'text-smaller-1': size === 'extra-small',
@@ -313,7 +403,9 @@ export const MultiSelectSearch = <Option extends SelectOption>({
                 '!bg-transparent': !isFocused,
                 'bg-none': isSelected,
             }),
-            singleValue: (props) => classNames('text-semibold text-gray-700', {
+            singleValue: (props) => classNames('text-semibold', {
+                'text-gray-700': style !== 'gray-lighter',
+                'text-gray-550': style === 'gray-lighter',
                 'text-base': size === 'large',
                 'text-smaller-1': size === 'small' || size === 'extra-small',
                 '!overflow-initial': selectedOptionNoHiddenOverflow,
@@ -390,7 +482,7 @@ function DropdownIndicator(isMulti: boolean, size: "large" | "small" | "extra-sm
 
 function Option(props: any) {
     return (
-        <components.Option {...props}>
+        <components.Option {...props} className={'active:scale-[.97] transition-all duration-75'}>
             <MultiSelectSearchItem data={props.data}
                                    options={props.options ? merge(props.itemOptions, props.options) : props.itemOptions}
                                    isMulti={props.isMulti}

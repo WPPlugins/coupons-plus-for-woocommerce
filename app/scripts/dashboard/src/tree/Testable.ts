@@ -12,6 +12,7 @@ import {
     PreloadedDynamicData,
     PreloadedDynamicValues
 } from "./export/ComponentExporterImporter";
+import {isTestableCompositeGroupType} from "./testableGroupTypes";
 
 export interface TestableInterface<Options extends (object | false) = {}> {
     readonly id: string;
@@ -194,7 +195,7 @@ export class Testable<Options extends (object | false) = {}> implements Testable
     }
 
     isGroup(): boolean {
-        return ['AND', 'OR', 'context'].includes(this.getData()?.type || '')
+        return isTestableCompositeGroupType(this.getData()?.type)
     }
 
     getDynamicValues(): PreloadedDynamicValues[] {

@@ -1,23 +1,29 @@
-import {FC} from "react";
+import {FC, MouseEvent as ReactMouseEvent} from "react";
 import {__} from "../globals";
 import {useHover} from "./hooks";
 import classNames from "classnames";
+import {EmulatedButton} from "./EmulatedButton";
 
 export interface RemoveButtonProps {
     entityID: string,
-    onClick: () => void,
+    onClick: (event: ReactMouseEvent<HTMLButtonElement>) => void,
     onRequestToHighlight?: () => void,
     onRequestToUnHighlight?: () => void,
     show?: boolean,
-    positionX?: 'right-corner' | 'right'
+    positionX?: 'right-corner' | 'right' | 'right-inset',
+    positionY?: 'top' | 'top-inset',
+    showLabel?: boolean
 }
 
-export const RemoveButton: FC<RemoveButtonProps> = ({onClick, entityID, onRequestToHighlight, onRequestToUnHighlight, show, positionX = 'right-corner'}) => {
+export const RemoveButton: FC<RemoveButtonProps> = ({onClick, entityID, onRequestToHighlight, onRequestToUnHighlight, show, positionX = 'right-corner', positionY = 'top', showLabel = true}) => {
     const ref = useHover<HTMLButtonElement>({onMouseEnter: onRequestToHighlight, onMouseLeave: onRequestToUnHighlight})
 
-    return <button ref={ref}
-                   className={classNames('absolute -top-0 -translate-y-full inline-flex items-center flex-shrink-0 justify-center space-x-1 group py-2 px-2 transition-all duration-500', {
+    return <EmulatedButton ref={ref}
+                   className={classNames('absolute inline-flex items-center flex-shrink-0 justify-center space-x-1 group py-2 px-2 transition-all duration-500', {
+                        'top-0 -translate-y-full': positionY === 'top',
+                        'top-0': positionY === 'top-inset',
                         '-right-2': positionX === 'right-corner',
+                        'right-0 -translate-x-full': positionX === 'right-inset',
                         'right-0 translate-x-full': positionX === 'right',
                         'opacity-0': !show,
                         'opacity-100': show
@@ -29,6 +35,7 @@ export const RemoveButton: FC<RemoveButtonProps> = ({onClick, entityID, onReques
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
                     </svg>
                 </div>
-                <span className="absolute left-6 text-smaller-2 group-hover:text-gray-600 flex-1 transition-all duration-500">{__('Remove')}</span>
-           </button>
+        {showLabel && <span
+            className="absolute left-6 text-smaller-2 group-hover:text-gray-600 flex-1 transition-all duration-500">{__('Remove')}</span>}
+           </EmulatedButton>
 }

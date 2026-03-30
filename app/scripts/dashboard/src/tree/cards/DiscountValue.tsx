@@ -1,7 +1,8 @@
-import React, {FC} from "react";
+import React, {FC, ReactNode} from "react";
 import {renderCurrencyValue} from "../fields/helpers";
 import {ProductDiscountOptions} from "./BuyXGetX";
 import classNames from "classnames";
+import {__} from "../../globals";
 
 export type DiscountValueProps = {
     productDiscountOptions: ProductDiscountOptions,
@@ -47,4 +48,25 @@ export const DiscountValue: FC<DiscountValueProps> = ({productDiscountOptions, s
     }
     // amount or fixed-price
     return <span className="font-semibold">{productDiscountOptions.discount.amount}</span>;
+}
+
+export type DiscountValueRendererProps = {
+    productDiscountOptions: ProductDiscountOptions,
+//    size?: 'normal' | 'small'
+}
+
+export const DiscountQuantity: FC<DiscountValueProps> = ({productDiscountOptions: {quantity, qty, qtyType}}): ReactNode => {
+    let value: ReactNode
+
+    if (qtyType === 'simple') {
+        value = quantity;
+    } else {
+        // advanced currently only supports 'anu'
+        value = <div className="flex items-center uppercase gap-1">
+            <span className="">{__('unlimited *').replace('*', '')}</span>
+            <span className="opacity-60">{__('qty')}</span>
+        </div>
+    }
+
+    return <div className={'font-semibold'}>{value}</div>
 }

@@ -12,9 +12,24 @@ export type TextProps = {
     placeholder?: string,
     fullWidth?: boolean,
     autoFocusOnUpdate?: boolean,
+    inputLeft?: ReactNode,
+    inputRight?: ReactNode,
+    emptyMinWidth?: number,
 }
 
-export const Text: FC<TextProps> = ({value, onChange, name, id, type = 'input', placeholder, fullWidth, autoFocusOnUpdate = true}) => {
+export const Text: FC<TextProps> = ({
+    value,
+    onChange,
+    name,
+    id,
+    type = 'input',
+    placeholder,
+    fullWidth,
+    autoFocusOnUpdate = true,
+    inputLeft,
+    inputRight,
+    emptyMinWidth
+}) => {
     const inputRef = useRef<any>(null)
     value = typeof value !== 'string' ? '' : value; // ensure value is a string
     /**
@@ -49,29 +64,32 @@ export const Text: FC<TextProps> = ({value, onChange, name, id, type = 'input', 
     let text: ReactNode;
 
     const ringclass = "focus:!border-gray-400 focus:!ring-[3px] focus:!ring-gray-250 focus:!ring-opacity-40 focus:!ring-offset-2";
+    const hasInnerComponents = typeof inputLeft !== 'undefined' || typeof inputRight !== 'undefined';
+    const minWidthWhenEmpty = !fullWidth && value.length === 0 ? emptyMinWidth : undefined;
     if (type === 'input') {
-        text = <AutosizeInput
+        const input = <AutosizeInput
             ref={inputRef}
             type="text"
             name={name}
             value={value}
-            minWidth={fullWidth ? undefined : 80} // equivalent to min-w-20
+            minWidth={typeof minWidthWhenEmpty !== 'undefined' ? minWidthWhenEmpty : (fullWidth ? undefined : (hasInnerComponents ? undefined : 80))} // equivalent to min-w-20
             maxWidth={fullWidth ? undefined : 400} // prevent excessive growth
             inputStyle={{
-                width: fullWidth ? '100%' : undefined,
-                border: '1px solid rgb(229 231 235)', // border-gray-250 equivalent
-                borderRadius: '10px', // rounded-3 equivalent
+                ...(fullWidth ? {width: '100%'} : {}),
+                border: hasInnerComponents ? 'none' : '1px solid rgb(229 231 235)', // border-gray-250 equivalent
+                borderRadius: hasInnerComponents ? 0 : '10px', // rounded-3 equivalent
                 backgroundColor: 'transparent',
                 fontSize: '14px', // text-base
                 color: 'rgb(55 65 81)', // text-gray-700
-                padding: '8px 12px', // adjust as needed
+                padding: hasInnerComponents ? '8px 0' : '8px 12px',
                 outline: 'none',
                 minHeight: 'auto'
             }}
             className={classNames({
-                'w-full': fullWidth
+                'w-full': fullWidth,
+                'flex-1': fullWidth && hasInnerComponents,
             })}
-            inputClassName={ringclass}
+            inputClassName={hasInnerComponents ? '' : ringclass}
             onChange={event => {
                 lastChanged.id = id
                 lastChanged.fieldType = 'text'
@@ -79,6 +97,18 @@ export const Text: FC<TextProps> = ({value, onChange, name, id, type = 'input', 
             }}
             placeholder={placeholder}
         />
+
+        text = !hasInnerComponents ? input : <div className={classNames(
+            "inline-flex items-center gap-2 rounded-3 border-px border-gray-250 bg-transparent px-3",
+            "focus-within:!border-gray-400 focus-within:!ring-[3px] focus-within:!ring-gray-250 focus-within:!ring-opacity-40 focus-within:!ring-offset-2",
+            {
+                'w-full': fullWidth
+            }
+        )}>
+            {typeof inputLeft !== 'undefined' && <div className="shrink-0">{inputLeft}</div>}
+            {input}
+            {typeof inputRight !== 'undefined' && <div className="shrink-0">{inputRight}</div>}
+        </div>
     } else {
         text = <textarea
             ref={inputRef}

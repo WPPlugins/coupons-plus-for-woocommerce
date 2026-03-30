@@ -31,8 +31,8 @@ export const StepAnchorBranch: FC<NodeProps & {data: StepAnchorData}> = ({id}) =
     const removeTier = useStoreAPI('removeTier');
     const treeNode = useTreeNode(id)
 
-    return <motion.div layout={true} className={'relative flex items-center justify-center rounded-full w-4 h-4 bg-gray-300 hover:bg-gray-200 hover:scale-125 transition' +
-        ' text-gray-700 font-bold text-smaller-3 uppercase group hover:cursor-pointer'} transition={{ duration: 0.5 }} onClick={() => {
+    return <motion.div layout={true} className={'relative flex items-center justify-center rounded-full w-4 h-4 bg-gray-200 hover:bg-gray-200 hover:scale-125 transition' +
+        ' text-gray-500 font-bold text-smaller-3 uppercase group hover:cursor-pointer'} transition={{ duration: 0.5 }} onClick={() => {
             removeTier(id);
     }}>
         <StepAnchorHandles isFirst={treeNode?.getParentBranch()?.isFirstChild(treeNode)!}>

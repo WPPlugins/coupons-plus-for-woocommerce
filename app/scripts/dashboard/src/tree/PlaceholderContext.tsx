@@ -1,6 +1,6 @@
 import React, {FC, useEffect} from "react";
 import {colors} from "./Colors";
-import {CurrentColor} from "./Color";
+import {Color, CurrentColor, request} from "./Color";
 import {Card} from "./Card";
 import {CardItem} from "./CardItem";
 import {__} from "../globals";
@@ -17,7 +17,7 @@ export type PlaceholderContextProps = {
 }
 
 export const PlaceholderContext: FC<PlaceholderContextProps> = ({testableCompositeId}) => {
-    const color = colors.gray
+    const color = colors.purple//colors.gray
     const openTestablePopupWindow = useOpenTestablesPopupWindow();
 
     return <div className={'relative w-[max-content] space-y-2 left-1/2 -translate-x-1/2'} onClick={async () => {
@@ -52,8 +52,27 @@ export const PlaceholderContext: FC<PlaceholderContextProps> = ({testableComposi
         })
 
     }}>
-        <Card color={color}>
-            <CardItem color={color}
+        <Card outerRing={true} outerRingColor={{default: {color, tint: (color, type, context) => color.border(20)}}} color={{
+            color,
+            tint: (color, type, context, path) => {
+                 if (path === 'border.light.primary') {
+                    return (color as Color).border(90)
+                }
+            }
+        }}
+        >
+            <CardItem color={{
+                        color,
+                        tint: (color, type, context, path) => {
+                            if (context === 'icon-background') {
+                                return (color as Color).background(10)
+                            } else if (context === 'icon-color') {
+                                return (color as Color).text(90)
+                            }  else if (context === 'card-background') {
+                                return (color as Color).background(80)
+                            }
+                        }
+                     }}
                       position={'single'}
                       cardRenderer={{
                           icon: ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
@@ -65,14 +84,13 @@ export const PlaceholderContext: FC<PlaceholderContextProps> = ({testableComposi
                           ComputedValue: () => <CardItemMainValue
                               color={{
                                   color,
-                                  tint: (color) => color.text(60)
+                                  tint: (color) => color.text(10)
                               }}
                           >
-                              {__('New Group')}
+                              {__('Add another set')}
                           </CardItemMainValue>,
-                          BelowComputedValue: () => <div className="text-smaller-2  leading-[12px] text-gray-400 -mt-1">
-                              <div>{__('Of Cart Items or')}</div>
-                              <div>{__('Conditions')}</div>
+                          BelowComputedValue: () => <div className={`text-smaller-2  leading-[12px]  -mt-1 max-w-32 ${request(color, 'label.description.text').text(20)}`}>
+                              <div>{__('Different products, brands, more...')}</div>
                           </div>
                       }}
             />

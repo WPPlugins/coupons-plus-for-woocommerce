@@ -4,21 +4,23 @@ namespace CouponsPlus\App\Coupon;
 
 use Throwable;
 use Exception;
+use JsonException;
 use CouponsPlus\App\Offers\OffersSet;
 use CouponsPlus\App\Conditions\ItemsSet;
-use CouponsPlus\App\Coupon\CartContentFingerprint;
 use CouponsPlus\App\Coupon\Tree\Data\AppData;
 use CouponsPlus\App\Coupon\Tree\TestableGroup;
 use CouponsPlus\App\Offers\OffersSetCollection;
 use CouponsPlus\App\Coupon\Abilities\CouponModel;
 use CouponsPlus\App\Coupon\Tree\Data\AppDataLoader;
+use CouponsPlus\App\Coupon\Tree\Data\DataWithSource;
 use CouponsPlus\App\Coupon\Tree\PassThroughTestableGroup;
 use CouponsPlus\App\Coupon\Tree\Finders\GroveOffersDataFinder;
 use CouponsPlus\App\Coupon\Tree\Factories\OfferSetsFromDataFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\MultiOffersBranchNodeVirtualizer;
 use CouponsPlus\App\Coupon\Tree\Finders\ProductionGroveOffersDataFinderFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\ConditionFilterOrOfferFromDataFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\StandaloneProductionTestableGroupFactory;
+
+use const JSON_THROW_ON_ERROR;
 
 class TreeCouponModel implements CouponModel
 {
@@ -45,6 +47,9 @@ class TreeCouponModel implements CouponModel
     /** @var string */
     private string $cachedPreconditionsFingerprint = '';
 
+    /**
+     * @throws JsonException
+     */
     public function __construct(Coupon $coupon)
     {
         $appDataLoader = new AppDataLoader($coupon->getClassic());
@@ -63,19 +68,26 @@ class TreeCouponModel implements CouponModel
         }
         $testableGroupFactory = new StandaloneProductionTestableGroupFactory($coupon->getClassic());
 
-        $this->preconditionsTestableGroup = $this->appData->preconditions->getData()? $testableGroupFactory->create($this->appData->preconditions->getSource()) : new TestableGroup(new PassThroughTestableGroup);
-        $this->predatesTestableGroup = $this->appData->predates->getData()? $testableGroupFactory->create($this->appData->predates->getSource()) : new TestableGroup(new PassThroughTestableGroup);
-    } 
+        $this->preconditionsTestableGroup = $this->appData->preconditions->getData()?
+            $testableGroupFactory->create($this->getOrExclusiveData($this->appData->preconditions)->getSource())
+            :
+            new TestableGroup(new PassThroughTestableGroup);
+
+        $this->predatesTestableGroup = $this->appData->predates->getData()?
+            $testableGroupFactory->create($this->getOrExclusiveData($this->appData->predates)->getSource())
+            :
+            new TestableGroup(new PassThroughTestableGroup);
+    }
 
     public function getModelType(): string
     {
-        return static::TYPE;        
-    } 
+        return static::TYPE;
+    }
 
     public function hasConfigurationContent(): bool
     {
-        return !empty($this->getRawGroveData());                
-    } 
+        return !empty($this->getRawGroveData());
+    }
 
     public function isValid(): bool
     {
@@ -91,7 +103,7 @@ class TreeCouponModel implements CouponModel
         (object) $offers = $this->getOffers();
 
         return $offers->canBeApplied();
-    } 
+    }
 
     /**
      * @return OffersSetCollection|OffersSet
@@ -114,7 +126,7 @@ class TreeCouponModel implements CouponModel
 
         (object) $offerSetsFromDataFactory = new OfferSetsFromDataFactory(
             new ConditionFilterOrOfferFromDataFactory($this->coupon->getClassic())
-        );            
+        );
 
         $this->cachedOffers = $offerSetsFromDataFactory->create($this->findOffersData());
         $this->cachedOffersFingerprint = $currentFingerprint;
@@ -137,8 +149,10 @@ class TreeCouponModel implements CouponModel
 
         $allCartItems = ItemsSet::createFromAllCartItems();
 
-        $this->cachedPreconditionsResult = $this->preconditionsTestableGroup->filterSet($allCartItems)->isValid() &&
-            $this->predatesTestableGroup->filterSet($allCartItems)->isValid();
+        $this->cachedPreconditionsResult = ($this->preconditionsTestableGroup->filterSet($allCartItems)->isValid())
+            &&
+            ($this->predatesTestableGroup->filterSet($allCartItems)->isValid());
+
         $this->cachedPreconditionsFingerprint = $currentFingerprint;
 
         return $this->cachedPreconditionsResult;
@@ -194,5 +208,23 @@ class TreeCouponModel implements CouponModel
         $this->cachedOffersFingerprint = '';
         $this->cachedPreconditionsResult = null;
         $this->cachedPreconditionsFingerprint = '';
+    }
+
+    /**
+     * Legacy this used to be "or" but we've changed it to or inclusive and exclusive. By default, "or" was inclusive, which is the more popular option, so let's change it here explicitly to or exclusive
+     * @param DataWithSource $preconditions
+     * @return DataWithSource
+     * @throws JsonException
+     */
+    private function getOrExclusiveData(DataWithSource $preconditions)
+    {
+        (object) $newData = clone $preconditions->getData();
+
+        $newData->type = 'OR_EXCLUSIVE';
+
+        return new DataWithSource(
+            json_encode($newData, JSON_THROW_ON_ERROR),
+            $newData
+        );
     }
 }

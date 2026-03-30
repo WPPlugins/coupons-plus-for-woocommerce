@@ -19,12 +19,12 @@ import {
     DocumentDimensionsAtom, ExamplesContext, ExamplesPopupWindowStateAtom,
     getDefaultClosedPopupWindowState,
     HorizontalOffsetAtom,
-    leftSidebarWidthAtom,
+    leftSidebarWidthAtom, PopupWindowStateContext,
     rightSidebarWidthAtom,
     SelectActionContext,
     SelectActionPopupWindowStateAtom,
     SelectMenuPopupWindowsAtom,
-    sidebarEdgeOffsetAtom, TestablesPopupWindowsAtom,
+    sidebarEdgeOffsetAtom, TestableGroupModePopupWindowStateAtom, TestablesPopupWindowsAtom, TreeContextData,
     VerticalOffsetAtom
 } from "./atoms";
 import {Testables} from "./testables";
@@ -33,6 +33,10 @@ import {Tree} from "./Tree";
 import {Grove} from "./Grove";
 import {Offers} from "./Offers";
 import {ParentType} from "./components";
+import {useOpenTestablesPopupWindow} from "./useOpenTestablesPopupWindow";
+import {TestablesSaver} from "./TestablesSaver";
+import {suggestedScopes} from "./suggestedScopes";
+import type {ConditionColorPalette} from "./Colors";
 
 export const useHover = <Element extends HTMLElement>({onMouseEnter, onMouseLeave}) => {
     const ref = useRef<Element>(null)
@@ -338,11 +342,127 @@ export const useIsMobile = (): boolean => {
 
 export const useOpenPopupsCount = () => {
     const testablePopUps = useAtomValue(TestablesPopupWindowsAtom)
+    const testableGroupModePopupWindowState = useAtomValue(TestableGroupModePopupWindowStateAtom)
     const [{isOpen: selectIsOpen}] =  useAtom(SelectActionPopupWindowStateAtom)
     const [addNewTreeIsOpen, setIsOpen] = useAtom(AddNewTreePopupWindowIsOpen)
     const [getYProductsWindowContext, ] = useAtom(BuyXGetYSpecificProductWindowStateAtom)
     const [getYNotificationWindowContext, ] = useAtom(BuyXGetYNotInCartNotificationWindowStateAtom)
     const selectMenuPopups = useAtomValue(SelectMenuPopupWindowsAtom)
 
-    return testablePopUps.length + (selectIsOpen ? 1: 0) + (addNewTreeIsOpen? 1 : 0) + (getYProductsWindowContext? 1 : 0) + (getYNotificationWindowContext? 1 : 0) + selectMenuPopups.length
+    return testablePopUps.length
+        + (testableGroupModePopupWindowState.isOpen ? 1 : 0)
+        + (selectIsOpen ? 1: 0)
+        + (addNewTreeIsOpen? 1 : 0)
+        + (getYProductsWindowContext? 1 : 0)
+        + (getYNotificationWindowContext? 1 : 0)
+        + selectMenuPopups.length
+}
+
+/**
+ * Non-reactive version of useOpenPopupsCount. Reads current atom values
+ * without subscribing — safe to call inside event handlers without
+ * causing re-renders of the calling component.
+ */
+export const getOpenPopupsCount = () => {
+    const testablePopUps = atomsStore.get(TestablesPopupWindowsAtom)
+    const testableGroupModePopupWindowState = atomsStore.get(TestableGroupModePopupWindowStateAtom)
+    const {isOpen: selectIsOpen} = atomsStore.get(SelectActionPopupWindowStateAtom)
+    const addNewTreeIsOpen = atomsStore.get(AddNewTreePopupWindowIsOpen)
+    const getYProductsWindowContext = atomsStore.get(BuyXGetYSpecificProductWindowStateAtom)
+    const getYNotificationWindowContext = atomsStore.get(BuyXGetYNotInCartNotificationWindowStateAtom)
+    const selectMenuPopups = atomsStore.get(SelectMenuPopupWindowsAtom)
+
+    return testablePopUps.length
+        + (testableGroupModePopupWindowState.isOpen ? 1 : 0)
+        + (selectIsOpen ? 1: 0)
+        + (addNewTreeIsOpen? 1 : 0)
+        + (getYProductsWindowContext? 1 : 0)
+        + (getYNotificationWindowContext? 1 : 0)
+        + selectMenuPopups.length
+}
+
+export const useOpenEditTestablePopup = ({
+    testableType,
+    supportsMultipleComponents,
+    scope = 'tree-node',
+    supportedComponents,
+    unsupportedComponents,
+    conditionColorPalette,
+    showTabs = false,
+}: {
+    testableType: ComponentDataType,
+    supportsMultipleComponents: boolean,
+    scope?: PopupWindowStateContext<TreeContextData>['scope'],
+    supportedComponents?: string[],
+    unsupportedComponents?: string[],
+    conditionColorPalette?: ConditionColorPalette,
+    showTabs?: boolean,
+}) => {
+    const openTestablePopupWindow = useOpenTestablesPopupWindow();
+
+    return (targetTestableId: string, suggestedScope: typeof suggestedScopes[number]['id']) => {
+
+        // @ts-ignore
+        const context = {
+            id: 'context-edit',
+            scope,
+            data: {
+                componentType: testableType,
+                supportedComponents,
+                conditionColorPalette,
+                targetType: 'testableComposite',
+                supportsMultipleComponents,
+                unsupportedComponents,
+                mode: 'edit',
+                targetId: targetTestableId,
+                showTabs,
+                extraData: {
+                    suggestedScope,
+                }
+            }
+        } as PopupWindowStateContext<TreeContextData>
+
+        openTestablePopupWindow({
+            context,
+            onClose: (data) => {
+                if (data.status !== 'success' || !data.components) {
+                    return
+                }
+                // @ts-ignore
+                const saver = new TestablesSaver(context)
+
+                saver.update(data.components)
+            }
+        });
+    }
+}
+
+export const useOpenEditOfferPopup = (offerId: string) => {
+    const openTestablePopupWindow = useOpenTestablesPopupWindow();
+    const updateOffer = useNodesStore(store => store.updateOffer)
+
+
+    return () => {
+        const context = {
+            id: 'offer-card-edit',
+            scope: 'tree-node',
+            data: {
+                componentType: 'offer',
+                targetType: 'testableComposite',
+                supportsMultipleComponents: false,
+                mode: 'edit',
+                targetId: offerId,
+            }
+        } as PopupWindowStateContext<TreeContextData>
+
+        openTestablePopupWindow({
+            context,
+            onClose: (data) => {
+                const offerToUpdate = data.components?.[0] as unknown as OfferData;
+                if (data.status === 'success' && offerToUpdate) {
+                    updateOffer(offerToUpdate)
+                }
+            }
+        })
+    }
 }

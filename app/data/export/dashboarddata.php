@@ -50,7 +50,7 @@ Class DashboardData
 
         $isLegacy = apply_filters(Env::getWithPrefix('is_legacy_installation'), false);
 
-        return (new Collection([
+        (object) $data = (new Collection([
             'dashboardPreferences' => [
                 'shouldPreload' => [
                     'categories' => $shouldPreloadCategories = $isLegacy,
@@ -402,6 +402,8 @@ Class DashboardData
             ],
             'environment' => Env::settings()->environment
         ]))->merge(apply_filters(Env::getWithPrefix('dashboard_data_extra_export_data'), new Collection([])));
+
+        return $data;
     }
  
     private function loadTreeAppData(int $couponID) : AppData

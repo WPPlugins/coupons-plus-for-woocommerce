@@ -41,12 +41,12 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
     public static function getName() : string
     {
         //return __('Get X (Same product)', 'coupons-plus-for-woocommerce');
-        return __('Same Product', 'coupons-plus-for-woocommerce');
+        return __('Same Products', 'coupons-plus-for-woocommerce');
     }
 
     public static function getDescription() : string
     {
-        return __('Apply the discount to the same type of product as the filtered items.', 'coupons-plus-for-woocommerce');
+        return __('Apply the discount to extra items of the same type of product as the filtered items.', 'coupons-plus-for-woocommerce');
     }
     public static function getNotes(): array
     {
@@ -69,14 +69,14 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
         return new Collection([
             'quantityType' => Types::STRING()->withDefault('fixed')->allowed([
                 __('Fixed Quantity', 'coupons-plus-for-woocommerce') => 'fixed',
-                __('Duplicate Quantity', 'coupons-plus-for-woocommerce') => 'duplicate',
+                __('Duplicate Quantity x2', 'coupons-plus-for-woocommerce') => 'duplicate',
             ])->meta([
-                'alternativeLabels' => [
-                    'fixed' => __('Specific quantity', 'coupons-plus-for-woocommerce'),
-                    'duplicate' => __('Duplicate the eligible items', 'coupons-plus-for-woocommerce'),
-                ],
+/*                'alternativeLabels' => [
+                    'fixed' => __('Classic BOGO mode. Will apply the discount to extra items. If there are extra eligible items in the cart, the discount will be applied to them. Otherwise, extra items will be added to the cart.', 'coupons-plus-for-woocommerce'),
+                ],*/
                 'labelDescriptions' => [
-                    'duplicate' => [__('Will duplicate the eligible items in the cart. For example, if the customer added 1 eligible item, another item will be added. If the customer added 5, another extra 5 items will be automatically added to the cart.', 'coupons-plus-for-woocommerce')],
+                    'duplicate' => [__('Will always duplicate the eligible items in the cart. For example, if the customer added 2 eligible items, 2 extra items will be added to the cart. If the customer added 5, another extra 5 items will be automatically added to the cart. It differs from Fixed Quantity in that Fixed Quantity will attempt to  apply the discount to extra existing items in the cart if available, it will only add them if there are no extra eleigible items in the cart. Duplicate Quantity will always duplicate the items regardless of if there are eligible items in the cart that can be discounted.', 'coupons-plus-for-woocommerce')],
+                    'fixed' => [__('Classic BOGO mode. Will apply the discount to extra items. If there are extra eligible items in the cart, the discount will be applied to them. Otherwise, extra items will be added to the cart.', 'coupons-plus-for-woocommerce')],
                 ],
                 'isPreview' => [
                     'duplicate' => true,
@@ -98,7 +98,7 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
             'missingItemsInCart' => [
                 'mode' => Types::STRING()->withDefault('auto-add')->allowed([
                     __('Automatically add them to the cart', 'coupons-plus-for-woocommerce') => 'auto-add',
-                    __('Manually added by the customer', 'coupons-plus-for-woocommerce') => 'manual-add',
+                    __('Let the customer add them manually', 'coupons-plus-for-woocommerce') => 'manual-add',
                 ]),
             ]
         ]);

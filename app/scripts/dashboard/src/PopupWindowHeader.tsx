@@ -6,6 +6,9 @@ import {render} from "./helpers";
 import classNames from "classnames";
 import {EmulatedButton} from "./tree/EmulatedButton";
 import Tippy from "@tippyjs/react/headless";
+import {ShowMore} from "@re-dev/react-truncate";
+import {Color, ColorWithCustomTint, resolveTint} from "./tree/Color";
+import {colors} from "./tree/Colors";
 
 export type PopupWindowHeaderProps = Omit<ScreenNavigation, 'screenId'> & {
     currentScreenId: number,
@@ -21,7 +24,42 @@ export type PopupWindowHeaderProps = Omit<ScreenNavigation, 'screenId'> & {
     backId?: number,
     showNavigationButtons?: boolean, // default is true,
     centeredContent?: ReactNode,
+    color?: Color | ColorWithCustomTint,
 } & Pick<PopupWindowProps, 'canGoBack'>
+
+const stripHtmlTags = (text: string): string => {
+    return text.replace(/<[^>]*>/g, ' ')
+}
+
+const getTextFromNode = (node: ReactNode): string => {
+    if (node === null || node === undefined || typeof node === 'boolean') {
+        return ''
+    }
+
+    if (typeof node === 'string') {
+        return stripHtmlTags(node)
+    }
+
+    if (typeof node === 'number') {
+        return String(node)
+    }
+
+    return React.Children.toArray(node).map((child) => {
+        if (typeof child === 'string') {
+            return stripHtmlTags(child)
+        }
+
+        if (typeof child === 'number') {
+            return String(child)
+        }
+
+        if (React.isValidElement(child)) {
+            return getTextFromNode(child.props.children)
+        }
+
+        return ''
+    }).join(' ')
+}
 
 export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
     popupId,
@@ -39,9 +77,11 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
     setCurrentScreenId,
     showNavigationButtons = true,
     centeredContent,
+    color,
 }) => {
     const ref = useOnHeight(onHeight)
     const { next } = useNavigationActions(currentScreenId, setCurrentScreenId)
+    const themeColor = color || colors.purple
     let showBackButton = showNavigationButtons
 
     if ((currentScreenId || 1) > 1 && typeof canGoBack === 'function') {
@@ -52,12 +92,13 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
         }
     }
     const renderedTitle = render(title)
-    const renderedDescription = render(description)
+    const resolvedDescription = typeof description === 'function' ? description() : description
+    const normalizedDescription = getTextFromNode(resolvedDescription).replace(/\s+/g, ' ').trim()
 
     const selectedTab = 'config'
 
-    return <header ref={ref} className="w-full flex flex-col gap-4 items-center mb-7">
-        <div className="w-full space-y-4 --bg-purple-tint-10 --bg-opacity-40 --border-px --border-purple-tint-10 --bg-gray-150 --bg-opacity-50 rounded-t-1 --mt-3 -mx-20-- --w-[calc(100%+56px)] --px-6 px-2 border-b-px border-gray-150">
+    return <header ref={ref} className="w-full flex flex-col gap-4 items-center --mb-3">
+        <div className="w-full space-y-1 --bg-purple-tint-10 --bg-opacity-40 --border-px --border-purple-tint-10 --bg-gray-150 --bg-opacity-50 rounded-t-1 --mt-3 -mx-20-- --w-[calc(100%+56px)] --px-6 --px-2 --border-b-px border-gray-150">
             <div className="relative flex justify-between w-full mt-6">
                 <div className={classNames('flex items-center gap-3 px-2 py-1 rounded-1 bg-gray-150 bg-opacity-50', {
                     'invisible pointer-events-none': !showBackButton,
@@ -135,12 +176,15 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                     </EmulatedButton>
                 </div>
             </div>
-            <div className={"flex flex-col gap-6 --bg-gray-150 bg-opacity-50 rounded-2 --px-7 py-5 -mx-5-- "}>
-                {(renderedTitle || renderedDescription) &&
+            <div className={"flex flex-col gap-6 --bg-gray-150 bg-opacity-50 rounded-2 --px-7 pb-5 pt-3 -mx-5-- "}>
+                {(renderedTitle || resolvedDescription) &&
                     <div className="flex flex-col items-start space-y-2 text-start">
                         <div className="relative flex flex-row items-start gap-3 w-full">
                             {icon && <div
-                                className="relative z-10 flex items-center justify-center min-w-8 min-h-8 max-w-8 max-h-8 rounded-3 bg-purple-tint-90 group-hover:rounded-full transition duration-300 hover:scale-[1.08] active:scale-[.98]">
+                                className={classNames(
+                                    'relative z-10 flex items-center justify-center min-w-8 min-h-8 max-w-8 max-h-8 rounded-3 group-hover:rounded-full transition duration-300 hover:scale-[1.08] active:scale-[.98]',
+                                    resolveTint(themeColor, 'popupwindow.icon.background', 'bg-purple-tint-90', 'background')
+                                )}>
                                 {icon}
                                 {false &&
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
@@ -150,14 +194,28 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                                               clipRule="evenodd"/>
                                     </svg>
                                 }                            </div>
-                            }                            <h2 className="max-w-100 text-5x leading-8 text-purple-normal --text-gray-900" style={{textWrap: 'auto'}}>
+                            }
+                            <h2 className={classNames('--max-w-100 text-5x leading-7 --text-gray-900', resolveTint(themeColor, 'popupwindow.title', 'text-purple-normal', 'get', 'text.dark.primary'))} style={{textWrap: 'auto'}}>
                                 {renderedTitle}
                             </h2>
                         </div>
-                        {description && renderedDescription &&
-                            <p className="--w-120 text-2x text-gray-400 text-left leading-[20px]">
-                                {renderedDescription}
-                            </p>}
+                        {description && (
+                            normalizedDescription
+                                ? <ShowMore
+                                    lines={2}
+                                    more={__('More')}
+                                    less={__('Less')}
+                                    className="--w-120 block text-1x text-gray-400 text-left leading-[20px]"
+                                    anchorClass={classNames("ml-1 inline cursor-pointer font-medium", resolveTint(themeColor, 'popupwindow.link', 'text-purple-normal', 'get', 'text.dark.primary'))}
+                                >
+                                    {normalizedDescription}
+                                </ShowMore>
+                                : resolvedDescription
+                                    ? <div className="--w-120 text-1x leading-5 text-gray-400 text-left leading-[20px]">
+                                        {resolvedDescription}
+                                    </div>
+                                    : null
+                        )}
                     </div>
                 }
                 {false && <div className="flex items-center justify-start gap-2">

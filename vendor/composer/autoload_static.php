@@ -16,11 +16,11 @@ class ComposerStaticInita43f1ade458c7cd63655b005e4822e31
     );
 
     public static $prefixLengthsPsr4 = array (
-        'Y' => 
+        'Y' =>
         array (
             'Yasumi\\' => 7,
         ),
-        'S' => 
+        'S' =>
         array (
             'Symfony\\Polyfill\\Php80\\' => 23,
             'Symfony\\Polyfill\\Mbstring\\' => 26,
@@ -29,19 +29,19 @@ class ComposerStaticInita43f1ade458c7cd63655b005e4822e31
             'Symfony\\Component\\Translation\\' => 30,
             'Stringy\\' => 8,
         ),
-        'M' => 
+        'M' =>
         array (
             'Mistralys\\SubsetSum\\' => 20,
             'Mattiasgeniar\\Percentage\\' => 25,
         ),
-        'D' => 
+        'D' =>
         array (
             'Dflydev\\DotAccessData\\' => 22,
             'Delight\\Http\\' => 13,
             'Delight\\Cookie\\' => 15,
             'DeepCopy\\' => 9,
         ),
-        'C' => 
+        'C' =>
         array (
             'Composer\\Semver\\' => 16,
             'Cmixin\\' => 7,
@@ -51,71 +51,71 @@ class ComposerStaticInita43f1ade458c7cd63655b005e4822e31
     );
 
     public static $prefixDirsPsr4 = array (
-        'Yasumi\\' => 
+        'Yasumi\\' =>
         array (
             0 => __DIR__ . '/..' . '/azuyalabs/yasumi/src/Yasumi',
         ),
-        'Symfony\\Polyfill\\Php80\\' => 
+        'Symfony\\Polyfill\\Php80\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php80',
         ),
-        'Symfony\\Polyfill\\Mbstring\\' => 
+        'Symfony\\Polyfill\\Mbstring\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-mbstring',
         ),
-        'Symfony\\Polyfill\\Ctype\\' => 
+        'Symfony\\Polyfill\\Ctype\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-ctype',
         ),
-        'Symfony\\Contracts\\Translation\\' => 
+        'Symfony\\Contracts\\Translation\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/translation-contracts',
         ),
-        'Symfony\\Component\\Translation\\' => 
+        'Symfony\\Component\\Translation\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/translation',
         ),
-        'Stringy\\' => 
+        'Stringy\\' =>
         array (
             0 => __DIR__ . '/..' . '/danielstjules/stringy/src',
         ),
-        'Mistralys\\SubsetSum\\' => 
+        'Mistralys\\SubsetSum\\' =>
         array (
             0 => __DIR__ . '/..' . '/mistralys/subsetsum/src',
         ),
-        'Mattiasgeniar\\Percentage\\' => 
+        'Mattiasgeniar\\Percentage\\' =>
         array (
             0 => __DIR__ . '/..' . '/mattiasgeniar/php-percentages/src',
         ),
-        'Dflydev\\DotAccessData\\' => 
+        'Dflydev\\DotAccessData\\' =>
         array (
             0 => __DIR__ . '/..' . '/dflydev/dot-access-data/src',
         ),
-        'Delight\\Http\\' => 
+        'Delight\\Http\\' =>
         array (
             0 => __DIR__ . '/..' . '/delight-im/http/src',
         ),
-        'Delight\\Cookie\\' => 
+        'Delight\\Cookie\\' =>
         array (
             0 => __DIR__ . '/..' . '/delight-im/cookie/src',
         ),
-        'DeepCopy\\' => 
+        'DeepCopy\\' =>
         array (
             0 => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy',
         ),
-        'Composer\\Semver\\' => 
+        'Composer\\Semver\\' =>
         array (
             0 => __DIR__ . '/..' . '/composer/semver/src',
         ),
-        'Cmixin\\' => 
+        'Cmixin\\' =>
         array (
             0 => __DIR__ . '/..' . '/cmixin/business-day/src/Cmixin',
         ),
-        'Carbon\\Doctrine\\' => 
+        'Carbon\\Doctrine\\' =>
         array (
             0 => __DIR__ . '/..' . '/carbonphp/carbon-doctrine-types/src/Carbon/Doctrine',
         ),
-        'Carbon\\' => 
+        'Carbon\\' =>
         array (
             0 => __DIR__ . '/..' . '/nesbot/carbon/src/Carbon',
         ),

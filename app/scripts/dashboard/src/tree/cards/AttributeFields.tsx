@@ -80,7 +80,7 @@ export const AttributeFields: FC<AttributeFieldsProps> = ({
     // button on click will add a variation with the first avaiblae attributes and type sot to any
     // eg: click button and it will add a variation with one attribute (color) and type set to any
     return <div
-        className={classNames('gap-3 mt-5 w-full flex flex-col items-center', {
+        className={classNames('gap-3 --mt-5 w-full flex flex-col items-center', {
             'border-px border-gray-200 border-opacity-80 rounded-1 p-6': !hasVariations,
         })}>
         {!hasVariations && <NoVariationsIcon/>}
