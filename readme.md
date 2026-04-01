@@ -3,7 +3,7 @@ Contributors: neblabs
 Tags: woocommerce, coupons, bogo, discounts, pricing
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.1.2.0
+Stable tag: 1.1.3
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -70,8 +70,11 @@ Yes! everything listed in the description is available to use in Coupons+ for Wo
 2. Create Buy One, Get One offers on different products. For example, "Buy Product A and get Product B for free".
 3. Create bogo offers, cart discounts, item discounts and shipping discounts. Restrict them by date, user role, payment method, shipping method and more.
 4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
-   == Changelog ==
 
+== Changelog ==
+
+= 1.1.3 = 
++ More dashboard improvements and bug fixes. Hopefully the dashboard should be super smooth to use now.
 = 1.1.2 =
 *UPDATE*: updated dashboard ui with more improvements and bug fixes
 *FIX*: Fixed a bug when the preconditions failed.

@@ -1,4 +1,4 @@
-import React, {FC, ReactNode} from "react";
+import React, {FC, ReactNode, useEffect} from "react";
 import {MultiSelectSearch} from "./MultiSelectSearch";
 import {NumericOptions} from "../tiers";
 import {Field} from "../cards";
@@ -30,12 +30,13 @@ export type NumberProps = Pick<NumberInputProps, 'type' | 'input' | 'size'> & {
     },
     border?: boolean,
     bottomNoticesPortalRef?: React.MutableRefObject<HTMLDivElement | null>,
-    showSingleOption?: boolean
+    showSingleOption?: boolean,
+    persistDefaultOnMount?: boolean
 }
 
 export const Number: FC<NumberProps> = ({
                                             id,
-                                            fieldMeta,
+                                            fieldMeta = {} as NumberProps['fieldMeta'],
                                             value,
                                             onChange,
                                             type,
@@ -45,11 +46,14 @@ export const Number: FC<NumberProps> = ({
                                             hasAmountStructure = true,
                                             border = true,
                                             bottomNoticesPortalRef,
-                                            showSingleOption = true
+                                            showSingleOption = true,
+                                            persistDefaultOnMount = false
                                         }) => {
 
-    const options = map(fieldMeta.type?.meta._allowed, (one, two) => ({id: one, value: one, label: two}))
-    const numberType = value.type
+    const options = map(fieldMeta?.type?.meta?._allowed, (one, two) => ({id: one, value: one, label: two}))
+    const numberType = typeof value === 'object' && value !== null
+        ? (value as Omit<NumericOptions, 'type'> & { type?: NumericOptions['type'] }).type
+        : undefined
 
     const change: typeof onChange = (field, newValue) => {
         let fieldType: NumberFieldType
@@ -62,7 +66,40 @@ export const Number: FC<NumberProps> = ({
         onChange(field, newValue)
     }
 
-    const selectedType = value.type;
+    const getNumberDefaultValue = (): number => {
+        const rawDefaultValue = hasAmountStructure
+            ? fieldMeta?.amount?.meta?._default
+            : (fieldMeta as unknown as { meta?: { _default?: unknown } })?.meta?._default;
+
+        if (rawDefaultValue === '' || rawDefaultValue === null || typeof rawDefaultValue === 'undefined') {
+            return 1;
+        }
+
+        const parsedDefaultValue = globalThis.Number(rawDefaultValue);
+
+        return globalThis.Number.isFinite(parsedDefaultValue) ? parsedDefaultValue : 1;
+    }
+
+    const numberDefaultValue = getNumberDefaultValue();
+    const numberValue = hasAmountStructure
+        ? (value as Omit<NumericOptions, 'type'> & { amount?: unknown })?.amount
+        : value;
+    const hasNumberValue = typeof numberValue === 'number' && !globalThis.Number.isNaN(numberValue);
+    const renderedNumberValue = (persistDefaultOnMount && numberType !== 'range' && !hasNumberValue)
+        ? numberDefaultValue
+        : (numberValue as number);
+
+    useEffect(() => {
+        if (!persistDefaultOnMount || numberType === 'range' || hasNumberValue) {
+            return;
+        }
+
+        change(hasAmountStructure ? 'amount' : '', numberDefaultValue);
+    }, [persistDefaultOnMount, numberType, hasNumberValue, hasAmountStructure, numberDefaultValue]);
+
+    const selectedType = typeof value === 'object' && value !== null
+        ? (value as Omit<NumericOptions, 'type'> & { type?: NumericOptions['type'] }).type
+        : undefined;
     const floatingSelector = true;
 
     return <div className={'relative flex flex-col gap-2 items-center'}>
@@ -70,7 +107,7 @@ export const Number: FC<NumberProps> = ({
         <div className={classNames('', {
             'absolute -bottom-1 translate-y-full': floatingSelector
         })}>
-            {fieldMeta.type?.meta._allowed && (options.length === 1? showSingleOption : true) && <MultiSelectSearch size={'extra-small'}
+            {fieldMeta?.type?.meta?._allowed && (options.length === 1? showSingleOption : true) && <MultiSelectSearch size={'extra-small'}
                                                                  style={options.length > 1 ? 'gray-lighter' : 'transparent-gray'}
                                                                  options={options}
                                                                  selectedValue={
@@ -86,7 +123,7 @@ export const Number: FC<NumberProps> = ({
             })}>
             {numberType !== 'range' && <NumberInput numberId={id!}
                                                     fieldType={'amount'}
-                                                    value={hasAmountStructure ? value.amount : (value as unknown as number)}
+                                                    value={renderedNumberValue}
                                                     onChange={value => change(hasAmountStructure ? 'amount' : '', value)}
                                                     type={type}
                                                     labels={labels?.input}
@@ -108,14 +145,14 @@ export const Number: FC<NumberProps> = ({
             </div>}
         </div>
         {bottomNoticesPortalRef?.current && ReactDOM.createPortal(<div>
-            {(fieldMeta.type?.meta?.notes?.[selectedType || ''] as unknown as string[]) && (
-                <ToolTip id={'note'} title={findKey(fieldMeta.type?.meta?._allowed || {}, (type, label) => (
+            {(fieldMeta?.type?.meta?.notes?.[selectedType || ''] as unknown as string[]) && (
+                <ToolTip id={'note'} title={findKey(fieldMeta?.type?.meta?._allowed || {}, (type, label) => (
                     type === selectedType
-                )) || ''} content={(fieldMeta.type?.meta?.notes?.[selectedType || ''] as unknown as string[])}
+                )) || ''} content={(fieldMeta?.type?.meta?.notes?.[selectedType || ''] as unknown as string[])}
                          style={'light'} width={'full'} animate={false}
                 />
             )}
-            {(fieldMeta.meta?.notes as unknown as string[]) && fieldMeta.meta?.notes?.map(note => (
+            {(fieldMeta?.meta?.notes as unknown as string[]) && fieldMeta?.meta?.notes?.map(note => (
                 <ToolTip id={'note'}
                          content={[note]}
                          style={'light'} width={'full'} animate={false}

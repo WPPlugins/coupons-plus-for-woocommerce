@@ -45,7 +45,7 @@ Class CouponUsageNumberOfTimes extends Condition
                 ]),
                 'amount' => Types::INTEGER()->meta([
                     'name' => '',
-                ]),
+                ])->withDefault(1),
             ],
             'interval' => Types::STRING()->allowed([
                                             __('All Time', 'coupons-plus-for-woocommerce') => 'alltime', 

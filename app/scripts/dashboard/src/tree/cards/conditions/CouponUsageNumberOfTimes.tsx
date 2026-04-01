@@ -78,7 +78,7 @@ export const CouponUsageNumberOfTimesRenderer: CardRenderer<CouponUsageNumberOfT
 
         return <div className="flex flex-row items-center gap-2">
             <div className="flex items-center gap-1">
-                <span>{amount}</span> <span className={"opacity-80"}>{__('uses')}</span>
+                <span>{amount}</span> <span className={"opacity-80"}>{__('max.')}</span> <span className={"opacity-80"}>{__('globally')}</span>
             </div>
             {interval !== 'alltime' && <div className={`flex items-center gap-1 text-smaller-1 ${request(color,).text(90)}`}>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="min-w-3 min-h-3 max-w-3 max-h-3">

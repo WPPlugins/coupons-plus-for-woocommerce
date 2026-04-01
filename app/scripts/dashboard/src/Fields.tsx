@@ -522,10 +522,12 @@ export const renderField = (field: FieldItem, context: RenderFieldContext, extra
                 fields,
                 field.id // don't try to pass the '${field.id}.amount' as it will break because we wil no longer have the meta of the .type (amount and type (type is a select menu))
             )
+            console.log('fieldMeta', numberFieldMeta, fieldMeta, field, get(fields, field.id))
             renderedField = <div className="flex items-center justify-center --mt-4">
                 <Number id={componentRuntimeData.id + field.id}
                         fieldMeta={numberFieldMeta}
                         value={optionValue}
+                        persistDefaultOnMount={true}
                         onChange={
                             (fieldName, newValue) => {
                                 updateField(newValue, {action: 'update'}, fieldName)
