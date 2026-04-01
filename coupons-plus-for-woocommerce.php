@@ -1,4 +1,4 @@
-<?php if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+<?php
 use CouponsPlus\Original\Events\Registrator\EventsRegistrator;
 use CouponsPlus\Original\Installation;
 
@@ -6,7 +6,7 @@ use CouponsPlus\Original\Installation;
  * Plugin Name:       Coupons+
  * Plugin URI:        https://couponspluspro.com
  * Description:       Next-generation coupon offers engine for WooCommerce. Create advanced deals, smart BOGO offers, and more!
- * Version:           1.2.0
+ * Version:           1.3.0
  * Author:            Neblabs
  * Author URI:        https://neblabs.com
  * Text Domain:       coupons-plus-for-woocommerce

@@ -3,7 +3,7 @@ Contributors: neblabs
 Tags: woocommerce, coupons, bogo, discounts, pricing
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.1.3
+Stable tag: 1.2.0
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,6 +73,8 @@ Yes! everything listed in the description is available to use in Coupons+ for Wo
 
 == Changelog ==
 
+= 1.2.0 = 
++ NEW: Usage Limits per User condition: you can now limit the number of usages for a single user. 
 = 1.1.3 = 
 + More dashboard improvements and bug fixes. Hopefully the dashboard should be super smooth to use now.
 = 1.1.2 =

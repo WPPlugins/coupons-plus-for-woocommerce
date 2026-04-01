@@ -15,7 +15,7 @@ Class UserEmail extends Condition
 
     static public function getName() : string
     {
-        return __('User Email', 'coupons-plus-for-woocommerce');
+        return __('User Emails', 'coupons-plus-for-woocommerce');
     }
 
     static public function getDescription() : string

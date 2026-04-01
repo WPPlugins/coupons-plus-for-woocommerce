@@ -19,6 +19,7 @@ return [
         'CouponsPlus\\App\\Handlers\\RestTaxonomyAncestors',
         'CouponsPlus\\App\\Handlers\\PreferencesAPIHandler',
         'CouponsPlus\\App\\Handlers\\PresetsAPIHandler',
+        'CouponsPlus\\App\\Handlers\\UsersSearchAPIHandler',
     ],
     'woocommerce_init' => [
         'CouponsPlus\\App\\Handlers\\CouponsManagerHandler',

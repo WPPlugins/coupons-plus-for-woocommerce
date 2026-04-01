@@ -26,6 +26,7 @@ use CouponsPlus\App\Conditions\Stubs\Conditions\CustomerPurchaseHistory;
 use CouponsPlus\App\Conditions\Stubs\Conditions\AccountRegistrationDate;
 use CouponsPlus\App\Conditions\BuiltIn\Conditions\CouponUsageNumberOfTimes;
 use CouponsPlus\App\Conditions\BuiltIn\Conditions\CouponUsageNumberOfTimesPerUser;
+use CouponsPlus\App\Conditions\BuiltIn\Conditions\UserID;
 
 #[\AllowDynamicProperties]
 Class BuiltInConditionsRegistrator extends EventHandler
@@ -47,6 +48,7 @@ Class BuiltInConditionsRegistrator extends EventHandler
         $conditionsRegistrator->register(ShippingMethod::class);
         $conditionsRegistrator->register(URLParameter::class);
         $conditionsRegistrator->register(UserRole::class);
+        $conditionsRegistrator->register(UserID::class);
 
         /**++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*
          * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*

@@ -76,6 +76,9 @@ Class DashboardData
                         'states' => rest_url( '/coupons-plus/v1/states' ),
                     ],
                     'preferences' => rest_url( '/coupons-plus/v1/preferences' ),
+                    'users' => [
+                        'search' => rest_url('/coupons-plus/v1/users/search'),
+                    ],
                     'presets' => [
                         'steps' => rest_url( '/coupons-plus/v1/presets/steps' ),
                         'byId' => rest_url( '/coupons-plus/v1/presets/' ),
@@ -505,4 +508,3 @@ Class DashboardData
         return $all_method_instances;
     }
 }
-
