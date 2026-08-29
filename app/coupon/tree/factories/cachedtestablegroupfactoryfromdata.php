@@ -17,18 +17,15 @@ class CachedTestableGroupFactoryFromData implements TestableGroupFactoryFromData
 
     public function create($testableGroupData): TestableComposite
     {
-        $cacheKey = spl_object_id($testableGroupData);
+        $cacheKey = spl_object_hash($testableGroupData);
 
-        if (isset($this->cache[$cacheKey]) && $this->cache[$cacheKey]['ref']->get() === $testableGroupData) {
-            return $this->cache[$cacheKey]['result'];
+        if (isset($this->cache[$cacheKey])) {
+            return $this->cache[$cacheKey];
         }
 
         $result = $this->decoratedFactory->create($testableGroupData);
 
-        $this->cache[$cacheKey] = [
-            'ref'    => \WeakReference::create($testableGroupData),
-            'result' => $result,
-        ];
+        $this->cache[$cacheKey] = $result;
 
         return $result;
     }

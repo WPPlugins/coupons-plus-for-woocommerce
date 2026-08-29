@@ -2,7 +2,6 @@
 
 namespace CouponsPlus\App\Handlers;
 
-use CouponsPlus\App\Conditions\BuiltIn\Conditions\PurchaseAmount;
 use CouponsPlus\App\Conditions\ConditionsRegistrator;
 use CouponsPlus\Original\Events\Handler\EventHandler;
 use CouponsPlus\App\Conditions\BuiltIn\Conditions\Date;
@@ -38,7 +37,7 @@ Class BuiltInConditionsRegistrator extends EventHandler
     public function execute(ConditionsRegistrator $conditionsRegistrator)
     {
         $conditionsRegistrator->register(Anything::class);
-        $conditionsRegistrator->register(PurchaseAmount::class);
+        $conditionsRegistrator->register(CartSubtotal::class);
         $conditionsRegistrator->register(CouponUsageNumberOfTimes::class);
         $conditionsRegistrator->register(CouponUsageNumberOfTimesPerUser::class);
         $conditionsRegistrator->register(CouponsInCart::class);
@@ -50,15 +49,6 @@ Class BuiltInConditionsRegistrator extends EventHandler
         $conditionsRegistrator->register(URLParameter::class);
         $conditionsRegistrator->register(UserRole::class);
         $conditionsRegistrator->register(UserID::class);
-
-        /**++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*
-         * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*
-         *
-         *             -----------  Deprecated -----------
-         *
-        +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++**
-        *+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
-        $conditionsRegistrator->register(CartSubtotal::class);
 
         /**++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*
          * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*

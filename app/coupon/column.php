@@ -57,7 +57,7 @@ Abstract Class Column extends CouponComponent implements OffersSetFinder
         })->asArray(), $preOptions);
     }
     
-    public function __construct(array $contexts, ?MappedObject $options = null)
+    public function __construct(array $contexts, MappedObject $options = null)
     {
         $this->contexts = new Collection($this->expect($contexts)->toBe(Context::class));
         $this->options = $options;

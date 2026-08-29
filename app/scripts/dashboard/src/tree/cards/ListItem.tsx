@@ -11,6 +11,6 @@ export const ListItem: FC<ListItemProps & PropsWithChildren> = ({children, icon,
         {icon || <div className="min-w-2 min-h-2 max-w-2 max
         -h-2 rounded-[2px] bg-gray-200 mt-[2px]"></div>
         }
-        <div className="leading-[14px] text-smaller-2">{children}</div>
+        <div className="leading-[14px]">{children}</div>
     </li>
 }

@@ -1,36 +1,35 @@
-import React, { FC, ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { colors } from "./tree/Colors";
-import { Handle } from "./tree/Handle";
-import { Handle as ReactFlowHandle, NodeProps, Position } from "@xyflow/react";
-import { RenderedNodeDataInBranch, TestablePartial, useNodesStore } from "./tree/store";
-import { motion } from 'motion/react';
+import React, {FC, ReactNode, useLayoutEffect, useRef, useState} from "react";
+import {colors} from "./tree/Colors";
+import {Handle} from "./tree/Handle";
+import {Handle as ReactFlowHandle, NodeProps, Position} from "@xyflow/react";
+import {RenderedNodeDataInBranch, TestablePartial, useNodesStore} from "./tree/store";
+import {motion} from 'motion/react';
 import classNames from "classnames";
-import { getNodesFinder } from "./tree/NodesFinder";
-import { StateBranchNode } from "./tree/StateBranchNode";
-import { request } from "./tree/Color";
-import { __, CouponsPlus } from "./globals";
-import { EmulatedButton } from "./tree/EmulatedButton";
-import { useOpenTestablesPopupWindow } from "./tree/useOpenTestablesPopupWindow";
-import { getOpenPopupsCount } from "./tree/hooks";
-import { cloneDeep, merge } from "lodash";
-import { getPopupStackDimensionCalculators } from "./tree/ulitilies";
-import { getOffersPopupWindowContext } from "./OffersBranch";
-import { incompatibleOffersFromInsideTiers } from "./tree/actions/SelectOffersNew";
-import { PopupWindowStateContext, ProUpgradePopupWindowIsOpen, TreeContextData } from "./tree/atoms";
-import { ComponentMeta, getComponentMeta, getComponentMetaData } from "./tree/ComponentsMeta";
-import { generateIdForType } from "./tree/NodeHelpers";
-import { equals, TierType } from "./tree/tiers";
-import { AmountValidatorOptions } from "./tree/cards/filterinterfaces";
-import { pickByPaths } from "./tree/actions/SelectTierNew";
-import { Button } from "./tree/cards/Button";
-import { SuggestedArrow } from "./tree/SuggestedArrow";
-import { useSuggestedScopeForTestableId } from "./tree/getSuggestedScopeForTestable";
-import { ComponentCategory } from "./tree/components";
-import { FloatingMarker } from "./tree/FloatingMarker";
-import { DiscountMeta } from "./tree/cards/Discount.card";
-import { useSetAtom } from "jotai";
-import { getSuggestedScopeById } from "./tree/suggestedScopes";
-import { isDict } from "./tree/utils";
+import {getNodesFinder} from "./tree/NodesFinder";
+import {StateBranchNode} from "./tree/StateBranchNode";
+import {request} from "./tree/Color";
+import {__, CouponsPlus} from "./globals";
+import {EmulatedButton} from "./tree/EmulatedButton";
+import {useOpenTestablesPopupWindow} from "./tree/useOpenTestablesPopupWindow";
+import {getOpenPopupsCount} from "./tree/hooks";
+import {cloneDeep, merge} from "lodash";
+import {getPopupStackDimensionCalculators} from "./tree/ulitilies";
+import {getOffersPopupWindowContext} from "./OffersBranch";
+import {incompatibleOffersFromInsideTiers} from "./tree/actions/SelectOffersNew";
+import {NonImplementedMessage} from "./tree/actions/NonImplementedMessage";
+import {PopupWindowStateContext, ProUpgradePopupWindowIsOpen, TreeContextData} from "./tree/atoms";
+import {ComponentMeta, getComponentMeta, getComponentMetaData} from "./tree/ComponentsMeta";
+import {generateIdForType} from "./tree/NodeHelpers";
+import {equals, TierType} from "./tree/tiers";
+import {AmountValidatorOptions} from "./tree/cards/filterinterfaces";
+import {pickByPaths} from "./tree/actions/SelectTierNew";
+import {Button} from "./tree/cards/Button";
+import {SuggestedArrow} from "./tree/SuggestedArrow";
+import {useSuggestedScopeForTestableId} from "./tree/getSuggestedScopeForTestable";
+import {ComponentCategory} from "./tree/components";
+import {FloatingMarker} from "./tree/FloatingMarker";
+import {DiscountMeta} from "./tree/cards/Discount";
+import {useSetAtom} from "jotai";
 
 export type SelectActionSplitNodeData = RenderedNodeDataInBranch & {
     renderedNodeType: 'action-split',
@@ -44,13 +43,13 @@ type ActionButtonProps = {
     inversedColor?: boolean
 }
 
-const ActionButton: FC<ActionButtonProps> = ({ label, icon, onClick, color, inversedColor }) => {
+const ActionButton: FC<ActionButtonProps> = ({label, icon, onClick, color, inversedColor}) => {
     return (
         <EmulatedButton
-            className={`flex items-center space-x-2 ${request(color).background(inversedColor ? 20 : 100)} text-base font-semibold ${request(color).text(inversedColor ? 50 : 10)} rounded-full px-3 py-1 transition-all hover:scale-105 active:scale-100 border-px border-opacity-40 ${color === colors.blue ? 'border-blue-shade-200' : ''}`}
+            className={`flex items-center space-x-2 ${request(color).background(inversedColor? 20 : 100)} text-base font-semibold ${request(color).text(inversedColor? 50 : 10)} rounded-full px-3 py-1 transition-all hover:scale-105 active:scale-100 border-px border-opacity-40 ${color === colors.blue ? 'border-blue-shade-200' : ''}`}
             onClickCapture={onClick}
         >
-            <div className={`flex items-center justify-center min-h-4 min-w-4 ${request(color).background(inversedColor ? 40 : 10)} rounded-5`}>
+            <div className={`flex items-center justify-center min-h-4 min-w-4 ${request(color).background(inversedColor? 40 : 10)} rounded-5`}>
                 {icon}
             </div>
             <span>{label}</span>
@@ -67,7 +66,7 @@ const getDefaultOptionsForFirstTierSubchild = (meta: ComponentMeta): Record<any,
     let options: Record<any, any> = cloneDeep(getComponentMetaData(meta).defaultOptions) || {}
 
     if (meta?.tierDefaultOptions?.first) {
-        options = meta.tierDefaultOptions.first(options)
+        options = meta.tierDefaultOptions.first()
     } else if (tiertype === TierType.Numeric) {
         // as a self-invoking anonymous function to create a new instance each time
         options = (() => ({
@@ -80,29 +79,43 @@ const getDefaultOptionsForFirstTierSubchild = (meta: ComponentMeta): Record<any,
 
 }
 
-const filteredItemsLabel = <span className={classNames('inline-flex items-center space-x-1 font-semibold px-1 leading-4 rounded-6  bg-opacity-40 text-smaller-2', {
+const filteredItemsLabel =                             <span className={classNames('inline-flex items-center space-x-1 font-semibold px-1 leading-4 rounded-6  bg-opacity-40 text-smaller-2', {
     'bg-purple-tint-20 text-purple-tint-70': true,
 })}>{<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
-        className="min-w-[10px] min-h-[10px] max-w-[10px] max-h-[10px]">
+          className="min-w-[10px] min-h-[10px] max-w-[10px] max-h-[10px]">
     <path
-            d="M7.628 1.099a.75.75 0 0 1 .744 0l5.25 3a.75.75 0 0 1 0 1.302l-5.25 3a.75.75 0 0 1-.744 0l-5.25-3a.75.75 0 0 1 0-1.302l5.25-3Z" />
+        d="M7.628 1.099a.75.75 0 0 1 .744 0l5.25 3a.75.75 0 0 1 0 1.302l-5.25 3a.75.75 0 0 1-.744 0l-5.25-3a.75.75 0 0 1 0-1.302l5.25-3Z"/>
     <path
-            d="m2.57 7.24-.192.11a.75.75 0 0 0 0 1.302l5.25 3a.75.75 0 0 0 .744 0l5.25-3a.75.75 0 0 0 0-1.303l-.192-.11-4.314 2.465a2.25 2.25 0 0 1-2.232 0L2.57 7.239Z" />
+        d="m2.57 7.24-.192.11a.75.75 0 0 0 0 1.302l5.25 3a.75.75 0 0 0 .744 0l5.25-3a.75.75 0 0 0 0-1.303l-.192-.11-4.314 2.465a2.25 2.25 0 0 1-2.232 0L2.57 7.239Z"/>
     <path
-            d="m2.378 10.6.192-.11 4.314 2.464a2.25 2.25 0 0 0 2.232 0l4.314-2.465.192.11a.75.75 0 0 1 0 1.303l-5.25 3a.75.75 0 0 1-.744 0l-5.25-3a.75.75 0 0 1 0-1.303Z" />
+        d="m2.378 10.6.192-.11 4.314 2.464a2.25 2.25 0 0 0 2.232 0l4.314-2.465.192.11a.75.75 0 0 1 0 1.303l-5.25 3a.75.75 0 0 1-.744 0l-5.25-3a.75.75 0 0 1 0-1.303Z"/>
 </svg>}<span>{__('Filtered items')}</span>{<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"
-        fill="currentColor"
-        className="min-w-[10px] min-h-[10px] max-w-[10px] max-h-[10px]">
+                                                fill="currentColor"
+                                                className="min-w-[10px] min-h-[10px] max-w-[10px] max-h-[10px]">
     <path fillRule="evenodd"
-            d="M2 13.25a.75.75 0 0 1 .75-.75h6.5V4.56l-.97.97a.75.75 0 0 1-1.06-1.06l2.25-2.25a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1-1.06 1.06l-.97-.97v8.69A.75.75 0 0 1 10 14H2.75a.75.75 0 0 1-.75-.75Z"
-            clipRule="evenodd" />
+          d="M2 13.25a.75.75 0 0 1 .75-.75h6.5V4.56l-.97.97a.75.75 0 0 1-1.06-1.06l2.25-2.25a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1-1.06 1.06l-.97-.97v8.69A.75.75 0 0 1 10 14H2.75a.75.75 0 0 1-.75-.75Z"
+          clipRule="evenodd"/>
 </svg>
-    }</span>
+}</span>
 
 const getAddOfferDescription = (suggestedScope: string | undefined): ReactNode => {
-    const customButtonDescription = getSuggestedScopeById(suggestedScope)?.actions?.addOffer?.buttonDescription;
-    if (customButtonDescription) {
-        return customButtonDescription(filteredItemsLabel)
+    if (suggestedScope === 'bogo') {
+        return<>
+            {__('Add a BOGO offer that uses the *').replace('*', '')}
+            {filteredItemsLabel}
+            {__('as the "buy" items')}
+        </>
+    } else if (suggestedScope === 'item_discounts') {
+        return <>
+            {__('Add a Discount offer that applies discounts to the *').replace('*', '')}
+            {filteredItemsLabel}
+        </>
+    } else if (suggestedScope === 'cart_discounts') {
+        return <>
+            {__('Add a Discount offer that uses the *').replace('*', '')}
+            {filteredItemsLabel}
+            {__('as a condition for the cart discount')}
+        </>
     }
 
     return <>
@@ -395,7 +408,6 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
     }, [isInsideBranch]);
 
     const suggestedScope = useSuggestedScopeForTestableId(branch?.testableNode.getId() || '')
-    const suggestedScopeActions = getSuggestedScopeById(suggestedScope)?.actions
 
     // Vertical layout (when NOT inside another branch)
     const verticalSplitContent = (
@@ -471,13 +483,13 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
                         style={buttonAnchorHandleStyle}
                     />
                     <div className="inline-flex flex-col items-start gap-2 w-fit">
-                        <SuggestedArrow show={isDict(suggestedScopeActions)} label={suggestedScopeActions?.addOffer?.suggestedArrowLabel!/* {
+                        <SuggestedArrow show={['bogo', 'item_discounts', 'cart_discounts'].includes(suggestedScope!)} label={{
                             'bogo': __('Add BOGO Offer'),
                             'item_discounts': __('Add Discount Offer'),
                             'cart_discounts': __('Add Discount Offer'),
-                        } */}>
+                        }[suggestedScope!]}>
                             <ActionButton
-                                label={suggestedScopeActions?.addOffer?.buttonLabel || __('Add Offer')}
+                                label={__('Add Offer')}
                                 icon={addIcon}
                                 onClick={handleAddOffer}
                                 color={colors.blue}
@@ -519,7 +531,7 @@ export const SelectActionSplitBranch: FC<{ data: SelectActionSplitNodeData } & N
                             color={colors.gray}
                             inversedColor={true}
                         />
-                        <p className="max-w-29 text-smaller-1 text-gray-500 leading-[14px]" style={{ textWrap: 'auto' }}>{__('For advanced bulk & tiered offers')}</p>
+                        <p className="max-w-29 text-smaller-1 text-gray-500 leading-[14px]" style={{textWrap: 'auto'}}>{__('For bulk & tiered offers')}</p>
                     </div>
 
                 </div>

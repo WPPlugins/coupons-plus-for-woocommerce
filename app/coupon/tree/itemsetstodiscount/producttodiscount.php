@@ -73,7 +73,7 @@ class ProductToDiscount implements ItemToDiscount
         /**
          * The admin has explicitly selected to let the user manually add this.
          */
-        if (!$this->mode->___is('auto-add')) {
+        if (!$this->mode->is('auto-add')) {
             return false;
         }
 

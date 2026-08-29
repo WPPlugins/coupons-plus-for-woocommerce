@@ -1,18 +1,17 @@
-import { FC } from "react";
-import { useAtomValue } from "jotai";
-import { PermissionToLoadRemoteAtom } from "../atoms";
-import { PresetsHaveNoPermissionToLoad } from "./PresetsHaveNoPermissionToLoad";
-import { GuidedPresets } from "./GuidedPresets";
-import { PresetDecoration } from "./PresetDecoration";
+import React, {FC} from "react";
+import {useAtomValue} from "jotai";
+import {PermissionToLoadPresetsAtom} from "../atoms";
+import {PresetsHaveNoPermissionToLoad} from "./PresetsHaveNoPermissionToLoad";
+import {GuidedPresets} from "./GuidedPresets";
 
 export type PresetsProps = {
 }
 
 export const Presets: FC<PresetsProps> = ({}) => {
-    const havePermissionToLoadPresets = useAtomValue(PermissionToLoadRemoteAtom);
+    const havePermissionToLoadPresets = useAtomValue(PermissionToLoadPresetsAtom);
 
     if (!havePermissionToLoadPresets) {
-        return <PresetsHaveNoPermissionToLoad decoration={<PresetDecoration />} />
+        return <PresetsHaveNoPermissionToLoad />
     }
 
     return <GuidedPresets/>

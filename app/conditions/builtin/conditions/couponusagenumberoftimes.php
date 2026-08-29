@@ -2,7 +2,7 @@
 
 namespace CouponsPlus\App\Conditions\BuiltIn\Conditions;
 
-use CouponsPlusDependencies\Carbon\Carbon;
+use Carbon\Carbon;
 use CouponsPlus\App\Conditions\Condition;
 use CouponsPlus\Original\Environment\Env;
 use CouponsPlus\Original\Collections\Collection;
@@ -65,7 +65,7 @@ Class CouponUsageNumberOfTimes extends Condition
 
     protected function test() : bool
     {
-        (int) $usageCount = $this->getUsageCount();
+        (integer) $usageCount = $this->getUsageCount();
 
         return $usageCount < $this->options->quantity->amount;
     }
@@ -92,7 +92,7 @@ Class CouponUsageNumberOfTimes extends Condition
          * resources: https://developer.woocommerce.com/docs/features/high-performance-order-storage/
          *            https://github.com/woocommerce/woocommerce/wiki/Database-Description#table-woocommerce_order_items
          */
-        $value = (int) $wpdb->get_var($wpdb->prepare(
+        $value = (integer) $wpdb->get_var($wpdb->prepare(
             "SELECT COUNT(*)
              FROM {$wpdb->posts} as posts
              JOIN {$wpdb->prefix}woocommerce_order_items as order_items
@@ -118,7 +118,7 @@ Class CouponUsageNumberOfTimes extends Condition
         (string) $end = '';
         (object) $today = Carbon::now();
 
-        $today->setWeekStartsAt((int) get_option('start_of_week'));
+        $today->setWeekStartsAt((integer) get_option('start_of_week'));
 
         switch ($this->options->interval) {
             case 'alltime':

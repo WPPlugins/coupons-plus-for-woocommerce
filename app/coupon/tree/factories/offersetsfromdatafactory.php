@@ -9,7 +9,7 @@ use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\App\Offers\OffersSet;
 use CouponsPlus\App\Offers\OffersSetCollection;
 
-class OfferSetsFromDataFactory implements OfferSetsFromCollectionFactory
+class OfferSetsFromDataFactory
 {
     private $offerFromDataFactory;
 

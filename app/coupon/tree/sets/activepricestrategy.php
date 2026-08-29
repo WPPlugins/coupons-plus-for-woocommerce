@@ -9,7 +9,7 @@ class ActivePriceStrategy implements CartItemValueStrategy
 {
     public function getValue(CartItem $cartItem): float
     {
-        return $cartItem->getProduct()->get_price();
+        return $cartItem->getProduct()->get_price('edit');
     }
 
     /**

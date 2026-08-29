@@ -113,12 +113,12 @@ Class Coupon
         return $this->couponModel->getOffersForOrder($order);
     }
 
-    public function isInvalid( ?Offers $offers = null) : bool
+    public function isInvalid(Offers $offers = null) : bool
     {
         if ($this->cart->is_empty()) {
             // silently remove it, otherwise WooCommerce would generate
             // an obnoxious error on the cart page.
-            $this->cart->remove_coupon($this->classicCoupon->get_code());
+            $this->cart->remove_coupon($this->classicCoupon->get_code($context = 'edit'));
             return false;
         }
 
@@ -128,20 +128,20 @@ Class Coupon
     public function hasClassicDicounts() : bool
     {
         (object) $classicDiscountTypes = new Collection(['percent', 'fixed_product', 'fixed_cart']);
-        (bool) $aClassicDscountTypeIsSlected = $classicDiscountTypes->contain($this->classicCoupon->get_discount_type());
-        (bool) $hasAClassicDiscountAmount = $this->classicCoupon->get_amount();
+        (boolean) $aClassicDscountTypeIsSlected = $classicDiscountTypes->contain($this->classicCoupon->get_discount_type($context = 'edit'));
+        (boolean) $hasAClassicDiscountAmount = $this->classicCoupon->get_amount($context  = 'edit');
 
         return $aClassicDscountTypeIsSlected && $hasAClassicDiscountAmount;
     }
     
     public function canBeAutoApplied()
     {
-        return $this->autoApplyingIsEnabled() && (bool) $this->code()->isNotEmpty();
+        return $this->autoApplyingIsEnabled() && (boolean) $this->code()->isNotEmpty();
     }
 
     public function code() : StringManager
     {
-        return new StringManager($this->classicCoupon->get_code());
+        return new StringManager($this->classicCoupon->get_code($context = 'edit'));
     }
 
     public function autoApplyingIsEnabled()
@@ -159,7 +159,7 @@ Class Coupon
 
     public function removeCoupon()
     {
-        $this->cart->remove_coupon($this->classicCoupon->get_code());
+        $this->cart->remove_coupon($this->classicCoupon->get_code($context = 'edit'));   
         $this->classicCoupon->add_coupon_message(WC_Coupon::E_WC_COUPON_INVALID_REMOVED);
     }
     
@@ -171,7 +171,7 @@ Class Coupon
     public function isInCart() : bool
     {
         return in_array(
-            $this->classicCoupon->get_code(),
+            $this->classicCoupon->get_code($context = 'edit'), 
             $this->cart->get_applied_coupons()
         );
     }

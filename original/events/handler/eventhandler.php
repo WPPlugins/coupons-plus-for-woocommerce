@@ -40,7 +40,7 @@ Abstract Class EventHandler
 
     public function handleEvent(...$arguments)
     {
-        (bool) $canBeExecuted = $this->validateEventexecution();
+        (boolean) $canBeExecuted = $this->validateEventexecution();
 
         if ($canBeExecuted) {
             $this->execute(...$arguments);
@@ -49,7 +49,7 @@ Abstract Class EventHandler
     
     protected function validateEventexecution() : bool
     {
-        (bool) $canBeExecuted = true;
+        (boolean) $canBeExecuted = true;
 
         if ($this->hasCustomEventsValidator()) {
             $canBeExecuted = $this->canBeExecuted();

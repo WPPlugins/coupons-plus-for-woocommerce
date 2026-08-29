@@ -2,13 +2,7 @@
 
 namespace CouponsPlus\App\Coupon\Tree\Finders;
 
-use CouponsPlus\App\Conditions\Abilities\TestableComposite;
-use CouponsPlus\App\Conditions\Filter;
-use CouponsPlus\App\Conditions\FiltersRegistrator;
 use CouponsPlus\App\Conditions\ItemsSet;
-use CouponsPlus\App\Coupon\Tree\Abilities\TestableData;
-use CouponsPlus\App\Coupon\Tree\Abilities\TestableGroupData;
-use CouponsPlus\App\Handlers\BuiltInFiltersRegistrator;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\App\Coupon\Abilities\OffersSetFinder;
 use CouponsPlus\App\Coupon\CartComponentsSet;
@@ -105,52 +99,9 @@ class GroveOffersDataFinder implements OffersSetFinder
                     // 1 let's request the itemstouse for the branch and set a vraible to it
                     // 2 if the offer is recursive, then set a recursive flag to true
                 }
-            } while ($this->testableSupportsRecursion($treeRootNode->getTestable()) && $offersSetCollectionForCurrentTree->getItems()->haveAny() && $offersSetCollectionForCurrentTree->isRecursive());
+            } while ($offersSetCollectionForCurrentTree->getItems()->haveAny() && $offersSetCollectionForCurrentTree->isRecursive());
         }
 
         return $offersSetCollection;
-    }
-
-    private function testableSupportsRecursion(TestableGroupData $testableGroupData): bool
-    {
-        // this should be a method of a node but since its only used here we'll add the method here. why? because we rely on offers too.
-        // if the node object is responsible for checking recursion that means it'll check both testable and offers...
-        // this node does not have the offer picked until runtime in the while loop above, so yeah
-
-        // for now this is just for the testables
-
-        // find a testable that declares incompabitility with recursion
-
-        return $this->checkChildren($testableGroupData->getChildren()->asArray());
-    }
-
-    public function checkChildren(array $children): bool {
-        foreach ($children as $child) {
-            if (!$this->checkChild($child)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param TestableGroupData|TestableData $testableComposite
-     * @return bool
-     */
-    public function checkChild($testableComposite): bool {
-        if ($testableComposite instanceof TestableGroupData) {
-            return $this->checkChildren($testableComposite->getChildren()->asArray());
-        }
-
-
-        // get the class from registered filters and check if they opt out
-        $FilterClass = FiltersRegistrator::get()->getByType((string) $testableComposite->getType());
-
-        if (property_exists($FilterClass, 'supportsRecursion') && !$FilterClass::$supportsRecursion) {
-            return false;
-        }
-
-        return true; // in by default
-    }
+    }        
 }

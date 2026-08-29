@@ -2,7 +2,7 @@
 
 namespace CouponsPlus\App\Conditions\BuiltIn\Conditions;
 
-use CouponsPlusDependencies\Carbon\Carbon;
+use Carbon\Carbon;
 use CouponsPlus\App\Conditions\Condition;
 use CouponsPlus\App\Time\WpDateTimeZone;
 use CouponsPlus\Original\Collections\Collection;

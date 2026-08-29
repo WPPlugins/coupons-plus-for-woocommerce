@@ -10,7 +10,7 @@ import {License} from "@/License.tsx";
 
 const menus = [
     {id: 'welcome', name: __('Welcome'), component: WelcomeHome},
-    false && CouponsPlusWelcome.hasCouponsPlusPro && { id: 'license', name: __('License'), component: License }, //server licensing currently not implemented (server-side).
+    CouponsPlusWelcome.hasCouponsPlusPro && {id: 'license', name: __('License'), component: License}, //server licensing currently not implemented (server-side).
 ].filter(Boolean);
 
 function App() {

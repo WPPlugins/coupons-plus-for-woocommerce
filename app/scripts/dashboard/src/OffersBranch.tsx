@@ -184,7 +184,7 @@ export const OffersBranch: FC<{ data: OffersBranchData } & NodeProps> = ({id}) =
     const suggestedScope = branch.getTreeNode().suggestedScope
 
     return <div className={'relative flex items-start gap-1'}>
-        <div className={isInsideBranch ? 'relative flex items-center' : ''} aria-label={isInsideBranch ? __('Tier Offers') : __('Offers')}>
+        <div className={isInsideBranch ? 'relative flex items-center' : ''}>
             <OffersCard isFirst
                         shiftedOffers={offers}
                         offer={firstOffer}

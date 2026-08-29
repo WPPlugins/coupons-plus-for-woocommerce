@@ -30,8 +30,6 @@ interface Branch extends WithNodeData
      */
     public function getItemsToExclude(ItemsSet $itemsSet) : Collection;
 
-    public function preFilterSet(ItemsSet $itemsSet): ItemsSet;
-
     /**
      * This is for calculation on the previous node on the subset layer.
      *

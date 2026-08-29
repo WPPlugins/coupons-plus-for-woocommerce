@@ -1,20 +1,19 @@
-import React, { createContext, FC, ReactNode, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { PopupWindow, ScreenProps } from "./PopupWindow";
-import { useLazyOffers, useLazyTestables, useScreenNavigation } from "./tree/hooks";
-import { __ } from "./globals";
-import { Fields, FieldUpdateAction } from "./Fields";
+import React, {FC, ReactNode, useLayoutEffect, useMemo, useRef, useState} from "react";
+import {PopupWindow, ScreenProps} from "./PopupWindow";
+import {useLazyOffers, useLazyTestables, useScreenNavigation} from "./tree/hooks";
+import {__} from "./globals";
+import {Fields, FieldUpdateAction} from "./Fields";
 import {
     componentCategories,
     ComponentCategory,
     ComponentRuntimeDataWithParentType,
-    getComponentParentTypeLabelSingular,
-    getDefaultRuntimeComponentData,
-    type ComponentRuntimeData
+    getDefaultRuntimeComponentData
 } from "./tree/components";
-import { cloneDeep, find, get, mapValues, set, values } from "lodash";
-import { ToolTip } from "./ToolTip";
-import { ContentWithSidebars } from "./ContentWithSidebars";
-import { getCardRendererFromType, Note } from "./tree/cards";
+import {cloneDeep, get, mapValues, set, values} from "lodash";
+import {ToolTip} from "./ToolTip";
+import {ContentWithSidebars} from "./ContentWithSidebars";
+import {getCardRendererFromType, Note} from "./tree/cards";
+import {AnimatePresence} from "motion/react";
 import Fuse from "fuse.js";
 import {
     CategorizedComponents,
@@ -24,43 +23,39 @@ import {
     getComponentMeta,
     getComponentMetaData,
     getComponentMetaDataField,
-    getComponentMetaFromType,
     getComponentsOrderedByCategory,
     hasImplementation
 } from "./tree/ComponentsMeta";
-import { QuantityMeta } from "./tree/cards/Quantity.card";
-import { PopupWindowsState, PopupWindowStateContext, TestablesPopupWindowsAtom, TreeContextData } from "./tree/atoms";
-import { ComponentDataType, TestableData, TestablePartial } from "./tree/store";
-import { getNamePrefixedForCardRenderer, renderPrefixedTemplate } from "./tree/CardRenderers";
-import { AnyProductsMeta } from "./tree/cards/AnyProducts.card";
-import { FieldType } from "./tree/fields";
-import { SelectOption } from "./tree/fields/MultiSelectSearch";
-import { Tabs, TabsProps } from "./tree/fields/tabs";
-import { IconicTab } from "./tree/IconicTab";
-import { useAtomValue } from "jotai";
-import { addIdToComponent } from "./tree/NodeHelpers";
-import { Button } from "./tree/cards/Button";
-import { Context } from "./tree/Context";
-import { decodeHtmlEntities, getLabelForComponentType, withDecodedEntities } from "./helpers";
-import { NonImplementedMessage } from "./tree/actions/NonImplementedMessage";
-import { ProBadge } from "./ProBadge";
-import { FilterTabs } from "./tree/FilterTabs";
-import { SelectableList } from "./SelectableList";
-import { ProductsMeta, ProductsOptions } from "./tree/cards/Products.card";
-import { getSuggestedScopeById, SuggestedScopeContext, suggestedScopes } from "./tree/suggestedScopes";
+import {QuantityMeta} from "./tree/cards/Quantity";
+import {PopupWindowsState, PopupWindowStateContext, TestablesPopupWindowsAtom, TreeContextData} from "./tree/atoms";
+import {ComponentDataType, TestableData, TestablePartial} from "./tree/store";
+import {getNamePrefixedForCardRenderer} from "./tree/CardRenderers";
+import {AnyProductsMeta} from "./tree/cards/AnyProducts";
+import {FieldType} from "./tree/fields";
+import {SelectOption} from "./tree/fields/MultiSelectSearch";
+import {Tabs, TabsProps} from "./tree/fields/tabs";
+import {IconicTab} from "./tree/IconicTab";
+import {useAtomValue} from "jotai";
+import {addIdToComponent} from "./tree/NodeHelpers";
+import {Button} from "./tree/cards/Button";
+import {Context} from "./tree/Context";
+import {decodeHtmlEntities, getLabelForComponentType, withDecodedEntities} from "./helpers";
+import {NonImplementedMessage} from "./tree/actions/NonImplementedMessage";
+import {ProBadge} from "./ProBadge";
+import {FilterTabs} from "./tree/FilterTabs";
+import {SelectableList} from "./SelectableList";
+import {ProductsMeta, ProductsOptions} from "./tree/cards/Products";
+import {getSuggestedScopeById, SuggestedScopeContext, suggestedScopes} from "./tree/suggestedScopes";
 import classNames from "classnames";
-import { SuggestedWrapper } from "./tree/SuggestedWrapper";
-import { TextPreSuFixed } from "./tree/TextPreSuFixed";
-import { EmulatedButton } from "./tree/EmulatedButton";
-import { ColorWithCustomTint, groupHover, hover, resolveTint } from "./tree/Color";
-import { ConditionColorPalette, defaultConditionColorPalette, getColorForComponentType } from "./tree/Colors";
-import { isExclude } from "./tree/cards/InclusionValueValidator";
-import { getComponentTypesThatCanBeCombined, getComponentsThatCanNeverBeCombined, getPartialCombinationSupportData } from "./tree/testables";
-import { SmoothHeight } from "./tree/cards/SmoothHeight";
-import type { PopupWindowContentProps } from "./PopupWindowContent";
-import { ExamplesSection } from "./Examples";
-import { isDict } from "./tree/utils";
-import { MinimumCombinedCostOfItemsMeta } from "./tree/cards/MinimumCombinedCostOfItems.card";
+import {SuggestedWrapper} from "./tree/SuggestedWrapper";
+import {BrandsMeta} from "./tree/cards/Brands";
+import {TagsMeta} from "./tree/cards/Tags";
+import {AttributesMeta} from "./tree/cards/Attributes";
+import {CategoriesMeta} from "./tree/cards/Categories";
+import {TextPreSuFixed} from "./tree/TextPreSuFixed";
+import {EmulatedButton} from "./tree/EmulatedButton";
+import {ColorWithCustomTint, groupHover, hover, resolveTint} from "./tree/Color";
+import {ConditionColorPalette, defaultConditionColorPalette, getColorForComponentType} from "./tree/Colors";
 
 export type TestablesPopupWindowProps = {
     context: PopupWindowsState['context'],
@@ -196,10 +191,7 @@ const ScrollableListWithFade: FC<ScrollableListWithFadeProps> = ({children, maxH
     </div>
 }
 
-export type ScreenKey = 'suggested-scopes' | 'item-selection' | 'config.initial' | 'qty' | 'config.edit'
 export type QuantityDecision = 'any' | 'limit' | null;
-export type ConfigScreenVariants = 'edit' | 'initial-config';
-
 const filterTabColor = getColorForComponentType('filter')
 const conditionTabColor = getColorForComponentType('condition')
 const offerTabColor = getColorForComponentType('offer')
@@ -213,7 +205,7 @@ const getConditionPopupThemeClasses = (palette: ConditionColorPalette) => ({
     listTitleHover: `--group-hover:text-${palette}-normal`,
     listCardHoverBackground: `hover:bg-${palette}-20 hover:bg-opacity-[.20]`,
     listCardHoverBorder: `hover:border-${palette}-70 hover:border-opacity-[.80]`,
-    listCardIconBackground: `bg-${palette}-normal`,
+    listCardIconBackground: `bg-gray-500 group-hover:bg-${palette}-normal`,
     listCardIconText: 'text-white group-hover:text-white',
     listCardExampleBullet: `bg-${palette}-40 group-hover:bg-${palette}-normal`,
     listRowHoverBorder: `hover:border-${palette}-70`,
@@ -234,14 +226,14 @@ const offerPopupThemeClasses = {
     tabIcon: 'text-[#6498ed]',
     tabSelectedBackground: 'bg-[#cddef9]',
     tabSelectedText: 'text-[#6498ed]',
-    popupTitle: 'text-gray-650',//'text-[#6498ed]',
+    popupTitle: 'text-[#6498ed]',
     popupLink: 'text-[#6498ed] hover:text-[#6498ed]',
     popupIconBackground: 'bg-[#6498ed]',
     popupIconText: 'text-white',
-    listTitleHover: '',//'group-hover:text-[#6498ed]',
+    listTitleHover: 'group-hover:text-[#6498ed]',
     listCardHoverBackground: 'hover:bg-[#eef4fd] hover:bg-opacity-[.20]',
     listCardHoverBorder: 'hover:border-[#6498ed] hover:border-opacity-[.80]',
-    listCardIconBackground: 'bg-[#6498ed]',
+    listCardIconBackground: 'bg-gray-500 group-hover:bg-[#6498ed]',
     listCardIconText: 'text-white group-hover:text-white',
     listCardExampleBullet: 'bg-[#a4c3f4] group-hover:bg-[#367ae8]',
     listRowHoverBorder: 'hover:border-[#6498ed]',
@@ -273,7 +265,7 @@ const conditionTabThemeColor: ColorWithCustomTint = {
         }
     }
 }
-const OfferIcon = ({ className }: { className?: string }) => (
+const OfferIcon = ({className}: {className?: string}) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
         <path fillRule="evenodd" d="M12 1.5c-1.921 0-3.816.111-5.68.327-1.497.174-2.57 1.46-2.57 2.93V21.75a.75.75 0 0 0 1.029.696l3.471-1.388 3.472 1.388a.75.75 0 0 0 .556 0l3.472-1.388 3.471 1.388a.75.75 0 0 0 1.029-.696V4.757c0-1.47-1.073-2.756-2.57-2.93A49.255 49.255 0 0 0 12 1.5Zm3.53 7.28a.75.75 0 0 0-1.06-1.06l-6 6a.75.75 0 1 0 1.06 1.06l6-6ZM8.625 9a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Zm5.625 3.375a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Z" clipRule="evenodd" />
     </svg>
@@ -288,33 +280,25 @@ const PredatesIcon = ({className}: {className?: string}) => (
         <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6Z" clipRule="evenodd"/>
     </svg>
 );
-const tabs: TabsProps['tabs'] & { title: string | ((suggestedScope: string, context: PopupWindowsState['context']) => string | ReactNode), description?: ReactNode }[] = [
+const tabs: TabsProps['tabs'] & { title: string | ((suggestedScope: string) => string | ReactNode) , description?: ReactNode }[] = [
     {
         id: 'filter' as TestableData['testableType'],
-        title: (suggestedScope: string, context: PopupWindowsState['context']) => {
-            const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
-            const renderedTitle = typeof suggestedScopeMeta?.screens?.productsSelection?.title === 'function' ? suggestedScopeMeta?.screens?.productsSelection?.title?.({ popupContext: context, componentType: `filters` }) : suggestedScopeMeta?.screens?.productsSelection?.title
-            const title = renderedTitle || __('What Kind of Products?')
-
-            return title
+        title: (suggestedScope: string) => {
+            if (!suggestedScope) {
+                return __('What Kind of Products?')
+            } else if (suggestedScope === 'bogo') {
+                return __('What Kind of Products Must the Customer Buy?')
+            } else if (suggestedScope === 'item_discounts') {
+                return __('What Kind of Products to Discount?')
+            } else if (suggestedScope === 'cart_discounts') {
+                return __('What Kind of Products Must the Customer Buy to Qualify for the Cart Discount?'/*'Does the customer need to have specific products in their cart to be eligible for the discount?'*/)
+            }
         },
         description: (suggestedScope: string) => {
-            const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
-            const description = suggestedScopeMeta?.screens?.productsSelection?.description || __('These products will be filtered from the cart and passed to your selected offers.')
-
-            if (!suggestedScope) {
-                // this will be triggered in tiered branches, etc. tabs are needed here so that the user may switch from filters to conditions
-                return <div className="space-y-4 mt-2">
-                    {true && <div>{__('These products will be filtered from the cart and passed to your selected offers.')}</div>}
-                    {false && <FilterTabs />}
-                </div>
-            }
-
-            return description
             if (!suggestedScope) {
                 return <div className="space-y-4 mt-2">
                     {true && <div>{__('These products will be filtered from the cart and passed to your selected offers.')}</div>}
-                    {false && <FilterTabs />}
+                    {false && <FilterTabs/>}
                 </div>
             } else if (suggestedScope === 'bogo') {
                 return __('The products that the customer must buy to be eligible for the offer. These products will not be discounted but will be used to trigger offer. These represent the "buy" part of the "Buy One Get One" offer.')
@@ -361,7 +345,7 @@ const tabs: TabsProps['tabs'] & { title: string | ((suggestedScope: string, cont
         />,
     },
 ]
-export const isConfigurable = (filterMeta: ComponentMeta | undefined, context: PopupWindowStateContext<any>['scope'] | string = ''): ComponentMeta['configurable'] => {
+export const isConfigurable = (filterMeta: ComponentMeta | undefined, context: PopupWindowStateContext<any>['scope'] | string = ''): boolean => {
     if (!filterMeta) {
         return false
     }
@@ -372,18 +356,15 @@ export const isConfigurable = (filterMeta: ComponentMeta | undefined, context: P
         configurable = configurable(context)
     }
 
-    console.log('is condifureable', configurable)
-
-    return configurable;
+    return configurable !== false;
 }
-
 export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, onClose}) => {
     const TestablesPopupWindows = useAtomValue(TestablesPopupWindowsAtom)
     const windowId = context.id
     const [isOpen, setIsOpen] = useState(true)
     const hasClosedRef = useRef(false)
     const defaultScreenId = 1//2
-    const popupWindowZIndex = 5000
+    const popupWindowZIndex = 1000000
     // @ts-ignore
     const [currentScreenId, setCurrentScreenId, {next, prev}] = useScreenNavigation(defaultScreenId)
     // null means no decision has been made
@@ -577,7 +558,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         editScreenId++
     }
 
-    /* const refineCanNavigateToThisScreen = () => {
+    const refineCanNavigateToThisScreen = () => {
         if (!supportsMultipleComponents) {
             return applyFilters.bind(this);
         }
@@ -597,7 +578,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             }
         }
         return true // edit mode can always be configured
-    } */
+    }
 
     /*const {next} = UseScreenNavigationActions("testables")*/
     const getSelectedFilter = (customFilters?: ComponentRuntimeDataWithParentType[]) => {
@@ -732,10 +713,6 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         }
     }, [context.data.targetType])
 
-    /** [NOTE]: this currently soft-resets which may ignore the very first screen which is the one where you select the scope (item discounts, bogo, etc).
-     * Some screens use this by design eg: the edit screen when there is only the AnyProducts filter, we want to show the list of filters in the current scope. 
-     * so should you need to reset the scope in the future, add a hardReset function and don't change the behaviour of this one. thx.-
-     *  **/
     const reset = (startedOver: boolean = true) => {
         resetting.current = true
         setFilters([])
@@ -752,36 +729,11 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
     if (isOpen && filters.length === 0 && currentScreenId !== scopeSelectionScreenId && currentScreenId !== mainListSelectionScreenId) {
         reset(true)
     }
-    const cleanFiltersBeforeApplying = (filters: ComponentRuntimeData[]): typeof filters => {
-        if (componentType !== 'filters') {
-            return filters
-        }
-
-        // they are filters so let's make sure to never add the AnyProducts if there is more then one filter
-        const nonAnyFilters = filters.filter(({ type }) => type !== AnyProductsMeta.id)
-
-        // if we have remaining filters after excluding AnyProducts, then don't commit AnyProducts can only be used alone
-        if (nonAnyFilters.length) {
-            return nonAnyFilters
-        }
-
-        return filters
-    }
     const applyFilters = (extraFiltersToAdd: ComponentRuntimeDataWithParentType[] = []) => {
-        console.log('applying', {
-            componentType: testableType,
-            status: 'success',
-            components: cleanFiltersBeforeApplying(filters),
-            // only send the scope when its a root node, ignore for everything else
-            ...(suggestedScope && context.data.targetType === 'root' ? {
-                extraData: { suggestedScope }
-            } : {
-            })
-        })
         close({
             componentType: testableType,
             status: 'success',
-            components: cleanFiltersBeforeApplying(filters),
+            components: filters,
             // only send the scope when its a root node, ignore for everything else
             ...(suggestedScope && context.data.targetType === 'root'? {
                 extraData: {suggestedScope}
@@ -859,7 +811,6 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                            }
 
                            if (action?.action === FieldUpdateAction.Remove && renderType === FieldType.Custom) {
-                               //[todo]: this mutates the selectedFilter and this might be the cause of bugs I'm pretty sure ive stumbled upon i belive in get x advanced or was it in the attributes filter i dont rememeber
                                removeArrayElementAtPath(selectedFilter, fieldPath);
                            } else {
                                let valueToSet = field?.settingValue?.(value) || value;
@@ -916,7 +867,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
     const selectedTab = availableTabs.find(tab => tab.id === testableType);
     const supportsMultipleComponents = context.data?.supportsMultipleComponents !== false;
     const supportedComponents = [
-        ...(context.data?.supportedComponents || []),
+        ...context.data?.supportedComponents || [],
     ];
     /**
      * Will return the next screend id if its currently supported, if not, it will jump to the next supported screen
@@ -948,15 +899,9 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
 
         }
 
-        const componentRuntimeData = {
-            parentType: testableType + 's' as ComponentRuntimeDataWithParentType['parentType'],
-            ...getDefaultRuntimeComponentData(componentMeta, filters, context),
-        };
-        const defaultOptionsForScope = getSuggestedScopeById(suggestedScope)?.defaultOptions?.(componentRuntimeData)
-
         const filterToAdd = addIdToComponent({
-            ...componentRuntimeData,
-            ...(defaultOptionsForScope ? { options: defaultOptionsForScope } : {})
+            parentType: testableType + 's' as ComponentRuntimeDataWithParentType['parentType'],
+            ...getDefaultRuntimeComponentData(componentMeta)
         }, false, testableType === 'offer');
         setFilters([...filters, filterToAdd])
         selectIt && setCurrentFilterId(filterToAdd.type)
@@ -988,7 +933,6 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         return true
     }
 
-
     const shouldUseSelectableCards = ['offer', 'condition', /*'filter'*/].includes(testableType)
 
     const selectComponentFromList = (componentMeta: ComponentMeta, canBeSelected: boolean) => {
@@ -1000,17 +944,15 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         next()
     }
 
-    const getSelectableComponentTitle = (componentMeta: ComponentMeta, shortPrefix: boolean | undefined) => {
+    const getSelectableComponentTitle = (componentMeta: ComponentMeta) => {
         const componentMetaData = withDecodedEntities(getComponentMetaData(componentMeta))
         const cardRenderer = getCardRendererFromType(componentMeta.id)
-        const partialCombinationSupportData = getPartialCombinationSupportData(componentMeta, filters)
-        const prefixesTuple = partialCombinationSupportData.list?.prefix ? renderPrefixedTemplate(partialCombinationSupportData.list?.prefix) : getNamePrefixedForCardRenderer(cardRenderer, context.scope, !!shortPrefix);
-        const preRenderedTitle = prefixesTuple.map((prefix, index) => {
+        const preRenderedTitle = getNamePrefixedForCardRenderer(cardRenderer, context.scope).map((prefix, index) => {
             return (
                 index === 0
                     ? prefix && <span className="text-gray-350">{prefix}</span>
                     : <span className={classNames(
-                        'font-regular transition-all duration-200 leading-4',
+                        'text-1x font-medium transition-all duration-200',
                         resolveTint(
                             popupThemeColor,
                             'testables-popup.list.title-hover',
@@ -1070,15 +1012,8 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             .filter(({title, content}) => title || content.length)
     }
 
-    const BeforeIcon = createContext<ReactNode>(null)
-    const BeforeTitle = createContext<ReactNode>(null)
-    const SelectItemProps = createContext<{ bg?: string, shortPrefix?: boolean, smallerFont?: boolean } | null>(null)
-
-    const SelectableFiltersList = ({ componentsOrderedByCategory, canBeSelected = true, suggestedCategoryId, cols = 2, onSelect }: { componentsOrderedByCategory: CategorizedComponents, canBeSelected?: boolean, suggestedCategoryId?: string, cols?: number, onSelect?: (filterMeta: ComponentMeta, canBeSelected: boolean) => void }) => {
+    const SelectableFiltersList = ({componentsOrderedByCategory, canBeSelected = true, suggestedCategoryId}: {componentsOrderedByCategory: CategorizedComponents, canBeSelected?: boolean, suggestedCategoryId?: string}) => {
         const [pressedComponentId, setPressedComponentId] = useState<string | null>(null)
-        const beforeIcon = useContext(BeforeIcon)
-        const beforeTitle = useContext(BeforeTitle)
-        const itemProps = useContext(SelectItemProps)
 
         return <div className="relative flex flex-col space-y-6 mb-4">
             {values(mapValues(componentsOrderedByCategory, (componentMetas, category) => {
@@ -1086,90 +1021,23 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                     return null;
                 }
                 const isSuggestedCategory = suggestedCategoryId === category;
-                const featuredShouldBeBig = isSuggestedCategory && componentMetas.length === 1
                 const categoryContent = <div className="space-y-2">
                     <div
                         className="text-smaller-1 text-gray-400">{componentCategories[category]?.label ?? componentCategories[category]}</div>
-                    <div className={classNames("grid gap-2", {
-                        'grid-cols-1': featuredShouldBeBig || cols === 1,
-                        'grid-cols-2': !featuredShouldBeBig && cols === 2,
-                        'grid-cols-3': !featuredShouldBeBig && cols === 3,
-                        'grid-cols-4': !featuredShouldBeBig && cols === 4,
-                    })}>
+                    <div className="space-y-3">
                         {componentMetas.map((filterMeta) => {
                             const componentMetaData = withDecodedEntities(getComponentMetaData(filterMeta))
-                            const title = getSelectableComponentTitle(filterMeta, itemProps?.shortPrefix)
+                            const title = getSelectableComponentTitle(filterMeta)
                             const description = getSelectableComponentDescription(filterMeta)
                             const example = getSelectableComponentExample(filterMeta)
                             const useCases = getSelectableComponentUseCases(filterMeta)
                             const exampleItems = example
                                 ? [example]
                                 : useCases.flatMap((useCase) => useCase.content).slice(0, 2)
-                            const partialCombinationSupportData = getPartialCombinationSupportData(filterMeta, filters)
-                            const bottomListItems = [...(partialCombinationSupportData.list?.warnings || []), ...(filterMeta.pointsAfterListItem || [])]
-                            const onItemClick = () => {
-                                if (typeof onSelect === 'function') {
-                                    onSelect(filterMeta, canBeSelected);
-                                } else {
-                                    selectComponentFromList(filterMeta, canBeSelected);
-                                }
-                            };
+
                             return <div key={filterMeta.id} className="space-y-1">
                                 {shouldUseSelectableCards
-                                    ? <EmulatedButton className="p-4 --border-px --border-gray-200 --hover:border-purple-normal rounded-1 bg-gray-150/20 hover:bg-gray-150/40 flex flex-col gap-3 w-full group transition-all ease active:scale-95" onClick={onItemClick}>
-                                        <header className="flex flex-col gap-2 text-left">
-                                            <div className="flex flex-col items-start gap-2">
-                                                <div className="flex items-center gap-2">
-                                                    {filterMeta.usesFilteredItems && <>
-                                                        <div className={classNames("flex items-center justify-center gap-2 min-w-7 max-w-7 min-h-7 max-h-7 rounded-[10px] bg-purple-normal/70 text-white --bg-gray-250", {
-                                                            'bg-purple-normal/70 text-white': filterMeta.usesFilteredItems === 'as-target',
-                                                            'bg-gray-700/20 text-white': filterMeta.usesFilteredItems === 'as-conditional'
-                                                        })}>
-                                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={'min-w-4 max-w-4 min-h-4 max-h-4'}>
-                                                                <path
-                                                                    d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" />
-                                                                <path
-                                                                    d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
-                                                                <path
-                                                                    d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
-                                                            </svg>
-                                                        </div>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="min-w-4 max-w-4 min-h-4 max-h-4 text-gray-700/30">
-                                                            <path fillRule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clipRule="evenodd" />
-                                                        </svg>
-                                                    </>}
-                                                    <div className={classNames("min-w-7 min-h-7 max-w-7 max-h-7 rounded-[10px] --bg-blue-90 --group-hover:bg-purple-normal text-white flex items-center justify-center transition-all ease",
-                                                        resolveTint(
-                                                            popupThemeColor,
-                                                            'testables-popup.list.card.icon.background',
-                                                            'group-hover:bg-purple-normal',
-                                                            'background'
-                                                        ),
-                                                        resolveTint(
-                                                            popupThemeColor,
-                                                            'testables-popup.list.card.icon.text',
-                                                            'group-hover:text-white',
-                                                            'text'
-                                                        )
-                                                    )}>
-                                                        {filterMeta.icon?.({ className: "w-4 h-4", context: 'card' })}
-                                                    </div>
-
-                                                </div>
-                                                <h1 className="text-base font-regular text-gray-750 --group-hover:text-purple-normal transition-all ease flex items-baseline gap-1">{title}</h1>
-                                            </div>
-                                            <p className="text-smaller-1 leading-4 text-gray-800/40">{description}</p>
-                                        </header>
-                                        {false && <ul className={classNames('grid gap-1', {
-                                            'grid-cols-1': true,//examples.length <= 2,
-                                            //'grid-cols-2': examples.length > 2
-                                        })}>
-                                            {exampleItems.map(example => <li className="flex items-start gap-1 text-gray-400">
-                                                <div className="min-w-2 min-h-2 max-w-2 max-h-2 rounded-[3px] bg-gray-300 mt-1"></div>
-                                                <p className="leading-4 text-smaller-2">{example}</p>
-                                            </li>)}
-                                        </ul>}
-                                    </EmulatedButton>/* <EmulatedButton
+                                    ? <EmulatedButton
                                         className={classNames(
                                             'group w-full rounded-[24px] border-px border-gray-200 --bg-white bg-opacity-70 px-4 py-4 text-left transition-all duration-200 transition-transform ease-out',
                                             resolveTint(
@@ -1192,7 +1060,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                                         onMouseDownCapture={() => setPressedComponentId(filterMeta.id)}
                                         onMouseUp={() => setPressedComponentId(null)}
                                         onMouseLeave={() => setPressedComponentId(null)}
-                                        onClick={onItemClick}
+                                        onClick={() => selectComponentFromList(filterMeta, canBeSelected)}
                                     >
                                         <div className="flex flex-col gap-3">
                                             <div className="flex items-start gap-3">
@@ -1258,15 +1126,11 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                                                 </ul>
                                             </div>}
                                         </div>
-                                    </EmulatedButton> */
+                                    </EmulatedButton>
                                     : <>
                                         <button
                                             className={classNames(
-                                                'flex items-center space-x-3 py-[8px] px-3  text-gray-800 rounded-2 --border-px --border-gray-200 w-full group transition-all duration-300 ease-out',
-                                                {
-                                                    'bg-gray-150/30 hover:bg-gray-150/50 hover:bg-opacity-50': !itemProps?.bg,
-                                                    [itemProps?.bg || 'default-bg']: itemProps?.bg
-                                                },
+                                                'flex items-center space-x-3 py-[8px] px-7 text-gray-800 rounded-2 border-px border-gray-200 w-full hover:bg-opacity-50 group transition-transform ease-out',
                                                 popupColor.background(hover(10)),
                                                 resolveTint(
                                                     popupThemeColor,
@@ -1279,41 +1143,28 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                                             onMouseDown={() => setPressedComponentId(filterMeta.id)}
                                             onMouseUp={() => setPressedComponentId(null)}
                                             onMouseLeave={() => setPressedComponentId(null)}
-                                            onClick={onItemClick}>
-                                            {filterMeta.icon && <div className="flex items-center gap-1">
-                                                {beforeIcon}
-                                                <div className={classNames("flex items-center justify-center gap-2 min-w-5 max-w-5 min-h-5 max-h-5 rounded-5", popupColor.background(70))}>{
-                                                    filterMeta.icon?.({
-                                                        context: 'card',
-                                                        className: classNames(
-                                                            "min-w-3 max-w-3 min-h-3 max-h-3 --text-gray-350 --text-white/80",
-                                                            resolveTint(
-                                                                popupThemeColor,
-                                                                'testables-popup.list.card.icon.text',
-                                                                '',
-                                                                'text'
-                                                            )
-                                                        )
-                                                    })
-                                                }</div>
-                                            </div>}
+                                            onClick={() => selectComponentFromList(filterMeta, canBeSelected)}>
+                                            {filterMeta.icon?.({className: classNames(
+                                                "w-5 h-5 text-gray-350",
+                                                resolveTint(
+                                                    popupThemeColor,
+                                                    'testables-popup.list.row.icon',
+                                                    'group-hover:text-purple-tint-90',
+                                                    'text'
+                                                )
+                                            )})}
                                             <div className="flex flex-col items-start space-y-0">
-                                                <div className="space-x-1 flex items-center gap-2 whitespace-nowrap">
-                                                    <div className={classNames("flex items-baseline gap-x-1 gap-y-0 font-regular flex-wrap text-left", {
-                                                        'text-base': !itemProps?.smallerFont,
-                                                        'text-smaller-0': itemProps?.smallerFont,
-                                                    })}>
-                                                        {beforeTitle}
+                                                <div className="space-x-1 flex items-center gap-2">
+                                                    <div className="flex items-center gap-1">
                                                         {title}
                                                     </div>
                                                     {!hasImplementation(filterMeta) && <ProBadge />}
                                                 </div>
                                             </div>
                                         </button>
-                                        {false && example && <div
-                                            className="text-smaller-1 text-gray-350 pl-8">{example}</div>}
+                                        {example && <div
+                                            className="text-smaller-1 text-gray-350 pl-15">{example}</div>}
                                     </>}
-                                <div className="px-3 empty:hidden">{bottomListItems?.map(warning => warning)}</div>
                             </div>
                         })}
                     </div>
@@ -1326,7 +1177,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
 
     const componentType = `${testableType}s` as ComponentType
 
-    let FullSelectableFiltersList = ({ extraItemsToIgnore = [], nonImplementedCanBeSelected = true, cols, onSelect }: { extraItemsToIgnore?: string[], nonImplementedCanBeSelected?: boolean, cols?: number } & Pick<Parameters<typeof SelectableFiltersList>[0], 'onSelect'>) => {
+    let FullSelectableFiltersList = ({extraItemsToIgnore = [], nonImplementedCanBeSelected = true}: {extraItemsToIgnore?: string[], nonImplementedCanBeSelected?: boolean}) => {
         const [searchQuery, setSearchQuery] = useState('')
         const searchInputRef = useRef<HTMLInputElement | null>(null)
         const isSearchEnabled = testableType === 'filter' || (testableType === 'condition' && context.scope === 'preconditions')
@@ -1337,7 +1188,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         let componentsOrderedByCategory: CategorizedComponents = getComponentsOrderedByCategory(
             componentType,
             supportedComponents,
-            [...extraItemsToIgnore, ...(context.data?.unsupportedComponents || []), ...filters.map(({ type }) => type), ...getComponentsThatCanNeverBeCombined(componentType, filters).map(({ id }) => id)],
+            [...extraItemsToIgnore, ...context.data?.unsupportedComponents || [], ...filters.map(({type}) => type)],
             // @ts-ignore
             context.scope,
             true
@@ -1376,8 +1227,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             }
         }, [currentScreenId, isSearchEnabled])
 
-        //const suggested = context.data?.suggested;
-        const suggested = getSuggestedScopeById(suggestedScope)?.suggests
+        const suggested = context.data?.suggested;
         let suggestedCategoryId: string | undefined;
 
         if (suggested) {
@@ -1398,13 +1248,11 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 const componentId = suggested.id;
                 let foundComponent: ComponentMeta | undefined;
 
-                // [NOTE]: Object.entries creates a copy and we mutate that so if you were to change that don't forget to create a local copy
                 for (const [category, components] of Object.entries(componentsOrderedByCategory)) {
                     const componentIndex = components?.findIndex(c => c.id === componentId);
                     if (componentIndex !== undefined && componentIndex >= 0 && components) {
                         foundComponent = components[componentIndex];
                         // Remove the component from its original category
-                        // can mutate here since its a copy from object.entries
                         components.splice(componentIndex, 1);
                         // Remove category if empty
                         if (components.length === 0) {
@@ -1595,7 +1443,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         const hasSearchResults = Object.values(filteredComponentsOrderedByCategory).some((componentMetas) => componentMetas.length > 0)
 
         return <div className="space-y-2 w-full">
-            {false && isSearchEnabled && <div className="">
+            {isSearchEnabled && <div className="">
                 <div className="relative">
                     <svg xmlns="http://www.w3.org/2000/svg"
                          fill="none"
@@ -1629,18 +1477,18 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 </div>
             </div>}
             {hasSearchResults
-                ? <SelectableFiltersList componentsOrderedByCategory={filteredComponentsOrderedByCategory} suggestedCategoryId={suggestedCategoryId} cols={cols} onSelect={onSelect} />
-                : <div className="px-5 py-6 text-smaller-1 text-gray-400">{/* __('No components.') */}</div>}
-            {!hasSearchQuery && <NonImplementedComponentsList extraItemsToIgnore={extraItemsToIgnore} canBeSelected={nonImplementedCanBeSelected} cols={cols} />}
+                ? <SelectableFiltersList componentsOrderedByCategory={filteredComponentsOrderedByCategory} suggestedCategoryId={suggestedCategoryId} />
+                : <div className="px-5 py-6 text-smaller-1 text-gray-400">{__('No components match your search.')}</div>}
+            {!hasSearchQuery && <NonImplementedComponentsList extraItemsToIgnore={extraItemsToIgnore} canBeSelected={nonImplementedCanBeSelected} />}
         </div>;
     };
 
-    const NonImplementedComponentsList = ({ extraItemsToIgnore = [], canBeSelected = true, cols = 2 }: { extraItemsToIgnore?: string[], canBeSelected: boolean, cols?: number }) => {
+    const NonImplementedComponentsList = ({extraItemsToIgnore = [], canBeSelected = true}: { extraItemsToIgnore?: string[], canBeSelected: boolean}) => {
         const [showList, setShowList] = useState(false)
         const nonImplementedComponents: CategorizedComponents = getComponentsOrderedByCategory(
             componentType,
             supportedComponents,
-            [...extraItemsToIgnore, ...(context.data?.unsupportedComponents || []), ...filters.map(({ type }) => type)],
+            [...extraItemsToIgnore, ...context.data?.unsupportedComponents || [], ...filters.map(({type}) => type)],
             // @ts-ignore
             context.scope,
             false
@@ -1652,7 +1500,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             return null;
         }
 
-        return <div className="pt-2 --pb-4">
+        return <div className="pt-2 pb-4">
             {!showList && <Button size={'medium'} preset={'gray'} onClick={setShowList.bind(this, true)}>
                 <div className={'inline-flex items-center gap-2 w-[max-content] hover:cursor-pointer justify-center'}>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="min-w-5 min-h-5 max-w-5 max-h-5">
@@ -1661,21 +1509,18 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                     <span>{__(`More *`).replace('*', getLabelForComponentType(componentType))}</span>
                 </div>
             </Button>}
-            {showList && <SelectableFiltersList componentsOrderedByCategory={nonImplementedComponents} canBeSelected={canBeSelected} cols={cols} />}
+            {showList && <SelectableFiltersList componentsOrderedByCategory={nonImplementedComponents} canBeSelected={canBeSelected}/>}
         </div>
     }
 
-    const renderSuggestedScope = (renderer: string | ((suggestedScope: string, context: PopupWindowsState['context']) => string) | undefined) => {
-        return typeof renderer === 'function' ? renderer(suggestedScope || '', context) : renderer
+    const renderSuggestedScope = (renderer: string | ((suggestedScope: string) => string) | undefined) => {
+        return typeof renderer === 'function' ? renderer(suggestedScope || '') : renderer
     };
 
     const supportsRefiningSelection = () => {
         if (!supportsMultipleComponents) {
             return false;
         }
-
-        const allCombinableComponents = getComponentTypesThatCanBeCombined(componentType, filters)
-        return allCombinableComponents.length
         // is type filters
         if (testableType === 'filter') {
             const hasProductsFilterInAllowedMode = filters.find(({type, options}) => {
@@ -1688,9 +1533,9 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                  * By this point the filters are products and in 'allowed' mode, so the only refining supported here is qty.
                  */
 
-                /* if (!isEditMode()) {
-                    return true//false // only allow adding quantity on the edit screen since the user has already made a choice regarding quantity on the previous screen
-                } */
+                if (!isEditMode()) {
+                    return false // only allow adding quantity on the edit screen since the user has already made a choice regarding quantity on the previous screen
+                }
 
                 return !hasQuantity
             }
@@ -1699,7 +1544,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         return true;
     }
 
-    const getDescFromComponentMeta = (componentMetaArg: [ComponentType, string], componentData: ComponentRuntimeData): string | undefined => {
+    const getDescFromComponentMeta = (componentMetaArg: [ComponentType,  string]): string | undefined => {
         const componentMeta = getComponentMeta(...componentMetaArg)
 
         if (!componentMeta) {
@@ -1709,19 +1554,28 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         const desc = getComponentMetaDataField(componentMeta, 'description');
 
         const suggestedScopeDesc =  typeof desc == 'function' ? desc({suggestedScope}) : desc;
-        const excludedNote = isExclude(componentData) && componentType === 'filters' && context.scope !== 'custom-filtered-items-map' ? `**${__('Note: the user may have these items in the cart. This filter will ignore them.')}**` : ''
-        let description = ''
+
         if (suggestedScopeDesc) {
-            description = `${suggestedScopeDesc}\n${excludedNote}`
-        } else {
-            // else lets fallback to the default description
-            description = `${withDecodedEntities(getComponentMetaData(componentMeta))?.description}\n${excludedNote}`
+            return suggestedScopeDesc;
         }
-
-        return description.trim(); // [NOTE]: trim() is extremely important here so that we dont render the element and mess up with extra gaps when the description is empy
-
+        // else lets fallback to the default description
+        return withDecodedEntities(getComponentMetaData(componentMeta))?.description;
     }
 
+    const getTitleFromComponentMeta = (componentMetaArg: [ComponentType,  string]): ReactNode => {
+        const fieldTitle = getFieldTitle(componentMetaArg);
+        const componentMeta = getComponentMeta(...componentMetaArg)
+
+        if (!suggestedScope || !componentMeta?.supportsCustomTitleForSuggestedScopes?.(suggestedScope)) {
+            return fieldTitle
+        } else if (suggestedScope === 'bogo') {
+            return <TextPreSuFixed direction={'prefix'} primary={fieldTitle} secondary={<>{__('Buy')}:</>} />
+        } else if (suggestedScope === 'item_discounts') {
+            return <TextPreSuFixed direction={'suffix'} primary={fieldTitle} secondary={__('to discount')} />
+        } else if (suggestedScope === 'cart_discounts') {
+            return <TextPreSuFixed direction={'suffix'} primary={fieldTitle} secondary={__('required for the offer')} />
+        }
+    }
 
     const iconFromSelectedFilter = () => {
         if ([editScreenId, initialIndividualComponentConfigScreenId].includes(currentScreenId)) {
@@ -1778,222 +1632,6 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 ? __('Select the date & time this coupon will be available.')
                 : renderSuggestedScope(selectedTab?.description)
         )
-
-    const sidebar = () => {
-
-        if (!supportsRefiningSelection()) {
-            return
-        }
-
-        return {
-            content: <div className="grid grid-cols-1 gap-4 pb-4">
-                <div className="flex flex-col gap-1">
-                    <h1 className="text-2x text-gray-700/70 font-normal">
-                        {false && <span
-                            className="text-gray-550 font-normal ">{__('Optional')}: </span>}
-                        <span>{{
-                            filter: __('Combine with another filter'),//__('Refine your selection'),
-                            condition: __('Restrict the scope'),
-                            default: __('Add more components')
-                        }[testableType]}</span></h1>
-                    <p className="text-smaller-1 opacity-50 leading-4" style={{ textWrap: 'balance' }}>{{
-                        filter: __('Add more filters to create a more specific group of products.'),
-                        condition: __('Add another condition that must also be met'),
-                        default: __('Select another component')
-                    }[testableType]}</p>
-                </div>
-                <BeforeIcon.Provider value={
-                    <>
-                        <div className={classNames("flex items-center justify-center gap-2 min-w-5 max-w-5 min-h-5 max-h-5 rounded-5 bg-gray-250")}>
-                            {getSelectedFilterMeta()?.icon?.({
-                                context: 'card',
-                                className: classNames(
-                                    "min-w-3 max-w-3 min-h-3 max-h-3 --text-gray-350 --text-white/80",
-                                    resolveTint(
-                                        popupThemeColor,
-                                        'testables-popup.list.card.icon.text',
-                                        '',
-                                        'text'
-                                    )
-                                )
-                            })}
-                        </div>
-                        <div className="">+</div>
-                    </ >
-                }>
-                    <BeforeTitle.Provider value={<span className="text-gray-450">And</span>}>
-                        <SelectItemProps.Provider value={{ bg: 'bg-white/60 hover:bg-white/30', shortPrefix: true, smallerFont: true }}>
-                            <FullSelectableFiltersList
-                                nonImplementedCanBeSelected={false}
-                                cols={1}
-                                onSelect={(componentMeta) => {
-                                    const selectIt = true // select this component right after adding it.
-                                    addComponentByMeta(componentMeta, selectIt)
-                                    //next()
-                                }}
-                            />
-                        </SelectItemProps.Provider>
-                    </BeforeTitle.Provider>
-                </BeforeIcon.Provider>
-            </div>
-        }
-    }
-
-    const leftSelectedCards = (canShow?: () => boolean) => supportsMultipleComponents && (canShow ? canShow() : true) && <div className="relative z-100000000">
-        <Context data={{
-            id: filters[0]?.id,
-            type: 'context',
-            mode: testableType === 'condition' ? 'test' : 'filter',
-            [testableType === 'offer' ? 'parentType' : 'testableType']: testableType,
-            children: filters.map(filter => ({
-                ...filter,
-                [testableType === 'offer' ? 'parentType' : 'testableType']: testableType,
-            })),
-        }}
-            color={popupColor}
-            activeItemIds={[getSelectedFilter()?.id || undefined].filter(id => !!id) as string[]}
-            onItemClick={filterData => setCurrentFilterId((filterData as TestableData).type)}
-            onRemoveClick={(filter) => {
-                const filterToRemove = filter as TestableData
-                removeComponent(filterToRemove.type)
-            }}
-            isRoot={false}
-            buttonsAreEnabled={false}
-            removable={filters.length > 1}
-            scaleOnHover={true}
-            popupScope={'popup-sidebar'}
-        />
-    </div>
-
-    const bellowTitle = () => getSelectedFilter() && getComponentParentTypeLabelSingular(getSelectedFilter()?.parentType!);
-
-    const configScreenTitle = (screen: ConfigScreenVariants) => () => {
-        const filter = getSelectedFilter() || filters[0]
-        if (!filter?.parentType) {
-            return ''
-        }
-        const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
-        const componentMetaArg = [filter.parentType, filter.type] as [ComponentType, string];
-        const componentMeta = getComponentMeta(...componentMetaArg)!
-        const filterTitle = getFieldTitle(componentMetaArg);
-        const componentType = testableType + 's' as ComponentType
-        return suggestedScopeMeta?.screens?.config?.title?.({ filterTitle, filter, componentMeta, componentType, screen, popupContext: context }) || filterTitle
-    }
-
-    const configureScreenContent: PopupWindowContentProps['content'] = ({ width, height, selectedTab }) => {
-        const [notes, setNotes] = useState<Note[]>([]);
-        const partialCombinationData = !!getSelectedFilterMeta() ? getPartialCombinationSupportData(getSelectedFilterMeta()!, filters) : {}
-        const suggestedScopeMeta = getSuggestedScopeById(suggestedScope!)
-
-        if (selectedTab === 'config' || !selectedTab) {
-            return <div className="grid grid-cols-1 --gap-2">
-                <SmoothHeight>
-                    <div className="grid grid-cols-1 gap-1 pb-1 empty:hidden">
-                        {partialCombinationData.popup?.errors?.(getSelectedFilter()!, filters)}
-                        {suggestedScopeMeta?.screens?.config?.warnings?.({
-                            filter: getSelectedFilter()!,
-                            selectedFilters: filters,
-                            componentMeta: getSelectedFilterMeta()!,
-                            componentType: `${testableType}s` as ComponentType,
-                        })}
-                    </div>
-                </SmoothHeight>
-                <ContentWithSidebars width={width!}
-                    height={height}
-                    fitHeightToContent={true}
-                    leftSidebarPortal
-                    floatingZIndex={10000000}
-                    leftSidebar={leftSelectedCards(() => {
-                        // only show if we have more than one filter excluding quantity
-                        //const selectedFiltersExceptQty = filters.filter(filter => filter.type !== QuantityMeta.id)
-                        // you know what upon thinking about it no, lets show it if we have added the qty filter too, so always basically
-                        return filters.length > 1;
-                    })}
-                >
-                    {hasImplementation(getSelectedFilterMeta()) ? FieldsToRender({ fieldToRender: getSelectedFilter(), notes, setNotes }) :
-                        <NonImplementedMessage />}
-                </ContentWithSidebars>
-            </div>;
-        } else if (selectedTab === 'examples') {
-            return <ExamplesSection type={getSelectedFilter()!.type} />
-        }
-    };
-
-    const screenSupportedTabs = (): { examples: boolean, docs: boolean | string } | false => {
-        const filterMeta = getSelectedFilterMeta();
-        const supportedTabs = {
-            examples: !!filterMeta?.supportsExamples,
-            docs: filterMeta?.docs || false
-        }
-
-        if (!find(supportedTabs, (supported) => !!supported)) {
-            // not a single one is supported
-            return false
-        }
-
-        return supportedTabs
-    }
-
-    const configureScreenContentTabs = () => {
-        const supportedTabs = screenSupportedTabs();
-        return supportedTabs && [
-            {
-                id: 'config',
-                label: __('Config'),
-                icon: true ? <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-3 max-w-3 min-h-3 max-h-3">
-                    <path fillRule="evenodd" d="M12 6.75a5.25 5.25 0 0 1 6.775-5.025.75.75 0 0 1 .313 1.248l-3.32 3.319c.063.475.276.934.641 1.299.365.365.824.578 1.3.64l3.318-3.319a.75.75 0 0 1 1.248.313 5.25 5.25 0 0 1-5.472 6.756c-1.018-.086-1.87.1-2.309.634L7.344 21.3A3.298 3.298 0 1 1 2.7 16.657l8.684-7.151c.533-.44.72-1.291.634-2.309A5.342 5.342 0 0 1 12 6.75ZM4.117 19.125a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Z" clipRule="evenodd" />
-                    <path d="m10.076 8.64-2.201-2.2V4.874a.75.75 0 0 0-.364-.643l-3.75-2.25a.75.75 0 0 0-.916.113l-.75.75a.75.75 0 0 0-.113.916l2.25 3.75a.75.75 0 0 0 .643.364h1.564l2.062 2.062 1.575-1.297Z" />
-                    <path fillRule="evenodd" d="m12.556 17.329 4.183 4.182a3.375 3.375 0 0 0 4.773-4.773l-3.306-3.305a6.803 6.803 0 0 1-1.53.043c-.394-.034-.682-.006-.867.042a.589.589 0 0 0-.167.063l-3.086 3.748Zm3.414-1.36a.75.75 0 0 1 1.06 0l1.875 1.876a.75.75 0 1 1-1.06 1.06L15.97 17.03a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
-                </svg> : <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-3 max-w-3 min-h-3 max-h-3">
-                    <path fillRule="evenodd" d="M12 6.75a5.25 5.25 0 0 1 6.775-5.025.75.75 0 0 1 .313 1.248l-3.32 3.319c.063.475.276.934.641 1.299.365.365.824.578 1.3.64l3.318-3.319a.75.75 0 0 1 1.248.313 5.25 5.25 0 0 1-5.472 6.756c-1.018-.086-1.87.1-2.309.634L7.344 21.3A3.298 3.298 0 1 1 2.7 16.657l8.684-7.151c.533-.44.72-1.291.634-2.309A5.342 5.342 0 0 1 12 6.75ZM4.117 19.125a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Z" clipRule="evenodd" />
-                </svg>
-            },
-            supportedTabs.examples && {
-                id: 'examples',
-                label: __('Examples'),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="min-w-3 max-w-3 min-h-3 max-h-3">
-                    <path fillRule="evenodd" d="M9.664 1.319a.75.75 0 0 1 .672 0 41.059 41.059 0 0 1 8.198 5.424.75.75 0 0 1-.254 1.285 31.372 31.372 0 0 0-7.86 3.83.75.75 0 0 1-.84 0 31.508 31.508 0 0 0-2.08-1.287V9.394c0-.244.116-.463.302-.592a35.504 35.504 0 0 1 3.305-2.033.75.75 0 0 0-.714-1.319 37 37 0 0 0-3.446 2.12A2.216 2.216 0 0 0 6 9.393v.38a31.293 31.293 0 0 0-4.28-1.746.75.75 0 0 1-.254-1.285 41.059 41.059 0 0 1 8.198-5.424ZM6 11.459a29.848 29.848 0 0 0-2.455-1.158 41.029 41.029 0 0 0-.39 3.114.75.75 0 0 0 .419.74c.528.256 1.046.53 1.554.82-.21.324-.455.63-.739.914a.75.75 0 1 0 1.06 1.06c.37-.369.69-.77.96-1.193a26.61 26.61 0 0 1 3.095 2.348.75.75 0 0 0 .992 0 26.547 26.547 0 0 1 5.93-3.95.75.75 0 0 0 .42-.739 41.053 41.053 0 0 0-.39-3.114 29.925 29.925 0 0 0-5.199 2.801 2.25 2.25 0 0 1-2.514 0c-.41-.275-.826-.541-1.25-.797a6.985 6.985 0 0 1-1.084 3.45 26.503 26.503 0 0 0-1.281-.78A5.487 5.487 0 0 0 6 12v-.54Z" clipRule="evenodd" />
-                </svg>
-            },
-            supportedTabs.docs && {
-                id: 'docs',
-                label: __('Docs'),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-3 max-w-3 min-h-3 max-h-3">
-                    <path d="M11.25 4.533A9.707 9.707 0 0 0 6 3a9.735 9.735 0 0 0-3.25.555.75.75 0 0 0-.5.707v14.25a.75.75 0 0 0 1 .707A8.237 8.237 0 0 1 6 18.75c1.995 0 3.823.707 5.25 1.886V4.533ZM12.75 20.636A8.214 8.214 0 0 1 18 18.75c.966 0 1.89.166 2.75.47a.75.75 0 0 0 1-.708V4.262a.75.75 0 0 0-.5-.707A9.735 9.735 0 0 0 18 3a9.707 9.707 0 0 0-5.25 1.533v16.103Z" />
-                </svg>,
-                suffix: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="min-w-3 max-w-3 min-h-3 max-h-3">
-                    <path fillRule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z" clipRule="evenodd" />
-                </svg>,
-                onClick: typeof supportedTabs.docs === 'string' && (() => {
-                    window.open(supportedTabs.docs as string, '_blank')
-                })
-
-            },
-        ].filter(Boolean);
-    }
-
-    const getErrorsContentForFooter = (screen: ScreenKey) => {
-        const suggestedScopeMeta = getSuggestedScopeById(suggestedScope);
-        const errors = [
-            // the suggested scope errors
-            ...(suggestedScopeMeta?.errors?.[`${testableType}s` as ComponentType]?.(filters, screen) || []),
-            // the internal errors by each filter
-            ...filters.map((filter): [ComponentRuntimeData, ComponentMeta] => [filter, getComponentMetaFromType(filter.type)!])
-                .map(([filter, componentMeta]) => componentMeta?.errors?.(filter!, filters))
-                .flat()
-                .filter(Boolean)
-        ] as ReactNode[];
-
-        // now let's try to 
-        if (errors?.length) {
-            // there are some warnings so abort and show the disabled primary buttons
-            // [todo]: change this label to support for other types like conditions
-            return <div className="grid grid-cols-1 gap-1">
-                {errors}
-                <Button preset="gray" size="small" disabled>{__('This configuration is not compatible')}</Button>
-            </div> //
-        }
-    }
     const screens: ScreenProps[] = [
         ...[context.data?.suggestedScopeExperienceSelector? {
             id: scopeSelectionScreenId,
@@ -2001,8 +1639,8 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             description: __('Select the type of offer you plan to add to get a more personalized product filtering experience.'),
             contentWidth: () => fieldsContentWidth,
             content: ({height, width}) => {
-                return <SelectableList<typeof suggestedScopes[number]>
-                        layout="grid"
+                return <ScrollableListWithFade maxHeight={height || '100%'} className="pb-4">
+                    <SelectableList<typeof suggestedScopes[number]>
                         categorizedItems={{
                             uncategorized: suggestedScopes
                         }}
@@ -2014,20 +1652,19 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                         }}
                         itemRenderer={{
                             customRender: ({id, description, label, examples}, selectItem) => {
-                                return <EmulatedButton className="p-4 --border-px --border-gray-200 --hover:border-purple-normal rounded-1 bg-gray-150/20 hover:bg-gray-150/40 flex flex-col gap-3 w-full group transition-all ease active:scale-95" onClick={selectItem}>
+                                return <EmulatedButton className="p-4 border-px border-gray-200 hover:border-purple-normal rounded-1 flex flex-col gap-3 w-full group transition-all ease active:scale-95" onClick={selectItem}>
                                     <header className="flex flex-col gap-2 text-left">
-                                        <div className="flex flex-col items-start gap-2">
-                                            <div className="min-w-7 min-h-7 max-w-7 max-h-7 rounded-[10px] bg-blue-90 --group-hover:bg-purple-normal text-white flex items-center justify-center transition-all ease">
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-4 max-w-4 min-h-4 max-h-4">
-                                                    <path d="M9.375 3a1.875 1.875 0 0 0 0 3.75h1.875v4.5H3.375A1.875 1.875 0 0 1 1.5 9.375v-.75c0-1.036.84-1.875 1.875-1.875h3.193A3.375 3.375 0 0 1 12 2.753a3.375 3.375 0 0 1 5.432 3.997h3.943c1.035 0 1.875.84 1.875 1.875v.75c0 1.036-.84 1.875-1.875 1.875H12.75v-4.5h1.875a1.875 1.875 0 1 0-1.875-1.875V6.75h-1.5V4.875C11.25 3.839 10.41 3 9.375 3ZM11.25 12.75H3v6.75a2.25 2.25 0 0 0 2.25 2.25h6v-9ZM12.75 12.75v9h6.75a2.25 2.25 0 0 0 2.25-2.25v-6.75h-9Z" />
+                                        <div className="flex items-center gap-2">
+                                            <div className="min-w-7 min-h-7 max-w-7 max-h-7 rounded-[10px] bg-gray-300/90 group-hover:bg-purple-normal text-white flex items-center justify-center transition-all ease">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="min-w-4 min-h-4 max-w-4 max-h-4">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 11.25v8.25a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 1 0 9.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1 1 14.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
                                                 </svg>
-
                                             </div>
-                                            <h1 className="text-base font-regular text-gray-750 --group-hover:text-purple-normal transition-all ease">{label}</h1>
+                                            <h1 className="text-base font-medium text-gray-750 group-hover:text-purple-normal transition-all ease">{label}</h1>
                                         </div>
-                                        <p className="text-smaller-1 leading-4 text-gray-800/40">{description}</p>
+                                        <p className="text-[13px] leading-4 text-gray-450">{description}</p>
                                     </header>
-                                    {false && <ul className={classNames('grid gap-1', {
+                                    <ul className={classNames('grid gap-1', {
                                         'grid-cols-1': true,//examples.length <= 2,
                                         //'grid-cols-2': examples.length > 2
                                     })}>
@@ -2035,7 +1672,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                                             <div className="min-w-2 min-h-2 max-w-2 max-h-2 rounded-[3px] bg-gray-300 mt-1"></div>
                                             <p className="leading-4 text-smaller-2">{example}</p>
                                         </li>)}
-                                    </ul>}
+                                    </ul>
                                 </EmulatedButton>
                             },
                             content: ({label}) => {
@@ -2057,7 +1694,8 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                             // move to next screen
                             next()
                         }}
-                />
+                    />
+                </ScrollableListWithFade>;
             },
             showBottomNavigation: false,
         } : undefined].filter(screen => !!screen),
@@ -2079,43 +1717,36 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                         setTestableType(testableType as ComponentDataType)
                     }} width={'auto'} style={'transparent'}/>
                     }
-                    <FullSelectableFiltersList />
+                    <ScrollableListWithFade maxHeight={selectableFiltersListHeight} className="w-full pb-5">
+                        <FullSelectableFiltersList />
+                    </ScrollableListWithFade>
                 </div>
             },
             showBottomNavigation: false,
         },
         {
             id: initialIndividualComponentConfigScreenId,
-            onBackToThisScreen: () => {
-                let qtyIndex = filters.findIndex((filter) => filter.type === QuantityMeta.id)
-                if (qtyIndex >= 0) {
-                    setFilters(
-                        filters.filter((filter, index) => index !== qtyIndex)
-                    )
-                    setQtyChoice('no-quantity')
-                }
-            },
             canNavigateToThisScreen: () => {
                 const filterMeta = getSelectedFilterMeta()!
+
                 if (!filterMeta) {
                     return false;
                 }
-                console.log('can navigate', isConfigurable(filterMeta, context.scope))
                 // check if the selected filter can be configured,
-                const configurable = isConfigurable(filterMeta, context.scope)
+                return isConfigurable(filterMeta, context.scope)
+            },
+            title() {
+                const firstFilter = filters[0]
 
-                // now listen, why not just return false and let the TestablesPopupWindow commit and close on false? because there are scenarios in which 
-                // the component cannot be configured but we do want to move forward to a next screen, like the AnyProducts filter, we want to move to the qty screen on the new tree popup window.
-                if (isDict<{ action: string }>(configurable) && configurable.action === 'apply') {
-                    return applyFilters.bind(this)
+                if (!firstFilter?.parentType) {
+                    return ''
                 }
 
-                return configurable
+                const metaArgs = [firstFilter.parentType, firstFilter.type] as [ComponentType, string]
+                return getTitleFromComponentMeta(metaArgs)
             },
-            title: configScreenTitle('initial-config'),
-            bellowTitle,
             description() {
-                const firstFilter = getSelectedFilter() || filters[0]
+                const firstFilter = filters[0]
 
                 if (!firstFilter?.parentType) {
                     return ''
@@ -2123,45 +1754,42 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
 
                 const componentMetaArg = [firstFilter.parentType, firstFilter.type]
 
-                return getDescFromComponentMeta(componentMetaArg, firstFilter)
+                return getDescFromComponentMeta(componentMetaArg)
             },
             icon: iconFromSelectedFilter,
             contentWidth: () => fieldsContentWidth,
-            tabs: configureScreenContentTabs,
-            content: configureScreenContent,
-            showBottomNavigation: () => canShowBottomNavigation() && hasImplementation(getSelectedFilterMeta()),
-            primaryBottom: ({ selectedTab }) => {
-                if (selectedTab === 'examples') {
-                    return
-                }
-
-
-                const hasQuantityFilter = filters.find(filter => filter.type === QuantityMeta.id)
-                const hasCombinedSubtotal = filters.find(filter => filter.type === MinimumCombinedCostOfItemsMeta.id)
-
-                let canNavigateFurther: boolean
-                if (componentType !== 'filters') {
-                    // since this is the screen for the first config, when adding other components such as conditions, the next screens never apply to them
-                    canNavigateFurther = false
-                } else {
-                    if (context.scope === 'custom-filtered-items-map') {
-                        // not on advanced get y
-                        canNavigateFurther = false
-                    } else {
-                        canNavigateFurther = supportsMultipleComponents && !hasQuantityFilter && !hasCombinedSubtotal
+            content: ({width, height}) => {
+                const [notes, setNotes] = useState<Note[]>([])
+                return <ContentWithSidebars width={width!}
+                                            height={height}
+                                            fitHeightToContent={true}
+                                            rightSidebar={<AnimatePresence>
+                                                {notes.map(({id, title, content}) => <ToolTip key={
+                                                    /*
+                                                        id might be the same for different notes
+                                                        (this is on purpose)
+                                                        we might want to add a different key for each note
+                                                        so that animations work on new notees with the same id
+                                                     */
+                                                    id + title
+                                                }
+                                                                                          id={id}
+                                                                                          title={title}
+                                                                                          content={content}
+                                                                                            />)}
+                                            </AnimatePresence>}
+                >
+                    {hasImplementation(getSelectedFilterMeta())? FieldsToRender({fieldToRender: getSelectedFilter(), notes, setNotes}) :
+                        <NonImplementedMessage />
                     }
-                }
-
-                const errorsContent = getErrorsContentForFooter('config.initial')
-
-                if (errorsContent) {
-                    return errorsContent
-                }
-
+                </ContentWithSidebars>
+            },
+            showBottomNavigation: () => canShowBottomNavigation() && hasImplementation(getSelectedFilterMeta()),
+            primaryBottom: () => {
                 return {
-                    label: (canNavigateFurther ? __('Next') : __('Done')),
+                    label: (supportsMultipleComponents ? __('Next') : __('Done')),
                     onClick: () => {
-                        if (!canNavigateFurther) {
+                        if (!supportsMultipleComponents) {
                             applyFilters();
                             return
                         } else if (testableType === 'filter' && getSelectedFilter()?.type !== QuantityMeta.id) {
@@ -2187,8 +1815,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                         next()
                     }
                 }
-            },
-            sidebar
+            }
         },
         {
             id: quantityScreenId,
@@ -2204,39 +1831,26 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 return supportsQuantity;
             },
             title() {
-                const filter = getSelectedFilter() || filters[0]
-                if (!filter?.parentType) {
-                    return ''
+                if (suggestedScope === 'bogo') {
+                    return __('How many items must the customer buy?');
                 }
-                const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
-                const componentMetaArg = [filter.parentType, filter.type] as [ComponentType, string];
-                const componentMeta = getComponentMeta(...componentMetaArg)!
-                const filterTitle = getFieldTitle(componentMetaArg);
-                const componentType = testableType + 's' as ComponentType
-                const renderedTitle = typeof suggestedScopeMeta?.screens?.quantity?.title === 'function' ? suggestedScopeMeta?.screens?.quantity?.title({ filter, componentMeta, componentType, popupContext: context }) : suggestedScopeMeta?.screens?.quantity?.title;
-                const title = renderedTitle || <TextPreSuFixed direction={'prefix'} primary={__('Select a Quantity')} secondary={`${__('Optional')}:`} />
 
-                return title
+                return <TextPreSuFixed direction={'prefix'} primary={__('Select a Quantity')} secondary={`${__('Optional')}:`} />;
             },
             description() {
-
-                const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
-                const description = suggestedScopeMeta?.screens?.quantity?.description
-
-                return description
+                return QuantityMeta?.description?.({suggestedScope: suggestedScope || ''})
             },
             contentWidth: () => fieldsContentWidth,
             content: ({width}) => {
                 const addQuantityFilter = () => addComponentByMeta(QuantityMeta, false);
                 let selectedQuantityFilter = filters.find(({type}) => type === QuantityMeta.id);
-                const mustHaveQuantity = !!getSuggestedScopeById(suggestedScope)?.screens?.quantity?.mustHaveQuantity
 
-                if (mustHaveQuantity && !selectedQuantityFilter) {
+                if (suggestedScope === 'bogo' && !selectedQuantityFilter) {
                     // auto select the quantity filter because its required for bogo's
                     addQuantityFilter()
                 }
 
-                const canShowOptionalTabs = !mustHaveQuantity
+                const canShowOptionalTabs = suggestedScope !== 'bogo'
 
                 return <ContentWithSidebars width={width!}>
                     <div className="space-y-2 w-full">
@@ -2297,25 +1911,25 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 */
             },
             primaryBottom: () => {
-                const errorsContent = getErrorsContentForFooter('qty')
-
-                if (errorsContent) {
-                    return errorsContent
+                let label = __('Next');
+                // a true bool needs be checked. 'truthy' doesnt cut it here.
+                if (refineCanNavigateToThisScreen() !== true) {
+                    label =  __('Apply')
                 }
                 return {
-                    label: __('Apply'),
-                    onClick: applyFilters
+                    label,
                 }
             }
         },
         {
             id: refineSelectionScreenId,
-            canNavigateToThisScreen: () => false, // && refineCanNavigateToThisScreen, // this is the old screen that was replaced by the sidebar
+            canNavigateToThisScreen: refineCanNavigateToThisScreen,
             title: undefined,
             description: undefined,
             contentWidth: () => fieldsContentWidth,
             content: ({height}) => {
-                return <div className="flex flex-col gap-10">
+                return <ScrollableListWithFade maxHeight={height || '100%'} className="w-full pb-4">
+                    <div className="flex flex-col gap-10">
                         <div className="space-y-2">
                             <div className="relative space-y-2 --min-w-65">
                                 <div className="text-gray-750 --text-center">
@@ -2367,13 +1981,14 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                                     default: __('Select another component')
                                 }[testableType]}</p>
                             </div>
-                            <FullSelectableFiltersList nonImplementedCanBeSelected={false} />
+                            <FullSelectableFiltersList extraItemsToIgnore={[AnyProductsMeta.id]} nonImplementedCanBeSelected={false} />
                             {/*<div
                                 className="relative px-2 py-6 border-px border-gray-200 rounded-1 w-full max-w-full whitespace-nowrap flex-nowrap">
                             </div>
                             */}
                         </div>
-                </div>
+                    </div>
+                </ScrollableListWithFade>
             },
             primaryBottom: () => {
                 return ({
@@ -2387,9 +2002,11 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         },
         {
             id: editScreenId,
+            disableScreenTransition: true,
             canNavigateToThisScreen: () => {
-                console.log('edit baby')
                 if (isEditMode()) {
+                    // check if the selected filter can be configured,
+                    // if not, let's go to the 'refine' selection screen so that the user may add other filters, which should be what they want when editing
                     const selectedFilter = getSelectedFilter()
                     const selectedFilterMeta = selectedFilter ? getComponentMeta((testableType + 's' as unknown as ComponentType), selectedFilter?.type || '') : undefined
 
@@ -2397,50 +2014,89 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                         return true;
                     }
 
-                    // check if the selected filter can be configured,
-                    // if not:
-                    //  - (this case not yet implemented): lets check if there are more filters that can be configured and select the first,
-                    //  - otherwise: start over.
                     const canBeConfigured = isConfigurable(selectedFilterMeta, context.scope) !== false
 
                     if (!canBeConfigured) {
-                        // return an action to perform, in this case, just start over since this cannot be configured.
-                        return () => {
-                            reset()
-                        }
+                        // return an action to perfom, in this case, just close the popup successfully
+                        return () => setCurrentScreenId(refineSelectionScreenId)
                     }
                 }
                 return true // edit mode can always be configured
             },
-            title: configScreenTitle('edit')/* () => {
+            title: () => {
                 if (currentFilterId) {
                     const parentType = filters.find(({type}) => type === currentFilterId)?.parentType
 
                     if (parentType) {
-                        return getTitleFromComponentMeta([parentType, currentFilterId], getSelectedFilter()!)
+                        return getTitleFromComponentMeta([parentType, currentFilterId])
                     }
 
                     return '';
                 }
 
                 return '';
-            } */,
-            bellowTitle,
+            },
             description: () => {
                 if (currentFilterId) {
                     const parentType = filters.find(({type}) => type === currentFilterId)?.parentType
 
                     if (parentType) {
 
-                        return getDescFromComponentMeta([parentType, currentFilterId], getSelectedFilter()!)
+                        return  getDescFromComponentMeta([parentType, currentFilterId])
 
                         //return getFieldDescription([parentType, currentFilterId])
                     }
                 }
             },
-            tabs: configureScreenContentTabs,
             icon: iconFromSelectedFilter,
-            content: configureScreenContent,
+            content: ({width, height}) =>
+                <ContentWithSidebars width={width!}
+                                     leftSidebarPortal={false}
+                                     floatingZIndex={popupWindowZIndex + 1}
+                                     height={height}
+                                     fitHeightToContent={true}
+                                     leftSidebar={supportsMultipleComponents && <div>
+                                           <Context data={{
+                                              id: filters[0]?.id,
+                                             type: 'context',
+                                             mode: testableType === 'condition' ? 'test' : 'filter',
+                                             [testableType === 'offer' ? 'parentType' : 'testableType']: testableType,
+                                             children: filters.map(filter => ({
+                                                 ...filter,
+                                                 [testableType === 'offer' ? 'parentType' : 'testableType']: testableType,
+                                             })),
+                                         }}
+                                                  color={popupColor}
+                                                   activeItemIds={[getSelectedFilter()?.id || undefined].filter(id => !!id) as string[]}
+                                                   onItemClick={filterData => setCurrentFilterId((filterData as TestableData).type)}
+                                                   onRemoveClick={(filter) => {
+                                                      const filterToRemove = filter as TestableData
+                                                      removeComponent(filterToRemove.type)
+                                                  }}
+                                                  isRoot={false}
+                                                  buttonsAreEnabled={false}
+                                                  removable={filters.length > 1}
+                                                  scaleOnHover={true}
+                                                  popupScope={'popup-sidebar'}
+                                         />
+                                     </div>}
+                                     rightSidebar={undefined}
+                >
+                    <div className="space-y-5 w-full">
+                        {(() => {
+                            const [notes, setNotes] = useState<Note[]>([])
+                            const selectedFilter = getSelectedFilter()
+                            const selectedFilterMeta = getSelectedFilterMeta()
+
+                            if (!hasImplementation(selectedFilterMeta)) {
+                                return <NonImplementedMessage note={unavailableComponentMessage} />
+                            }
+
+                            return FieldsToRender({fieldToRender: selectedFilter, notes,
+                                                   setNotes})
+                        })()}
+                    </div>
+                </ContentWithSidebars>,
             contentWidth: () => fieldsContentWidth,
             backTo: () => {
                 const startOverScreen = {
@@ -2455,31 +2111,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 return filters.length > 1 ? startOverScreen : null
             },
             showBottomNavigation: canShowBottomNavigation,
-            primaryBottom: ({selectedTab}) => {
-                if (selectedTab === 'examples') {
-                    return
-                }
-
-                // what if we have both errors from suggested scopes and errors from partial combinations?
-                const errorsContent = getErrorsContentForFooter('config.edit')
-
-                if (errorsContent) {
-                    return errorsContent
-                }
-
-                // here lets render a gray disabled button if there are issues with the compat of the filters
-                const allSelectedFiltersMeta = filters.map((filter) => getComponentMetaFromType(filter.type))
-                for (let filterMeta of allSelectedFiltersMeta) {
-                    // because the canBeCombined() will check all the selected filters and passing just $filters will include the current filter and that can cause logic issues
-                    const selectedFiltersButTheCurrent = filters.filter(filter => filter.type !== filterMeta?.id);
-                    const partialCombinationSupportData = getPartialCombinationSupportData(filterMeta!, selectedFiltersButTheCurrent)
-                    const filterData = filters.find(({ type }) => type === filterMeta!.id)
-                    if (filterData && partialCombinationSupportData.popup?.errors?.(filterData, selectedFiltersButTheCurrent)?.length) {
-                        // there are some warnings so abort and show the disabled primary buttons
-                        // [todo]: change this label to support for other types like conditions
-                        return <Button preset="gray" size="small" disabled>{__('These filter combinations are not compatible.')}</Button> //
-                    }
-                }
+            primaryBottom: () => {
                 if (isEditMode()) {
                     return {
                         label: __('Apply Changes'),
@@ -2495,10 +2127,25 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                     onClick: applyFilters,
                 })
             },
-            sidebar
+            secondaryBottom: supportsMultipleComponents ? (() => {
+                    if (!supportsRefiningSelection()) {
+                        return undefined;
+                    }
+                    return ({
+                        label: __('Add another *').replace('*', {
+                            ['filter']: __('filter'),
+                            ['condition']: __('condition'),
+                            ['offer']: __('offer'),
+                            default: __('component'),
+                        }[testableType]),
+                        onClick: () => {
+                            setCurrentScreenId(refineSelectionScreenId)
+                        },
+                    })
+                }
+            ) : undefined
         },
     ].filter(screen => screen !== undefined) as ScreenProps[];
-    const currentScreen: typeof screens[number] | undefined = typeof currentScreenId === 'number' ? screens.find(({ id }) => id === currentScreenId) : undefined
 
     const finalizeClose = (data: Parameters<typeof onClose>[0]) => {
         // @ts-ignore
@@ -2540,32 +2187,33 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         canGoBack = false
     }
 
+
     return <SuggestedScopeContext.Provider value={suggestedScope || ''}>
-            <PopupWindow
-                id={windowId}
-                isOpen={isOpen}
-                zIndex={popupWindowZIndex}
-                color={popupThemeColor}
-                onClose={() => close({
-                    status: 'fail',
-                    componentType: testableType,
-                    components: [],
-                }, false)}
-                screenId={currentScreenId}
-                setCurrentScreenId={setCurrentScreenId}
-                defaultScreenId={defaultScreenId}
-                screens={screens}
-                showBackNavigation={canGoBack}
-                customTop={context?.data?.top}
-                customWidth={context?.data?.width}
-                headerCenteredContent={suggestedScope ? <div className={"flex items-center gap-1 tracking-normal text-gray-400 text-base rounded-2 border-px border-gray-150 border-opacity-80 --bg-gray-150 bg-opacity-40 px-3 py-1"}>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                        stroke="currentColor" className="min-w-4 min-h-4 max-w-4 max-h-4">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
-                    </svg>
-                    <span className="font-normal">{getSuggestedScopeById(suggestedScope)?.label}</span>
-                </div> : undefined}
+        <PopupWindow
+            id={windowId}
+            isOpen={isOpen}
+            zIndex={popupWindowZIndex}
+            color={popupThemeColor}
+            onClose={() => close({
+                status: 'fail',
+                componentType: testableType,
+                components: [],
+            }, false)}
+            screenId={currentScreenId}
+            setCurrentScreenId={setCurrentScreenId}
+            defaultScreenId={defaultScreenId}
+            screens={screens}
+            showBackNavigation={canGoBack}
+            customTop={context?.data?.top}
+            customWidth={context?.data?.width}
+            headerCenteredContent={suggestedScope? <div className={"flex items-center gap-1 tracking-normal text-gray-400 text-base rounded-2 border-px border-gray-150 border-opacity-80 --bg-gray-150 bg-opacity-40 px-3 py-1"}>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                     stroke="currentColor" className="min-w-4 min-h-4 max-w-4 max-h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"/>
+                </svg>
+                <span className="font-normal">{getSuggestedScopeById(suggestedScope)?.label}</span>
+            </div> : undefined}
         />
     </SuggestedScopeContext.Provider>
 

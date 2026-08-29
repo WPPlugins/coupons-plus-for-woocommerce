@@ -19,7 +19,7 @@ class TestableGroupFactoryFromData implements TestableGroupFactoryFromDataInterf
 
     public function create($testableGroupData) : TestableComposite
     {
-        if ($testableGroupData->getType()->___is('context')) {
+        if ($testableGroupData->getType()->is('context')) {
             return $this->contextFactory->create($testableGroupData);
         }
         

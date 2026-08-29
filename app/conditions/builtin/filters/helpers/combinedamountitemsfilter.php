@@ -8,7 +8,7 @@ use CouponsPlus\App\Quantities\AmountValidator;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\JSONMapper;
 use CouponsPlus\Original\Collections\MappedObject;
-use CouponsPlusDependencies\Mistralys\SubsetSum\SubsetSum;
+use Mistralys\SubsetSum\SubsetSum;
 
 #[\AllowDynamicProperties]
 Class CombinedAmountItemsFilter
@@ -118,7 +118,7 @@ Class CombinedAmountItemsFilter
             (array) $matchedQuantities = $subset->hasMatches() ? $subset->getMatches()[0] : [];
         }
 
-        (bool) $hasMatches = (bool) count($matchedQuantities);
+        (boolean) $hasMatches = (boolean) count($matchedQuantities);
 
         (array) $argumentsForFindingTheSets = [
             $allItemsSplitIndividually, 
@@ -216,7 +216,7 @@ Class CombinedAmountItemsFilter
     }
     
 
-    protected function getMaximum(ItemsSet $itemsSet, ?AmountValidator $amountValidator = null) : ItemsSet
+    protected function getMaximum(ItemsSet $itemsSet, AmountValidator $amountValidator = null) : ItemsSet
     {
         $amountValidator = $amountValidator ?? $this->getAmountValidator();
         $amountValidator->setAmount($itemsSet->getCombinedField($this->stateKey, $positiveOnly = false));
@@ -229,8 +229,8 @@ Class CombinedAmountItemsFilter
         //do not remove these calls
         (float) $minimum = $this->getAmountValidator()->getExpectedRangeAmount('minimum')?: 0; 
         (float) $maximum = $this->getAmountValidator()->getExpectedRangeAmount('maxmimum')?: $amountValidator->getExpectedAmount();
-        (bool) $minimumIsWhole = floor($minimum) == $minimum;
-        (bool) $maximumIsWhole = floor($maximum) == $maximum;
+        (boolean) $minimumIsWhole = floor($minimum) == $minimum;
+        (boolean) $maximumIsWhole = floor($maximum) == $maximum;
 
         (float) $step = !$minimumIsWhole || !$maximumIsWhole || $minimum == 0? 0.01 : 1; # if we're dealing with floats or integers
 

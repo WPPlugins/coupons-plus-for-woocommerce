@@ -22,21 +22,21 @@ Class DashboardScriptsHandler extends EventHandler
             return;
         }
 
+        wp_enqueue_style(
+            Env::getwithPrefix('dashboard-styles'), 
+            Env::directoryURI().'/app/scripts/dashboard/styles/build/dashboard.css',
+            null,
+            $version = Env::settings()->environment === 'development'? time() : '1.1.2'
+        );
+
         /**
          * Only used to force loading production on dev environments. Uncomment to use when on development.
          */
-        (bool) $forceProduction = false/*sanitize_text_field(wp_unslash($_GET['production'] ?? ''))*/;
-        (bool) $loadProduction = Env::settings()->environment === 'production' || ($forceProduction === 'true');
+        (boolean) $forceProduction = false/*sanitize_text_field(wp_unslash($_GET['production'] ?? ''))*/;
+        (boolean) $loadProduction = Env::settings()->environment === 'production' || ($forceProduction === 'true');
         (string) $dashboardID = Env::getwithPrefix('dashboard');
 
         if ($loadProduction) {
-            wp_enqueue_style(
-                Env::getwithPrefix('dashboard-styles'),
-                Env::directoryURI().'/app/scripts/dashboard/styles/build/dashboard.css',
-                null,
-                $version = $this->getVersionForCash()
-            );
-
             (object) $assetsData = static::getAssetsData();
             (object) $mainEntry = $assetsData->get('src/main.tsx');
 
@@ -46,7 +46,7 @@ Class DashboardScriptsHandler extends EventHandler
                     Env::getwithPrefix('dashboard-main'),
                     Env::directoryURI()."app/scripts/dashboard/dist/{$mainEntry->css[0]}",
                     null,
-                    $version = $this->getVersionForCash()
+                    '1.0.0'
                 );
             }
 
@@ -57,7 +57,7 @@ Class DashboardScriptsHandler extends EventHandler
                     'jquery', 
                     function_exists('wp_set_script_translations') ? 'wp-i18n' : '',
                 ]),
-                $version = $this->getVersionForCash(),
+                $version = '1.1.1',
                 $inFooter = true
             );
 
@@ -106,18 +106,13 @@ Class DashboardScriptsHandler extends EventHandler
         );
     }
 
-    protected function getVersionForCash()
-    {
-        return Env::settings()->environment === 'development'? time() : (Env::settings()->version ?? null);
-    }
-
     protected function registerGlobalStylesAndScripts()
     {
         wp_enqueue_style(
             Env::getwithPrefix('global'), 
             Env::directoryURI().'app/styles/dashboard-global.css',
             null,
-            $this->getVersionForCash()
+            '1.0.0'
         );
     }
 

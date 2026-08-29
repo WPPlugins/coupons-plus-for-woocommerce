@@ -1,13 +1,16 @@
-import { FC, useMemo, useRef } from "react";
-import { PopupWindow } from "../PopupWindow";
-import { useAtom } from "jotai/index";
-import { __ } from "../globals";
-import { merge } from "lodash";
-import { BuyXGetYNotInCartNotificationWindowStateAtom } from "./atoms";
-import { BuyXGetYNotInCartNotificationConfigFields } from "./BuyXGetYNotInCartNotificationConfigFields";
-import { NotInCartNotification } from "./cards/BuyXGetY.card";
-import { getPopupStackDimensionCalculators } from "./ulitilies";
-import { useOpenPopupsCount } from "./hooks";
+import React, {FC, useMemo, useRef, useState} from "react";
+import {PopupWindow} from "../PopupWindow";
+import {useAtom} from "jotai/index";
+import {__} from "../globals";
+import {NewTreeActions} from "./NewTreeActions";
+import {MultiSelect} from "./fields/MultiSelect";
+import {BuyXGetYSpecificProductConfigFields} from "./BuyXGetYSpecificProductConfigFields";
+import {merge} from "lodash";
+import {BuyXGetYNotInCartNotificationWindowStateAtom} from "./atoms";
+import {BuyXGetYNotInCartNotificationConfigFields} from "./BuyXGetYNotInCartNotificationConfigFields";
+import {NotInCartNotification} from "./cards/BuyXGetY";
+import {getPopupStackDimensionCalculators} from "./ulitilies";
+import {useOpenPopupsCount} from "./hooks";
 
 export type BuyXGetYNotInCartNotificationPopupWindowProps = {
 }

@@ -2,16 +2,10 @@
 
 namespace CouponsPlus\App\Coupon\Tree\TestableHooks;
 
-use CouponsPlus\App\Conditions\ItemsSet;
-use CouponsPlus\App\Coupon\Abilities\DashboardCard;
-use CouponsPlus\App\Offers\OffersSet;
-use CouponsPlus\App\Offers\OffersSetCollection;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\App\Coupon\Tree\Abilities\Branch;
 use CouponsPlus\App\Coupon\Tree\Testable\ProtectedGlobalState;
 use CouponsPlus\App\Coupon\Tree\Sets\Abilities\ItemsSetSorterInterface;
-if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
-
 
 /**
  * Why this? because we need to set a state once in a deeply nested tree.
@@ -90,136 +84,21 @@ function useBranch() : ?Branch
  * @param callable(): T $callback
  * @return T
  */
-function excludingTestableTypes(array $testableTypesToExclude, callable $callback): array
+function excludingTestableTypes(array $testableTypesToExclude, callable $callback)
 {
-    $keys = [
-        // these are the types to exclude
-        ProtectedGlobalState::getInstance()->addData('testables_to_exclude', new Collection($testableTypesToExclude)),
-        // and these are the objects that were excluded at runtime (with options loaded etc.)
-        ProtectedGlobalState::getInstance()->addData('excluded_testables', new Collection([])),
-    ];
-
-    $result = $callback();
-    $excludedAtRuntime = ProtectedGlobalState::getInstance()->getData('excluded_testables') ?? new Collection([]);
-
-    array_map(fn($key) => ProtectedGlobalState::getInstance()->removeData($key), $keys);
-
-    return [$result, $excludedAtRuntime];
-}
-
-function useExcludedTestableTypes() : array
-{
-    return [
-        ProtectedGlobalState::getInstance()->getData('testables_to_exclude') ?? new Collection([]),
-        function(DashboardCard $testable) {
-            $excluded = ProtectedGlobalState::getInstance()->getData('excluded_testables');
-
-            if ($excluded instanceof Collection) {
-                $excluded->push($testable);
-            }
-        }
-    ];
-}
-
-
-function usingSkippingBranchItemPrefiltering(callable $callback)
-{
-    $keys = [
-        // these are the types to exclude
-        ProtectedGlobalState::getInstance()->addData('skipping_branch_item_excludes', true),
-    ];
+    $key = ProtectedGlobalState::getInstance()->addData('excluded_testables', new Collection($testableTypesToExclude));
 
     $result = $callback();
 
-    array_map(fn($key) => ProtectedGlobalState::getInstance()->removeData($key), $keys);
+    ProtectedGlobalState::getInstance()->removeData($key);
 
     return $result;
 }
 
-function useSkipBranchItemPrefiltering(): bool
+function useExcludedTestableTypes() : Collection
 {
-    return ProtectedGlobalState::getInstance()->getData('skipping_branch_item_excludes') ?? false;
+    return ProtectedGlobalState::getInstance()->getData('excluded_testables') ?? new Collection([]);
 }
-
-function usingOffersSetCollection(OffersSetCollection $offers, callable $callback)
-{
-    $keys = [
-        // these are the types to exclude
-        ProtectedGlobalState::getInstance()->addData('offers_set_collection', $offers),
-    ];
-
-    $result = $callback();
-
-    array_map(fn($key) => ProtectedGlobalState::getInstance()->removeData($key), $keys);
-
-    return $result;
-}
-
-function useOffersSetCollection(): OffersSetCollection
-{
-    return ProtectedGlobalState::getInstance()->getData('offers_set_collection') ?? new OffersSetCollection([]);
-}
-
-function usingOffersSet(OffersSet $offersSet, callable $callback)
-{
-    $keys = [
-        // these are the types to exclude
-        ProtectedGlobalState::getInstance()->addData('offers_set', $offersSet),
-    ];
-
-    $result = $callback();
-
-    array_map(fn($key) => ProtectedGlobalState::getInstance()->removeData($key), $keys);
-
-    return $result;
-}
-
-function useOffersSet(): OffersSet
-{
-    return ProtectedGlobalState::getInstance()->getData('offers_set') ?? new OffersSet([]);
-}
-
-function usingExtraCartItems(Collection $cartItems, callable $callback)
-{
-    $keys = [
-        // these are the types to exclude
-        ProtectedGlobalState::getInstance()->addData('extra_cart_items', $cartItems),
-    ];
-
-    $result = $callback();
-
-    array_map(fn($key) => ProtectedGlobalState::getInstance()->removeData($key), $keys);
-
-    return $result;
-}
-
-function useExtraCartItems(): Collection
-{
-    return ProtectedGlobalState::getInstance()->getData('extra_cart_items') ?? new Collection([]);
-}
-
-function usingCartSimulation(Collection $cartItems, callable $callback)
-{
-    $keys = [
-        ProtectedGlobalState::getInstance()->addData('in_simulation', true),
-    ];
-
-    $result = usingExtraCartItems($cartItems, $callback);
-
-    array_map(fn($key) => ProtectedGlobalState::getInstance()->removeData($key), $keys);
-
-    return $result;
-}
-
-function useCartSimulation(): array
-{
-    return [
-        ProtectedGlobalState::getInstance()->getData('in_simulation') ?? false,
-        useExtraCartItems()
-    ];
-}
-
-
 
 /**
  * Adds extra testables on runtime

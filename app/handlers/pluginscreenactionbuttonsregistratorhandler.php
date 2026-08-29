@@ -18,7 +18,7 @@ Class PluginScreenActionButtonsRegistratorhandler extends EventHandler
             // Check if this is your plugin
             (object) $newActions = new Collection([]);
 
-            if (StringManager::create($plugin_file)->endsWith(Env::pluginFileName())) {
+            if (StringManager::create($plugin_file)->endsWith(Env::settings()->app->pluginFileName.'.php')) {
                 $url = admin_url('edit.php?post_type=shop_coupon');
 
                 $newActions->add(

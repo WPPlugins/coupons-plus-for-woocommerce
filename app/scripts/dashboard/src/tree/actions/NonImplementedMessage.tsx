@@ -6,13 +6,10 @@ export type NonImplementedMessageProps = {
     note?: ReactNode
 }
 
-export const proUpgradeUrl = ''
+export const proUpgradeUrl = 'https://couponspluspro.com'
 export const getProUpgradeLabel = () => __('Get *').replace('*', 'Coupons+ Pro') + ' (coming soon)'
 export const openProUpgradePage = () => {
-    if (!proUpgradeUrl) {
-        return
-    }
-    window.open(proUpgradeUrl, '_blank');
+    //window.open(proUpgradeUrl, '_blank');
 }
 
 export const NonImplementedMessage: FC<NonImplementedMessageProps> = ({note}) => {

@@ -1,11 +1,12 @@
-import { ComponentExporterImporter, PreloadedDynamicValues } from "../ComponentExporterImporter";
-import { OfferData } from "../../store";
-import { AdvancedData, BuyXGetYOptions, ProductData } from "../../cards/BuyXGetY.card";
-import { ExportImportTarget } from "../Exporters";
-import { getLazyTestables } from "../../hooks";
-import { Testable } from "../../Testable";
-import { TestableFormat, Testables } from "../../testables";
-import { ProductDiscountOptions } from "../../cards/BuyXGetX.card";
+import {ComponentExporterImporter, PreloadedDynamicValues} from "../ComponentExporterImporter";
+import {OfferData} from "../../store";
+import {AdvancedData, BuyXGetYOptions, ProductData} from "../../cards/BuyXGetY";
+import {ExportImportTarget} from "../Exporters";
+import {getLazyTestables} from "../../hooks";
+import {Testable} from "../../Testable";
+import {TestableFormat, Testables} from "../../testables";
+import {DiscountOptions} from "../../cards/Discount";
+import {ProductDiscountOptions, qtyType} from "../../cards/BuyXGetX";
 
 export class BuyXGetYExporterImporter implements ComponentExporterImporter<OfferData<BuyXGetYOptions>, OfferData<BuyXGetYOptions>> {
     type = 'BuyXGetY'

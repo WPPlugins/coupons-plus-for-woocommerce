@@ -1,16 +1,17 @@
-import { FC, useEffect, useState } from "react";
-import { colors } from "./Colors";
-import { EmulatedButton } from "./EmulatedButton";
-import { __ } from "../globals";
-import { useNodesStore } from "./store";
-import { AppExporter } from "./export/AppExporter";
-import { GroveExporter } from "./export/GroveExporter";
-import { ExportableDataFormatServer } from "./export/AppImporter";
+import React, {FC, useEffect, useState} from "react";
+import {colors} from "./Colors";
+import {EmulatedButton} from "./EmulatedButton";
+import {__} from "../globals";
+import {useNodesStore} from "./store";
+import {AppExporter} from "./export/AppExporter";
+import {GroveExporter} from "./export/GroveExporter";
+import {ExportableDataFormatPreset, ExportableDataFormatServer} from "./export/AppImporter";
+import js from "@eslint/js";
 import toast from "react-hot-toast";
 import classNames from "classnames";
-import { Superballs } from 'ldrs/react';
+import {Superballs} from 'ldrs/react'
 
-import 'ldrs/react/Superballs.css';
+import 'ldrs/react/Superballs.css'
 
 
 export type SaveButtonProps = {
@@ -32,7 +33,7 @@ export const SaveButton: FC<SaveButtonProps> = ({compact = false}) => {
         className={classNames(
             `font-semibold ${colors.blue.background(100)} ${colors.blue.text(10)} border-px border-blue-shade-100 rounded-full flex items-center text-center justify-center gap-2 transition-all duration-200 hover:scale-[1.02] focus:scale-[.90] active:scale-[.90] scale-100 active:ring-[2px] active:ring-blue-normal active:ring-offset-4 active:ring-opacity-20`,
             {
-                'text-base w-full px-8 py-1 h-8': !compact,
+                'text-2x w-full px-8 py-1 h-9': !compact,
                 'text-1x px-5 py-1 h-8': compact,
             }
         )}

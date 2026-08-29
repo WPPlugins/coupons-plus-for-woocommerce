@@ -39,7 +39,7 @@ Class DashboardData
         (object) $mapTerms = function(Collection $terms) {
             return $terms->map(function(\WP_Term $term) : array {
                     return [
-                        'id' => (int) $term->term_id,
+                        'id' => (integer) $term->term_id,
                         'name' => esc_html($term->name)
                     ];
                 }
@@ -60,15 +60,10 @@ Class DashboardData
                     'connect' => get_option(Env::getWithPrefix('permissions.connect'), false)
                 ]
             ],
-            'domains' => [
-                'api' => wp_parse_url(Env::envData()['urls']['api'])['host'], # this is not meant to be used directly but from within a wp rest api endpoint. It's only here for requesting permissions to the user in the ui.
-            ],
             'urls' => [
-                'site' => esc_url(get_option('siteurl')),
                 'store' => esc_url(get_permalink( wc_get_page_id( 'shop' ) )),
                 'adminAPI' => esc_url(admin_url('admin-post.php')),
                 'adminAJAX' => esc_url(admin_url('admin-ajax.php')),
-                'docs' => Env::envData()['urls']['docs'],
                 'rest' => [
                     'WooCommerce' => rest_url( '/wc/v3/' ),
                     'couponsPlus' => rest_url( '/coupons-plus/v1/' ),
@@ -87,10 +82,6 @@ Class DashboardData
                     'presets' => [
                         'steps' => rest_url( '/coupons-plus/v1/presets/steps' ),
                         'byId' => rest_url( '/coupons-plus/v1/presets/' ),
-                    ],
-                    'docs' => [
-                        'examples' => rest_url( '/coupons-plus/v1/docs/$1/examples' ),
-                        'examples_images' => Env::envData()['urls']['api']."/docs/:type/examples/:image"
                     ],
                 ],
                 'storage' => esc_url(Env::directoryURI().'storage'),
@@ -166,7 +157,6 @@ Class DashboardData
                         'type' => esc_html($Condition::TYPE),
                         'name' => esc_html($Condition::getName()),
                         'description' => esc_html($Condition::getDescription()),
-                        'shortDescription' => esc_html($Condition::getShortDescription()),
                         'useCases' => $Condition::getUseCases(),
                         'notes' => $Condition::getNotes(),
                         // escaped individually
@@ -259,7 +249,6 @@ Class DashboardData
             ],
             'presets' => require Env::appDirectory('presets/').'builtin.php',
             'WooCommerce' => $WooCommerceData = [
-                'prod_id' => $post->ID,
                 'currency' => esc_html(get_woocommerce_currency()),
                 'currencyPosition' => get_option( 'woocommerce_currency_pos' )
             ],
@@ -275,7 +264,7 @@ Class DashboardData
                 (object) $zone = new WC_Shipping_Zone($rawZone);
 
                 return [
-                    'key' => (int) $zone->get_id(),
+                    'key' => (integer) $zone->get_id(),
                     'value' => $zone->get_zone_name($edit = 'view')
                 ];
             }),
@@ -294,17 +283,17 @@ Class DashboardData
             ],
             'attributes' => Collection::create(wc_get_attribute_taxonomies() ?: [])->map(function($attribute) : array {
                 return [
-                    'id' => (int) $attribute->attribute_id,
+                    'id' => (integer) $attribute->attribute_id,
                     'name' => esc_html($attribute->attribute_label),
                     'slug' => esc_html($attribute->attribute_name),
                     'type' => esc_html($attribute->attribute_type),
-                    'isVariation' => (bool)isset($attribute->is_variation)? $attribute->is_variation : false,
+                    'isVariation' => (boolean)isset($attribute->is_variation)? $attribute->is_variation : false,
                     'values' => Collection::create(get_terms([
                         'taxonomy' => 'pa_' . sanitize_title($attribute->attribute_name),
                         'hide_empty' => false,
                     ]) ?: [])->map(function($term) {
                         return [
-                            'id' => (int)$term->term_id,
+                            'id' => (integer)$term->term_id,
                             'name' => esc_html($term->name),
                             'slug' => esc_html($term->slug)
                         ];

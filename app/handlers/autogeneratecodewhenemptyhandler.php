@@ -44,7 +44,7 @@ Class AutoGenerateCodeWhenEmptyHandler extends EventHandler
         ]);
 
 
-        return (bool) $byCodeQuery->posts;
+        return (boolean) $byCodeQuery->posts;
     }
     
 }

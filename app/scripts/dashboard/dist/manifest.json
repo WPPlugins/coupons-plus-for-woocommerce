@@ -1,11 +1,20 @@
 {
+  "src/App.css": {
+    "file": "BgQ29m1B.css",
+    "src": "src/App.css",
+    "isEntry": true,
+    "names": [
+      "App.css"
+    ]
+  },
   "src/main.tsx": {
-    "file": "DIL5ytJ_.js",
+    "file": "DXkuzWCA.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "css": [
-      "C_b-dSGF.css"
+      "B6oO5fw_.css",
+      "BgQ29m1B.css"
     ]
   }
 }

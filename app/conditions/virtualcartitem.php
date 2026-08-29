@@ -57,7 +57,7 @@ Class VirtualCartItem extends CartItem
 
     protected function getSubtotal() : float
     {
-        return $this->quantity * $this->getProduct()->get_price();
+        return $this->quantity * $this->getProduct()->get_price($context = 'edit');   
     }
     
     protected function getTotalTax() : float

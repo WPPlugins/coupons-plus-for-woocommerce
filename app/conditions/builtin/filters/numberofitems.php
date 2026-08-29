@@ -11,8 +11,7 @@ use CouponsPlus\App\Conditions\SubsetFilter;
 use CouponsPlus\App\Quantities\AmountValidator;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\Mapper\Types;
-use CouponsPlusDependencies\Mistralys\SubsetSum\SubsetSum;
-use function CouponsPlus\App\Coupon\Tree\TestableHooks\useExcludedTestableTypes;
+use Mistralys\SubsetSum\SubsetSum;
 
 /**
  * The number of items across all products.
@@ -76,7 +75,7 @@ Class NumberOfItems extends Filter
         if ($this->options->quantity->type->is('range')) {
             $amount = [
                 $this->options->quantity->range->minimum,
-                $this->options->quantity->range->maxmimum // This is a legacy typo! DO NOT rename!
+                $this->options->quantity->range->maxmimum
             ];
         }
 
@@ -90,53 +89,5 @@ Class NumberOfItems extends Filter
         );
 
         return $combinedAmountItemsFilter->getFilteredItems();*/
-    }
-
-    /**
-     * @return array [min: int, max: int]
-     */
-    public function getBounds(): array {
-        // if this is called in a context where no quantity is allowed then return a min of 1.
-        [$excludedFilters] = useExcludedTestableTypes();
-
-        if ($excludedFilters->have(NumberOfItems::TYPE)) {
-            // no qty bounds so no ceiling to the match
-            return [
-                1,
-                PHP_INT_MAX
-            ];
-        }
-        $min = 1;
-        $max = PHP_INT_MAX;
-        $bounds = [$min, $max];
-
-        switch ($this->options->quantity->type->get()) {
-            case 'equals':
-                $bounds = [
-                    max(1, $this->options->quantity->amount),
-                    max(1, $this->options->quantity->amount)
-                ];
-                break;
-            case 'minimum':
-                $bounds = [
-                    max(1, $this->options->quantity->amount),
-                    max(1, PHP_INT_MAX) // legacy typo do not rename!
-                ];
-                break;
-            case 'maximum':
-                $bounds = [
-                    1,
-                    max(1, $this->options->quantity->amount)
-                ];
-                break;
-            case 'range':
-                $bounds = [
-                    max(1, $this->options->quantity->range->minimum),
-                    max(1, $this->options->quantity->range->maxmimum) // legacy typo do not rename!
-                ];
-                break;
-        }
-
-        return $bounds;
     }
 }

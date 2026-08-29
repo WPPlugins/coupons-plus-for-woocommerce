@@ -2,8 +2,6 @@
   'app' => 
   array (
     'id' => 'couponsplus',
-    'namespace' => 'CouponsPlus',
-    'vendorNamespace' => 'CouponsPlusDependencies',
     'shortId' => 'cp',
     'pluginFileName' => 'coupons-plus-for-woocommerce',
     'textDomain' => 'coupons-plus-for-woocommerce',

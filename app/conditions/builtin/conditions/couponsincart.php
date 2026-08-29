@@ -121,7 +121,7 @@ Class CouponsInCart extends Condition implements PreloadableData
 
     protected function test() : bool
     {
-        (bool) $cartHasCouponCode = $this->options->expectedValues->containEither(
+        (boolean) $cartHasCouponCode = $this->options->expectedValues->containEither(
             wc()->cart->get_applied_coupons()
         );
 

@@ -2,7 +2,7 @@
 
 namespace CouponsPlus\App\Plugin;
 
-use CouponsPlusDependencies\Carbon\Carbon;
+use Carbon\Carbon;
 use CouponsPlus\App\Time\WpDateTimeZone;
 use CouponsPlus\Original\Characters\StringManager;
 use JsonSerializable;

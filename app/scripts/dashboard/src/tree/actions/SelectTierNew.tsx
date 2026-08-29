@@ -1,21 +1,27 @@
-import { Action } from "../SelectActionPopupWindow";
-import { atom } from "jotai";
-import { ComponentRuntimeDataWithParentType } from "../components";
-import { cloneDeep, set, get } from "lodash";
-import { OfferData, TestablePartial, useNodesStore } from "../store";
+import {Action} from "../SelectActionPopupWindow";
+import {atom, useAtom} from "jotai";
+import {ComponentRuntimeDataWithParentType} from "../components";
+import React from "react";
+import {Note} from "../cards";
+import {cloneDeep, set, unset, get} from "lodash";
+import {produce} from "immer";
+import {OfferData, TestablePartial, useNodesStore} from "../store";
 import {
     atomsStore, PopupWindowState,
     PopupWindowStateContext, SelectActionContextOffers, SelectActionPopupWindowStateAtom, TreeContextData
 } from "../atoms";
-import { useOpenTestablesPopupWindow } from "../useOpenTestablesPopupWindow";
-import { generateIdForType } from "../NodeHelpers";
-import { equals, TierType } from "../tiers";
-import { AmountValidatorOptions } from "../cards/filterinterfaces";
-import { ComponentMeta, getComponentMeta, getComponentMetaData } from "../ComponentsMeta";
-import { __, CouponsPlus } from "../../globals";
-import { NonImplementedMessage } from "./NonImplementedMessage";
-import { getOpenPopupsCount } from "../hooks";
-import { getPopupStackDimensionCalculators } from "../ulitilies";
+import {useOpenTestablesPopupWindow} from "../useOpenTestablesPopupWindow";
+import {getOffersPopupWindowContext} from "../../OffersBranch";
+import {FALSE} from "sass";
+import {generateIdForType} from "../NodeHelpers";
+import {equals, TierType} from "../tiers";
+import {AmountValidatorOptions} from "../cards/filterinterfaces";
+import {QuantityMeta} from "../cards/Quantity";
+import {ComponentMeta, ComponentsMeta, getComponentMeta, getComponentMetaData} from "../ComponentsMeta";
+import {__, CouponsPlus} from "../../globals";
+import {NonImplementedMessage} from "./NonImplementedMessage";
+import {getOpenPopupsCount} from "../hooks";
+import {getPopupStackDimensionCalculators} from "../ulitilies";
 
 
 const SelectedOfferAtom = atom<OfferData | Omit<OfferData, 'id'> | null>(null)

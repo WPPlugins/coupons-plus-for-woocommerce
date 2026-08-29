@@ -2,7 +2,6 @@ import React, {ReactNode} from "react";
 import {mapValues, values} from "lodash";
 import {componentCategories} from "./tree/components";
 import {ProBadge} from "./ProBadge";
-import classNames from "classnames";
 
 export type SelectableListProps<Item> = {
     categorizedItems: Record<string, Item[]>
@@ -18,23 +17,17 @@ export type SelectableListProps<Item> = {
         renderProBadge?: (item: Item) => boolean
     },
     onSelect: (item: Item) => void,
-    layout?: 'flex' | 'grid'
 }
 
-export function SelectableList<Item>({ categorizedItems, categoryData, itemRenderer, onSelect, layout = 'flex' }: SelectableListProps<Item>) {
-    return <div className={classNames("relative space-y-6 mb-4 flex flex-col gap-2", {
-    })}>
+export function SelectableList<Item>({categorizedItems, categoryData, itemRenderer, onSelect}: SelectableListProps<Item>) {
+    return <div className="relative flex flex-col space-y-6 mb-4">
         {values(mapValues(categorizedItems, (items, category) => {
             if (!items?.length) {
                 return null;
             }
-            return <div className={classNames({
-                'flex flex-col gap-2': layout === 'flex',
-            })}>
+            return <div className="space-y-2">
                 <div className="text-smaller-1 text-gray-400">{componentCategories[category]?.label ?? componentCategories[category]}</div>
-                <div className={classNames({
-                    'grid grid-cols-2 gap-2': layout === 'grid'
-                })}>
+                <div className="space-y-3">
                     {items.map((item) => {
                         const example = itemRenderer.example?.(item)
                         const selectItem = () => onSelect(item)

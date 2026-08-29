@@ -2,7 +2,6 @@
 
 namespace CouponsPlus\App\Coupon\Tree;
 
-use CouponsPlus\App\Conditions\BuiltIn\Filters\NumberOfItems;
 use CouponsPlus\App\Conditions\ItemsSet;
 use CouponsPlus\App\Conditions\Abilities\TestableComposite;
 
@@ -14,7 +13,7 @@ use function CouponsPlus\App\Coupon\Tree\TestableHooks\useBranch;
 class BranchSubsetSumTestableGroup implements TestableComposite
 {
 
-    public TestableGroup $testableGroup;
+    protected TestableGroup $testableGroup;
 
     public function __construct(TestableGroup $testableGroup)
     {
@@ -27,11 +26,6 @@ class BranchSubsetSumTestableGroup implements TestableComposite
 
         if (!$branch) {
             return $this->testableGroup->filterSet($itemsSet);
-        }
-
-        // run the filters if this is not a qty filter (eg this is a min. combined cost of items)
-        if (!($this->testableGroup->testableGroups->first() instanceof NumberOfItems)) {
-            $itemsSet = $this->testableGroup->filterSet($itemsSet);
         }
 
         return $branch->filterItemsSetContextQuantityBeforePassingToBranch($itemsSet, $this->testableGroup);

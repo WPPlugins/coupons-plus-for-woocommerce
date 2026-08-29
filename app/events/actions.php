@@ -1,5 +1,4 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
-
 return [
     'parse_query' => [],
     'init' => [
@@ -20,7 +19,6 @@ return [
         'CouponsPlus\\App\\Handlers\\RestTaxonomyAncestors',
         'CouponsPlus\\App\\Handlers\\PreferencesAPIHandler',
         'CouponsPlus\\App\\Handlers\\PresetsAPIHandler',
-        'CouponsPlus\\App\\Handlers\\ExamplesAPIHandler',
         'CouponsPlus\\App\\Handlers\\UsersSearchAPIHandler',
     ],
     'woocommerce_init' => [
@@ -57,7 +55,7 @@ return [
     'admin_menu' => [
         'CouponsPlus\\App\\Handlers\\WelcomePageRegistrationHandler',
     ],
-    'after_setup_theme' => [ # cannot be on plugins_loaded since that is used by index.php to load this file
+    'plugins_loaded' => [
         'CouponsPlus\\App\\Handlers\\TGMLoader',
     ],
     'before_woocommerce_init' => [

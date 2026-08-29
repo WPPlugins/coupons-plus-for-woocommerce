@@ -13,10 +13,6 @@ import {
 import {useSuggestedScopeForTestableId} from "./getSuggestedScopeForTestable";
 import {useSetAtom} from "jotai";
 import {TestableGroupTypeId} from "./testableGroupTypes";
-import { SuggestedArrow } from "./SuggestedArrow";
-import { getSuggestedScopeById } from "./suggestedScopes";
-import { useTestable } from "./TestableHooks";
-import { getLazyTestables, useLazyTestables } from "./hooks";
 
 export let rightContextButtonWidth = 56;
 const buttonWidthRegistry = new Map<string, number>();
@@ -57,15 +53,12 @@ export const RightContextButtons: FC<RightContextButtonsProps> = ({
                                                                       showLabel = true,
                                                                   }) => {
     const conditionOrFilterIds = useChildrenIds(contextID)
-    const testables = getLazyTestables()
     const isClosed = displayType === 'hover' && !isOpened;
     const ref = useRef<HTMLDivElement>(null);
     const [, setCalculatedWidth] = useState<number | undefined>(undefined);
     const setTestableGroupModePopupWindowState = useSetAtom(TestableGroupModePopupWindowStateAtom)
     const suggestedScope = useSuggestedScopeForTestableId(contextID)
-    const suggestedScopeActions = getSuggestedScopeById(suggestedScope)?.actions
     const componentType = parentData?.mode === 'test' ? 'condition' : 'filter'
-    const parentTestable = useTestable(parentData.id)
 
     useLayoutEffect(() => {
         const width = ref.current?.offsetWidth;
@@ -95,10 +88,6 @@ export const RightContextButtons: FC<RightContextButtonsProps> = ({
         })
     }
 
-    const canShowSuggestedArrow = parentTestable?.isDefault() && parentTestable.checkIsRoot?.() && !!suggestedScopeActions?.addGroup?.suggestedArrowLabel;
-
-
-
     return <div className={classNames('cp-right-context-buttons', {})}>
         <div ref={ref} className={classNames({
             'z-1000 transition-all duration-500': true,
@@ -108,18 +97,17 @@ export const RightContextButtons: FC<RightContextButtonsProps> = ({
         })} style={{
             width: 'auto'
         }}>
-            <SuggestedArrow show={canShowSuggestedArrow} label={suggestedScopeActions?.addGroup?.suggestedArrowLabel}>
-                <RightContextButton type={TestableGroupTypeId.AND}
-                    color={color}
-                    label={() => showLabel && <div className="flex items-center gap-1">
-                        <span>{__('AND')}</span>
-                    </div>}
-                    onClick={onClick ? () => onClick(TestableGroupTypeId.AND) : openGroupModePopup}
-                    onRightButtonHoverStart={onRightButtonHoverStart}
-                    onRightButtonHoverEnd={onRightButtonHoverEnd}
-                />
-            </SuggestedArrow>
-
+            <RightContextButton type={TestableGroupTypeId.AND}
+                                 color={color}
+                                label={() => showLabel && <div className="flex items-center gap-1">
+                                    <span>{__('AND')}</span>
+                                    <div className="min-w-[6px] min-h-[6px] max-w-[6px] max-h-[6px] bg-purple-tint- rounded-full"></div>
+                                    <span>{__('OR')}</span>
+                                </div>}
+                                onClick={onClick ? () => onClick(TestableGroupTypeId.AND) : openGroupModePopup}
+                                onRightButtonHoverStart={onRightButtonHoverStart}
+                                onRightButtonHoverEnd={onRightButtonHoverEnd}
+            />
 {/*
             <SuggestedWrapper show={suggestedScope === 'or_inclusive'}>
                 <RightContextButton type={'OR'}

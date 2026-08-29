@@ -44,7 +44,7 @@ class WelcomePageScriptsHandler extends EventHandler
 
     protected function enqueueScripts()
     {
-        (bool) $loadProduction = Env::settings()->environment === 'production';
+        (boolean) $loadProduction = Env::settings()->environment === 'production';
         (string) $welcomeID = Env::getwithPrefix('welcome');
 
         if ($loadProduction) {

@@ -29,11 +29,10 @@ class ProtectedGlobalState
         $this->dataMap = new Collection([]);
     }
 
-
     /**
      * Returns the key to remove this data. With this key, the data cannot be removed.
      *
-     * @param string $identifier Any string that identifies this type of data, eg: testables_to_exclude
+     * @param string $identifier Any string that identifies this type of data, eg: excluded_testables
      * @return string The key to remove this data
      */
     public function addData(string $identifier, $data) : string

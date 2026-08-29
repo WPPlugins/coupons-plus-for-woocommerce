@@ -30,7 +30,6 @@ export type CardItemProps = ColorOptionWithCustomTint & {
     topConnectorMarkerCenterOffset?: number,
     onMeasuredHeightChange?: (height: number) => void,
     className?: string,
-    ariaLabel?: string
 }
 
 export const CardItem: FC<CardItemProps> = ({
@@ -49,7 +48,6 @@ export const CardItem: FC<CardItemProps> = ({
                                                 topConnectorMarkerCenterOffset,
                                                 onMeasuredHeightChange,
                                                 className,
-    ariaLabel
                                             }) => {
     const [ref, {height}] = useMeasure<HTMLButtonElement>();
     const isFirst = position === 'first'
@@ -86,14 +84,12 @@ export const CardItem: FC<CardItemProps> = ({
                                 [request(colors?.background ?? color, 'card-background-active').get('background.extra')]: active,
                             })}
                            onClick={onClick}
-        aria-label={ariaLabel}
                            onMouseDownCapture={(event) => {
                                // Check if the click target is the remove button or its children
                                if (removeButtonRef.current && (removeButtonRef.current === event.target || removeButtonRef.current.contains(event.target as Node))) {
                                    return false;
                                }
-        }}
-    >
+                           }}>
         {cardRenderer.icon && <div
             ref={removeButtonRef}
             className={classNames(`relative z-10 flex items-center justify-center min-w-5 min-h-5 max-w-5 max-h-5 rounded-4 ${request(colors?.icon?.background ?? color, 'icon-background').get('background.dark')}`, {

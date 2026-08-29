@@ -28,8 +28,7 @@ export const render = (value: string | Function) : string => {
     if (typeof value === 'function') {
         let Value = value
 
-        return Value()
-        // return <Value />
+        return <Value />
     }
     return value;
 }

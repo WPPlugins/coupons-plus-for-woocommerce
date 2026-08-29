@@ -18,7 +18,6 @@ use CouponsPlus\App\Coupon\Tree\Sets\Abilities\ItemsSetSourcePath;
 use CouponsPlus\App\Coupon\Tree\Sets\SequentialItemsSetSourcePath;
 use CouponsPlus\App\Coupon\Tree\Sets\Abilities\ItemsSetSorterInterface;
 
-use function CouponsPlus\App\Coupon\Tree\TestableHooks\useExtraCartItems;
 use function CouponsPlus\App\Coupon\Tree\TestableHooks\useItemsSetSorter;
 
 #[\AllowDynamicProperties]
@@ -46,15 +45,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
     public static function createFromAllCartItems() : ItemsSet
     {
-        $allCartItems = static::createFromArrayOfData(WC()->cart->get_cart());
-
-        // now let's add extra items in the given state.
-        // this is used for the look-ahead of pending cart items in certain offers like bogos to run simulations.
-        $extraCartItems = useExtraCartItems();
-
-        $allCartItems->addItems($extraCartItems);
-
-        return $allCartItems;
+        return static::createFromArrayOfData(WC()->cart->get_cart());
     }
 
     /**
@@ -102,17 +93,10 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     {
         (object) $allCartItems = static::createFromAllCartItems();
 
-        $allCartItemsExcludingSome = $allCartItems->withoutCollectionOf(
+        return $allCartItems->withoutCollectionOf(
             OffersSetCollection::getRegisteredItemSetsToUse(),
             'sum' // sum so that we do NOT union same items. so 1x product a and 2x product a will become 3x product a, because items used and discounted are different.
         );
-
-        // we need to support the extra items here too. they may be duplicated though from createFromAllCartItems(), but withoutCollectionOf(...) may exclude them so.
-        $extraCartItems = useExtraCartItems();
-
-        $allCartItemsExcludingSome->addItems($extraCartItems);
-
-        return $allCartItemsExcludingSome;
     }
 
     public function __construct(...$arguments)
@@ -174,7 +158,6 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
     public function getInitialItemsCollection(array $items) : Collection
     {
-        // NOTE: see sortItems() if you  need to update the implementation because that will need to be updated as well
         return new Collection($items);
 
         return (new Collection($items))->map(function(/*array|CartItem*/$cartItem) {
@@ -327,7 +310,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
                 (object) $virtualItemsSet = $this->createNewSet($virtualCartItems->asArray());
                 (object) $RealCartItem = $virtualCartItems->first()
                                                               ->getRealCartItem();
-                (bool) $virtualItemsOfThistypeHaveTheSameQuantityAsTheRealItem = $virtualItemsSet->getTotalQuantity() === $RealCartItem->getState('quantity');
+                (boolean) $virtualItemsOfThistypeHaveTheSameQuantityAsTheRealItem = $virtualItemsSet->getTotalQuantity() === $RealCartItem->getState('quantity');
 
                 if ($virtualItemsOfThistypeHaveTheSameQuantityAsTheRealItem) {
                     // items can be rolled back to a Real cart item
@@ -337,7 +320,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
                     (object) $shouldCartItemMatchRealItem = function(bool $shouldMatch) use ($RealCartItem) : callable {
                         return function(CartItem $cartItem) use ($shouldMatch, $RealCartItem) : bool {
                             // basically, we want to remove all items with the key of the virtual items, then we'll add the real item back later
-                            (bool) $iscartItemSameAsReal = $cartItem->getState('key') === $RealCartItem->getState('key');
+                            (boolean) $iscartItemSameAsReal = $cartItem->getState('key') === $RealCartItem->getState('key');
                             return $shouldMatch? $iscartItemSameAsReal : !$iscartItemSameAsReal; 
                         };
                     };
@@ -370,7 +353,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
     public function hasVirtualItems() : bool
     {
-        return (bool) $this->items->find(function(CartItem $cartItem) : bool {
+        return (boolean) $this->items->find(function(CartItem $cartItem) : bool {
             return $cartItem instanceof VirtualCartItem;
         });
     }
@@ -389,21 +372,11 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
         // pre 3.0
         //
 /*        return  $this->getItems()->sort(function(CartItem $cartItemOne, CartItem $cartItemTwo) : int {
-            (float) $firstProductPrice = (float) $cartItemOne->getProduct()->get_price();
-            (float) $secondProductPrice = (float) $cartItemTwo->getProduct()->get_price();
+            (float) $firstProductPrice = (float) $cartItemOne->getProduct()->get_price($context = 'edit');
+            (float) $secondProductPrice = (float) $cartItemTwo->getProduct()->get_price($context = 'edit');
 
             return $firstProductPrice <=> $secondProductPrice;
         });   */
-    }
-
-    /*
-     *
-     * Mutates $this. Used when you need the items sorted but need to keep its other state like the sort type, its source path, etc
-     */
-    public function sortItems() : void
-    {
-        // possible bug if we change the getInitialItemsCollection() or the storing of the items.
-        $this->items = $this->getSortedItems();
     }
 
     /**
@@ -428,8 +401,8 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     protected function withItemsOrderedByPrice(bool $descendingOrder = false) : ItemsSet
     {
        $orderedCollectionOfFlattenedItems = $this->splitAllItems()->getItems()->sort(function (CartItem $cartItemOne, CartItem $cartItemTwo) use ($descendingOrder) : int {
-           $firstProductPrice = (float) $cartItemOne->getProduct()->get_price();
-           $secondProductPrice = (float) $cartItemTwo->getProduct()->get_price();
+           $firstProductPrice = (float) $cartItemOne->getProduct()->get_price($context = 'edit');
+           $secondProductPrice = (float) $cartItemTwo->getProduct()->get_price($context = 'edit');
 
            return $descendingOrder
                ? bccomp($secondProductPrice, $firstProductPrice, 2)
@@ -601,7 +574,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     {
         return $this->getCombined(function(float $count, CartItem $cartItem) {
             return $count + (
-                    $cartItem->getProduct()->get_price() * $cartItem->getState('quantity')
+                    $cartItem->getProduct()->get_price($context = 'edit') * $cartItem->getState('quantity')
                    );
         }, $initial = 0);
     }
@@ -625,10 +598,10 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
                 break;
             }
 
-            (int) $numberOfItemsLeftToAdd = $amount - $itemsToReturn->getTotalQuantity();
+            (integer) $numberOfItemsLeftToAdd = $amount - $itemsToReturn->getTotalQuantity();
 
-            (bool) $hasExactQuantity = $cartItem->getState('quantity') == $numberOfItemsLeftToAdd;
-            (bool) $hasLessThanRequired = $cartItem->getState('quantity') < $numberOfItemsLeftToAdd;
+            (boolean) $hasExactQuantity = $cartItem->getState('quantity') == $numberOfItemsLeftToAdd;
+            (boolean) $hasLessThanRequired = $cartItem->getState('quantity') < $numberOfItemsLeftToAdd;
 
             if ($hasExactQuantity || $hasLessThanRequired) {
                 $itemsToReturn->items->push($cartItem);
@@ -939,7 +912,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
         (object) $combinedItems = new Collection($this->items->asArray());
 
         foreach ($itemsSetToUnion->getItems()->asArray() as $itemToUnion) {
-            (int) $indexOfExistingItem = $combinedItems->findKey(function(CartItem $cartItem) use ($itemToUnion) : bool {
+            (integer) $indexOfExistingItem = $combinedItems->findKey(function(CartItem $cartItem) use ($itemToUnion) : bool {
                 return $cartItem->belongsToTheSameLineItem($itemToUnion);
             });
 
@@ -995,8 +968,8 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
         // Sort line items by their individual product price
         // Use the same sorting logic as the price sorters but work on line items directly
         usort($lineItems, function(CartItem $itemOne, CartItem $itemTwo) {
-            $priceOne = (float) $itemOne->getProduct()->get_price();
-            $priceTwo = (float) $itemTwo->getProduct()->get_price();
+            $priceOne = (float) $itemOne->getProduct()->get_price('edit');
+            $priceTwo = (float) $itemTwo->getProduct()->get_price('edit');
 
             // Check if we're using cheapest (ascending) or most expensive (descending) sorter
             $isDescendingSort = $this->isUsingDescendingSorter();

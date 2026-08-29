@@ -37,7 +37,7 @@ Class OnSale extends Filter
                         [
                             'alternativeLabels' => [
                                 'include' => __('Discounted', 'coupons-plus-for-woocommerce'),
-                                'exclude' => __('Exclude discounted', 'coupons-plus-for-woocommerce'),
+                                'exclude' => __('Not discounted', 'coupons-plus-for-woocommerce'),
                             ],
                         ]
                     )
@@ -47,7 +47,7 @@ Class OnSale extends Filter
     public function filterSet(ItemsSet $itemsSet) : ItemsSet
     {
         return new ItemsSet($itemsSet->getItems()->filter(function(CartItem $cartItem) : bool {
-            (bool) $isOnSale = $cartItem->getProduct()->is_on_sale();
+            (boolean) $isOnSale = $cartItem->getProduct()->is_on_sale($context = 'edit');
 
             if ($this->options->type->is('include')) {
                 return $isOnSale;

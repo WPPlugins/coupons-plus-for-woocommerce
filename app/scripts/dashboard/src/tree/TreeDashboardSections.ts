@@ -3,5 +3,4 @@ export enum TreeDashboardSection {
     Presets = 'presets',
     Url = 'url',
     Advanced = 'advanced',
-    Support = 'support',
 }

@@ -47,7 +47,7 @@ Class FrontEndScriptsRegistrationHandler extends EventHandler
             $id, 
             'CouponsPlus', 
             [
-                'isCheckout' => (bool) is_checkout() && !is_wc_endpoint_url()
+                'isCheckout' => (boolean) is_checkout() && !is_wc_endpoint_url()
             ]
         );
 
@@ -55,7 +55,7 @@ Class FrontEndScriptsRegistrationHandler extends EventHandler
         wp_enqueue_script(
             Env::getWithPrefix('cart-block-price'),
             Env::directoryURI().'/app/scripts/frontend/cart-block-price.js',
-            ['wc-blocks-checkout', 'wc-price-format', 'wc-settings'],
+            ['wc-blocks-checkout'],
             Env::settings()->environment === 'development'? time() : '1.0.0',
             true
         );

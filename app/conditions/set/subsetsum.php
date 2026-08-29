@@ -68,7 +68,7 @@ Class SubsetSum
     {
         $this->mode = $mode;
 
-        (int) $sum = $this->convertFloatToInteger($sum);
+        (integer) $sum = $this->convertFloatToInteger($sum);
 
         if (!$this->passesEarlyOptimizations($sum)) {
             return new Collection([]);

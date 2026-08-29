@@ -4,7 +4,7 @@ import {EdgeData, FlowData, FlowDataCreator, Identifiable, RenderedNodeData} fro
 import {Changes, VirtualState} from "./VirtualState";
 import {TreeNodeData} from "./Grove";
 import {StateBranchNode} from "./StateBranchNode";
-import { atomsStore, FloatingHeaderHeightAtom, rightSidebarWidthAtom, sidebarEdgeOffsetAtom, treeEmitterAtom } from "./atoms";
+import {atomsStore, FloatingHeaderHeightAtom, sidebarEdgeOffsetAtom, treeEmitterAtom} from "./atoms";
 import {ReactFlowInstance} from "@xyflow/react";
 import {findNodeDomElement, getDimensions} from "../Tree";
 
@@ -220,8 +220,7 @@ export class Flow {
             const computedStyle = window.getComputedStyle(containerElement);
             const paddingLeft = parseFloat(computedStyle.paddingLeft) || 0;
             const paddingRight = parseFloat(computedStyle.paddingRight) || 0;
-            const rightSidebarWidth = atomsStore.get(rightSidebarWidthAtom) || 200;
-            const usableWidth = containerWidth - paddingLeft - paddingRight - rightSidebarWidth;
+            const usableWidth = containerWidth - paddingLeft - paddingRight;
 
             const {zoom} = reactFlowInstance.getViewport();
 

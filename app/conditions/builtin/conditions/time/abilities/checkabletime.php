@@ -2,7 +2,7 @@
 
 namespace CouponsPlus\App\Conditions\BuiltIn\Conditions\Time\Abilities;
 
-use CouponsPlusDependencies\Carbon\Carbon;
+use Carbon\Carbon;
 
 interface CheckableTime
 {

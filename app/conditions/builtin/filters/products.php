@@ -26,7 +26,7 @@ Class Products extends Filter implements PreloadableData
 
     public static function getDescription() : string
     {
-        return '';
+        return __('', 'coupons-plus-for-woocommerce');
     }
 
     public static function getOptions() : Collection
@@ -139,23 +139,23 @@ Class Products extends Filter implements PreloadableData
         +*/
         return new ItemsSet($itemsSet->getItems()->filter(function(CartItem $cartItem) : bool {
             if ($cartItem->getProduct()->get_type() === 'variation') {
-                (bool) $productWasFound = (bool) $this->getProductIdsData()->find(function(array $idData) use ($cartItem) /*: ?int*/ {
-                    $parentId = $cartItem->getProduct()->get_parent_id();
+                (boolean) $productWasFound = (boolean) $this->getProductIdsData()->find(function(array $idData) use ($cartItem) /*: ?int*/ {
+                    $parentId = $cartItem->getProduct()->get_parent_id($context = 'edit');
 
                     if ($this->options->mode->is('short')) {
                         return $idData['id'] === $parentId || $cartItem->getProduct()->get_id() === $idData['id'] ;
                     }
-                    (bool) $mainProductIdMatches = $idData['id'] === $parentId;
+                    (boolean) $mainProductIdMatches = $idData['id'] === $parentId;
 
-                    (bool) $variationIDMatches = in_array($cartItem->getProduct()->get_id(), $idData['variationIDs']);
-                    (bool) $hasNotSpecifiedAVariationSoANYVariationShouldPass = empty($idData['variationIDs']);
+                    (boolean) $variationIDMatches = in_array($cartItem->getProduct()->get_id(), $idData['variationIDs']);
+                    (boolean) $hasNotSpecifiedAVariationSoANYVariationShouldPass = empty($idData['variationIDs']);
 
                     return $mainProductIdMatches 
                             && 
                            ($variationIDMatches || $hasNotSpecifiedAVariationSoANYVariationShouldPass);
                 });
             } else {
-                (bool) $productWasFound = (bool) $this->getProductIdsData()->map(function(array $idData) /*: ?int*/ {
+                (boolean) $productWasFound = (boolean) $this->getProductIdsData()->map(function(array $idData) /*: ?int*/ {
                     return $idData['id'];
                 })->contain($cartItem->getProduct()->get_id());
             }
@@ -178,7 +178,7 @@ Class Products extends Filter implements PreloadableData
                 }
                 (array) $ids = array_merge($idDataTemplate, (array) $idData);
 
-                $ids['id'] = (int) $ids['id'];
+                $ids['id'] = (integer) $ids['id'];
                 $ids['variationIDs'] = (array) $ids['variationIDs'];
 
                 return $ids;

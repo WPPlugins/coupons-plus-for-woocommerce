@@ -2,7 +2,7 @@
 
 namespace CouponsPlus\App\Conditions\BuiltIn\Conditions\Time;
 
-use CouponsPlusDependencies\Carbon\Carbon;
+use Carbon\Carbon;
 use CouponsPlus\App\Conditions\BuiltIn\Conditions\Time\Abilities\CheckableTime;
 
 /**

@@ -38,7 +38,7 @@ class CouponRegistry
      */
     public function get(WC_Coupon $classicCoupon): Coupon
     {
-        $code = strtolower($classicCoupon->get_code());
+        $code = strtolower($classicCoupon->get_code('edit'));
 
         if (!isset($this->coupons[$code])) {
             $this->coupons[$code] = $this->couponFactory->create($classicCoupon);

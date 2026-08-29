@@ -131,9 +131,9 @@ Class InTags extends Filter implements PreloadableData
            (array) $categoryIds = [];
 
             if ($cartItem->getProduct()->get_type() === 'variation') {
-                $categoryIds = wc_get_product($cartItem->getProduct()->get_parent_id())->get_tag_ids();
+                $categoryIds = wc_get_product($cartItem->getProduct()->get_parent_id($context = 'edit'))->get_tag_ids($context = 'edit');
             } else {
-                $categoryIds = $cartItem->getProduct()->get_tag_ids();
+                $categoryIds = $cartItem->getProduct()->get_tag_ids($context = 'edit');
             }
 
             $inclusionValueValidator->setValueToValidate(

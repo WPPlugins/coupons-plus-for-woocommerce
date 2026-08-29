@@ -17,7 +17,7 @@ Class PluginCompatibility
 
     public static function handle(array $compatibilityManagers)
     {
-        (bool) $defaultShouldRun = true;
+        (boolean) $defaultShouldRun = true;
 
         foreach ($compatibilityManagers as $compatibilityManager) {
             $compatibilityManager = static::expectValue($compatibilityManager)->toBe(CompatibilityManager::class);

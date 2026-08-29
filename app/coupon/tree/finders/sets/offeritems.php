@@ -72,8 +72,6 @@ class OfferItems
         return $this->extraData;
     }
 
-    // this is a smell because we are not reusing offer instances and we should.
-    // so try to fix that and remove this god awful smell workaround.
     public function setExtraData($extraData): void
     {
         $this->extraData = $extraData;

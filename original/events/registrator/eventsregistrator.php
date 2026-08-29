@@ -44,21 +44,16 @@ Class EventsRegistrator
     protected function getAllEvents()
     {
 
-        (object) $events = new Collection($this->originalEvents);
-        $thirdPartyEvents = new Collection([]);
+        (object) $events = new Collection($this->originalEvents);   
 
-        do_action('coupons-plus.actions.add', $thirdPartyEvents);
-
-        $allCustomEvents = [$this->customEvents->asArray(), ...$thirdPartyEvents->asArray()];
-
-        foreach ($allCustomEvents as $customEvents) {
-            foreach ($customEvents as $event => $handlers) {
-                foreach ($handlers as $handler) {
-                    $events->appendAsArray([$event => $handler]);
-                }
-
+        foreach ($this->customEvents->asArray() as $event => $handlers) {
+            foreach ($handlers as $handler) {
+                $events->appendAsArray([$event => $handler]);
             }
+            
         }
+
         return $events;
     }
+    
 }

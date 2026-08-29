@@ -2,7 +2,7 @@
 
 namespace CouponsPlus\App\Handlers;
 
-use CouponsPlusDependencies\Carbon\Carbon;
+use Carbon\Carbon;
 use CouponsPlus\App\Plugin\InstalledVersion;
 use CouponsPlus\App\Plugin\InstalledVersions;
 use CouponsPlus\App\Time\WpDateTimeZone;

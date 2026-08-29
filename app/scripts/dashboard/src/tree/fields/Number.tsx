@@ -1,4 +1,4 @@
-import React, { FC, useRef, useEffect } from "react";
+import React, {FC, ReactNode, useEffect} from "react";
 import {MultiSelectSearch} from "./MultiSelectSearch";
 import {NumericOptions} from "../tiers";
 import {Field} from "../cards";
@@ -20,12 +20,13 @@ export type NumberProps = Pick<NumberInputProps, 'type' | 'input' | 'size'> & {
             maxmimum: Field,
         },
     },
-    hasAmountStructure?: boolean,
+    hasAmountStructure?: boolean, // basically whether the field is field.amount or just field
     value: Omit<NumericOptions, 'type'> & { type?: NumericOptions['type'] } | number,
     onChange: (fieldId: string, value: any) => void,
     labels?: {
-        top?: string,
+        top?: string,z
         input?: NumberInputProps['labels'],
+        // may add more placements in the future
     },
     border?: boolean,
     bottomNoticesPortalRef?: React.MutableRefObject<HTMLDivElement | null>,
@@ -49,15 +50,15 @@ export const Number: FC<NumberProps> = ({
                                             persistDefaultOnMount = false
                                         }) => {
 
-    const isInitialMount = useRef(true);
-
     const options = map(fieldMeta?.type?.meta?._allowed, (one, two) => ({id: one, value: one, label: two}))
     const numberType = typeof value === 'object' && value !== null
         ? (value as Omit<NumericOptions, 'type'> & { type?: NumericOptions['type'] }).type
         : undefined
 
     const change: typeof onChange = (field, newValue) => {
-        let fieldType: NumberFieldType = field || 'amount'
+        let fieldType: NumberFieldType
+
+        fieldType = field || 'amount'  //range.minimum || range.maxmimum
 
         lastChanged.numberId = id
         lastChanged.fieldType = fieldType
@@ -75,30 +76,26 @@ export const Number: FC<NumberProps> = ({
         }
 
         const parsedDefaultValue = globalThis.Number(rawDefaultValue);
+
         return globalThis.Number.isFinite(parsedDefaultValue) ? parsedDefaultValue : 1;
     }
 
-    // Extract the raw value: do NOT force a number, do NOT coerce empty to a default
+    const numberDefaultValue = getNumberDefaultValue();
     const numberValue = hasAmountStructure
         ? (value as Omit<NumericOptions, 'type'> & { amount?: unknown })?.amount
         : value;
+    const hasNumberValue = typeof numberValue === 'number' && !globalThis.Number.isNaN(numberValue);
+    const renderedNumberValue = (persistDefaultOnMount && numberType !== 'range' && !hasNumberValue)
+        ? numberDefaultValue
+        : (numberValue as number);
 
-    // While editing, pass the raw value directly (or '' if null/undefined). 
-    // No artificial defaults.
-    const renderedNumberValue = (numberValue !== undefined && numberValue !== null)
-        ? numberValue
-        : '';
-
-    // Strictly initial mount only: if the field was never initialized at all in the DB/state
     useEffect(() => {
-        if (!isInitialMount.current) return;
-        isInitialMount.current = false;
-
-        if (persistDefaultOnMount && numberType !== 'range' && (numberValue === undefined || numberValue === null)) {
-            change(hasAmountStructure ? 'amount' : '', getNumberDefaultValue());
+        if (!persistDefaultOnMount || numberType === 'range' || hasNumberValue) {
+            return;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+
+        change(hasAmountStructure ? 'amount' : '', numberDefaultValue);
+    }, [persistDefaultOnMount, numberType, hasNumberValue, hasAmountStructure, numberDefaultValue]);
 
     const selectedType = typeof value === 'object' && value !== null
         ? (value as Omit<NumericOptions, 'type'> & { type?: NumericOptions['type'] }).type
@@ -110,7 +107,7 @@ export const Number: FC<NumberProps> = ({
         <div className={classNames('', {
             'absolute -bottom-1 translate-y-full': floatingSelector
         })}>
-            {fieldMeta?.type?.meta?._allowed && (options.length === 1 ? showSingleOption : true) && <MultiSelectSearch size={'extra-small'}
+            {fieldMeta?.type?.meta?._allowed && (options.length === 1? showSingleOption : true) && <MultiSelectSearch size={'extra-small'}
                                                                  style={options.length > 1 ? 'gray-lighter' : 'transparent-gray'}
                                                                  options={options}
                                                                  selectedValue={
@@ -127,23 +124,22 @@ export const Number: FC<NumberProps> = ({
             {numberType !== 'range' && <NumberInput numberId={id!}
                                                     fieldType={'amount'}
                                                     value={renderedNumberValue}
-                onChange={val => change(hasAmountStructure ? 'amount' : '', val)}
+                                                    onChange={value => change(hasAmountStructure ? 'amount' : '', value)}
                                                     type={type}
                                                     labels={labels?.input}
                                                     input={input}
                                                     size={size}
-            />}
+            />
+            }
             {numberType === 'range' && <div className="flex items-center space-x-2">
                 <div className="flex flex-col items-center space-y-1">
-                    <NumberInput key="min" numberId={id!} fieldType={'range.minimum'}
-                        value={(value as any)?.range?.minimum ?? ''}
-                        onChange={val => change('range.minimum', val)} type={type} size={size} />
+                    <NumberInput key="min" numberId={id!} fieldType={'range.minimum'} value={value.range.minimum}
+                                 onChange={value => change('range.minimum', value)} type={type} size={size}/>
                     <span className="text-gray-500 text-smaller-1">{__('Minimum')}</span>
                 </div>
                 <div className="flex flex-col items-center space-y-1">
-                    <NumberInput key="max" numberId={id!} fieldType={'range.maxmimum'}
-                        value={(value as any)?.range?.maxmimum ?? ''}
-                        onChange={val => change('range.maxmimum', val)} type={type} size={size} />
+                    <NumberInput key="max" numberId={id!} fieldType={'range.maxmimum'} value={value.range.maxmimum}
+                                 onChange={value => change('range.maxmimum', value)} type={type} size={size}/>
                     <span className="text-gray-500 text-smaller-1">{__('Maximum')}</span>
                 </div>
             </div>}

@@ -3,7 +3,6 @@ import {EmulatedButton} from "./EmulatedButton";
 import {useAtomValue, useSetAtom} from "jotai";
 import {AddNewTreePopupWindowIsOpen, CurrentDashboardSectionIdAtom} from "./atoms";
 import {TreeDashboardSection} from "./TreeDashboardSections";
-import { __ } from "../globals";
 
 export type NewOfferProps = {
 }
@@ -18,9 +17,7 @@ export const NewTreeButton: FC<NewOfferProps> = ({}) => {
     return <EmulatedButton className="min-w-9 min-h-9 max-w-9 max-h-9 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center"
                            onClick={() => {
                                 openNewTreePopup(true)
-        }}
-        aria-label={__('Add another tree')}
-    >
+                           }}>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
              className="min-w-5 min-h-5 max-w-5 max-h-5">
             <path

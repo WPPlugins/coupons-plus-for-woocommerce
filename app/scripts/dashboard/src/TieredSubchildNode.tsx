@@ -58,7 +58,6 @@ export const TieredSubchildNode: FC<TierSubchildNodeProps & NodeProps> = ({id}) 
                       context={'tier-subchild'}
                       className={'overflow-hidden rounded-[18px]'}
                       cardRenderer={cardRenderer}
-                ariaLabel={__('Tier testable')}
                       onClick={() => {
                           // open the testabls popup to edit ts, in TIER SUBCHILD context!
                           const context = {

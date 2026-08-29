@@ -2,9 +2,6 @@
 
 namespace CouponsPlus\App\Coupon;
 
-use CouponsPlus\App\Coupon\Tree\Factories\OfferSetsFilterValidatorFromFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\PostFiltersOffersValidator;
-use CouponsPlus\App\Coupon\Tree\Finders\PostconditionsFinder;
 use Throwable;
 use Exception;
 use JsonException;
@@ -23,7 +20,6 @@ use CouponsPlus\App\Coupon\Tree\Finders\ProductionGroveOffersDataFinderFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\ConditionFilterOrOfferFromDataFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\StandaloneProductionTestableGroupFactory;
 
-use function CouponsPlus\App\Coupon\Tree\TestableHooks\usingOffersSetCollection;
 use const JSON_THROW_ON_ERROR;
 
 class TreeCouponModel implements CouponModel
@@ -50,7 +46,6 @@ class TreeCouponModel implements CouponModel
     private ?bool $cachedPreconditionsResult = null;
     /** @var string */
     private string $cachedPreconditionsFingerprint = '';
-    private bool $hasPostConditions;
 
     /**
      * @throws JsonException
@@ -82,7 +77,6 @@ class TreeCouponModel implements CouponModel
             $testableGroupFactory->create($this->getOrExclusiveData($this->appData->predates)->getSource())
             :
             new TestableGroup(new PassThroughTestableGroup);
-        $this->hasPostConditions = (new PostConditionsFinder)->has($this->appData->preconditions);
     }
 
     public function getModelType(): string
@@ -108,20 +102,7 @@ class TreeCouponModel implements CouponModel
         /** @var OffersSetCollection */
         (object) $offers = $this->getOffers();
 
-        if (!$offers->canBeApplied()) {
-            return false;
-        }
-
-        // offers can be applied. so let's run them throught the postconditions if any
-        if ($this->hasPostConditions) {
-            # precompute the conditions here so that the postconditions can use their results
-
-            # finally check the post-conditions. this is a "look-ahead" feature for preconditions that need to see if the offers to apply will be compat with the condition.
-            return usingOffersSetCollection($offers, fn() => $this->preconditionsPass());
-        }
-
-        // no post conditions check so everything seems correct officer.
-        return true;
+        return $offers->canBeApplied();
     }
 
     /**
@@ -133,20 +114,9 @@ class TreeCouponModel implements CouponModel
             return new OffersSet([]);
         }
 
-        # here we have to run them without the post-conditions or maybe not run them at all if there is one post-condition... for perf:
-        # we have two dilemmas:
-        # if the condition is more exp. to run: eg. queries the db. then we should skip running them all together.
-        # if the filters are more expensive to run for a condition that may always fail for the customer (eg: location only the us, then skip running the filters on all other countries. hmmm)
-        # for now though i think we'll run them twice and think about perf later let's get the spec working and then can we optimize it
-        # like let's first do the cheapest path because this pre/post conditions refactor is a complex so let's first get it to run and then can we optimize it in the future or whatever.
-        if (!$this->hasPostConditions) {
-            // only run the preconditions when it has no postconditions
-            if (!$this->preconditionsPass()) {
-                return new OffersSet([]);
-            }
+        if (!$this->precondtionsPassed()) {
+            return new OffersSet([]);
         }
-
-        // by this point we either do not have preconditions (*pre*) or the preconditions ran and passed!
 
         $currentFingerprint = CartContentFingerprint::generate();
 
@@ -154,26 +124,22 @@ class TreeCouponModel implements CouponModel
             return $this->cachedOffers;
         }
 
-        (object) $offerSetsFromDataFactory = new OfferSetsFilterValidatorFromFactory(
-            new OfferSetsFromDataFactory(
-                new ConditionFilterOrOfferFromDataFactory($this->coupon->getClassic())
-            )
+        (object) $offerSetsFromDataFactory = new OfferSetsFromDataFactory(
+            new ConditionFilterOrOfferFromDataFactory($this->coupon->getClassic())
         );
 
-        // only pick the offers that pass the post-offer filters if present
-        $offerSetsFromDataFactory->setFilters([
-            new PostFiltersOffersValidator
-        ]);
-
-        $this->cachedOffers = $offerSetsFromDataFactory->create($this->groveOffersDataFinder->findOffers(ItemsSet::createFromAllCartItems()));
+        $this->cachedOffers = $offerSetsFromDataFactory->create($this->findOffersData());
         $this->cachedOffersFingerprint = $currentFingerprint;
-
-        // here we needa add the post-validation on the filters (the combined amount subtotal) so that should it fail on the offer we remove that offer.
 
         return $this->cachedOffers;
     }
 
-    public function preconditionsPass() : bool
+    protected function getPreconditions() : TestableGroup
+    {
+        return $this->preconditionsTestableGroup;
+    }
+
+    public function precondtionsPassed() : bool
     {
         $currentFingerprint = CartContentFingerprint::generate();
 
@@ -190,6 +156,11 @@ class TreeCouponModel implements CouponModel
         $this->cachedPreconditionsFingerprint = $currentFingerprint;
 
         return $this->cachedPreconditionsResult;
+    }
+
+    protected function findOffersData() : OffersSetCollection
+    {
+        return $this->groveOffersDataFinder->findOffers(ItemsSet::createFromAllCartItems());
     }
 
     /**

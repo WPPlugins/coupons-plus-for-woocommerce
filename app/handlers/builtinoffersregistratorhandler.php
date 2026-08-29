@@ -2,7 +2,6 @@
 
 namespace CouponsPlus\App\Handlers;
 
-use CouponsPlus\App\Offers\BuiltIn\BundlePrice;
 use CouponsPlus\App\Offers\BuiltIn\BuyXGetX;
 use CouponsPlus\App\Offers\BuiltIn\BuyXGetY;
 use CouponsPlus\App\Offers\BuiltIn\Discount;
@@ -10,6 +9,7 @@ use CouponsPlus\App\Offers\BuiltIn\ShippingDiscount;
 use CouponsPlus\App\Offers\OffersRegistrator;
 use CouponsPlus\Original\Events\Handler\EventHandler;
 use CouponsPlus\App\Offers\BuiltIn\FixedPriceInternal;
+use CouponsPlus\App\Conditions\Stubs\Offers\BundlePrice;
 use CouponsPlus\App\Conditions\Stubs\Offers\PricePerItem;
 
 #[\AllowDynamicProperties]
@@ -30,7 +30,6 @@ Class BuiltInOffersRegistratorHandler extends EventHandler
          */
         $offersRegistrator->register(Discount::class);
         $offersRegistrator->register(ShippingDiscount::class);
-        $offersRegistrator->register(BundlePrice::class);
         /**
          * Internal use only.
          */
@@ -44,5 +43,6 @@ Class BuiltInOffersRegistratorHandler extends EventHandler
         +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++**
          *+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
         $offersRegistrator->registerStub(PricePerItem::class);
+        $offersRegistrator->registerStub(BundlePrice::class);
     }
 }

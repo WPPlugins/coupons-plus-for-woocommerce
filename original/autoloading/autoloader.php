@@ -22,7 +22,7 @@ Class Autoloader
     public function __construct($fullyQualifiedClassName)
     {
         (array) $namespaces = explode('\\', $fullyQualifiedClassName);
-        (int) $classNameindex = count($namespaces) - 1;
+        (integer) $classNameindex = count($namespaces) - 1;
         (array) $lowerCaseNamespaces = array_map('lcfirst', $namespaces);
         (array) $capitalizedClass = ucfirst(
             $lowerCaseNamespaces[$classNameindex]
@@ -43,7 +43,7 @@ Class Autoloader
 
     protected function isOurClass()
     {
-        (bool) $firstNamespace = 0;
+        (boolean) $firstNamespace = 0;
 
         return strpos(
                    strtolower($this->fullyQualifiedClassName), 

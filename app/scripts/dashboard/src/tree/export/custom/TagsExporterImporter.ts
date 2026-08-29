@@ -1,7 +1,7 @@
 import {ComponentExporterImporter, PreloadedDynamicValues} from "../ComponentExporterImporter";
 import {TestableData} from "../../store";
 import {ExportImportTarget} from "../Exporters";
-import { TagsOptions } from "../../cards/Tags.card";
+import {TagsOptions} from "../../cards/Tags";
 
 export class CategoriesExporterImporter implements ComponentExporterImporter<TestableData<TagsOptions>, TestableData<TagsOptions>> {
     type= 'InTags'

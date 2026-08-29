@@ -3,7 +3,6 @@
 namespace CouponsPlus\App\Offers\BuiltIn;
 
 use CouponsPlus\App\Conditions\ItemsSet;
-use CouponsPlus\App\Coupon\Tree\Offers\ShippingToDiscount;
 use CouponsPlus\App\Offers\CouponShippingDiscountAmount;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\App\Helpers\Currency;
@@ -11,7 +10,7 @@ use CouponsPlus\Original\Characters\StringManager;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use CouponsPlus\Original\Environment\Env;
-use CouponsPlusDependencies\Mattiasgeniar\Percentage\Percentage;
+use Mattiasgeniar\Percentage\Percentage;
 use WC_Shipping_Rate;
 use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 
@@ -61,22 +60,10 @@ Class ShippingDiscount extends Offer
         ]);
     }
 
-
-    /**
-     * A quick patch to make it work on the new discounts arch. This needs work done and will be when we refactor this Offer with more options for the user as is planned.
-     */
-    protected function getDiscounts(ItemsSet $itemsSet, OfferItems $offerItems): Collection
+    public function apply(ItemsSet $itemsSet): void
     {
-        return new Collection([
-            new ShippingToDiscount($this)
-        ]);
-    }
-
-    public function apply(ItemsSet $itemsSet)
-    {
-
-        if (in_array($this->coupon->get_code(), static::$couponsWithThisOfferAlreadyApplied)) {
-            return new Collection([]);
+        if (in_array($this->coupon->get_code($context = 'edit'), static::$couponsWithThisOfferAlreadyApplied)) {
+            return;
         }
         //
         // This one should be better to implement than the one we have now
@@ -91,7 +78,7 @@ Class ShippingDiscount extends Offer
         add_filter('woocommerce_shipping_method_add_rate_args', [$this, 'getShippingWithDiscount']);
         add_action('woocommerce_after_calculate_totals', [$this, 'unregisterEvent']);
 
-        static::$couponsWithThisOfferAlreadyApplied[] = $this->coupon->get_code();
+        static::$couponsWithThisOfferAlreadyApplied[] = $this->coupon->get_code($context = 'edit');
     }
 
     public function getUpdatedShippingWithDiscount($rates)

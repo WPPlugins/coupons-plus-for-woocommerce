@@ -11,7 +11,7 @@ import {NestedBranchData} from "./MemoryBranchNode";
 import {OfferData, TestableData, TestablePartial} from "./store";
 import {cloneStrategies} from "./grove-actions";
 import {cloneDeep} from "lodash";
-import { TierType } from "./tiers";
+import {TierType} from "./tiers";
 import {pickByPaths} from "./actions/SelectTierNew";
 import {getComponentMetaFromType} from "./ComponentsMeta";
 

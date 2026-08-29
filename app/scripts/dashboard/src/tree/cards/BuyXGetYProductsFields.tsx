@@ -1,13 +1,13 @@
-import { FC, useCallback } from "react";
-import { BuyXGetYOptions, ProductData } from "./BuyXGetY.card";
-import { BuyXGetYNoProductsData } from "./BuyXGetYNoProductsData";
-import { CustomProductOptionValue, CustomProductsFieldLabel } from "./Products.card";
-import { fieldsCacheContainer } from "../FieldsCache";
-import { SelectOption } from "../fields/MultiSelectSearch";
-import { __ } from "../../globals";
-import { DiscountValue } from "./DiscountValue";
-import { GetYAddProductToDiscountButton } from "./GetYAddProductToDiscountButton";
-import { EmulatedButton } from "../EmulatedButton";
+import React, {FC, useCallback} from "react";
+import {BuyXGetYOptions, ProductData} from "./BuyXGetY";
+import {BuyXGetYNoProductsData} from "./BuyXGetYNoProductsData";
+import {CustomProductOptionValue, CustomProductsFieldLabel} from "./Products";
+import {fieldsCacheContainer} from "../FieldsCache";
+import {SelectOption} from "../fields/MultiSelectSearch";
+import {__} from "../../globals";
+import {DiscountValue} from "./DiscountValue";
+import {GetYAddProductToDiscountButton} from "./GetYAddProductToDiscountButton";
+import {EmulatedButton} from "../EmulatedButton";
 import {
     applyGetYProductDataUpdate,
     useOpenBuyXGetYProductPopupFlow,

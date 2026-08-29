@@ -8,10 +8,9 @@ import {TestableNode} from "./TestableNode";
 import {Flow, FlowState} from "./Flow";
 import {NestedTestableNodeData} from "./InMemoryTestableNode";
 import {MemoryBranchNode, NestedBranchData} from "./MemoryBranchNode";
-import { TreeNodeFactory } from "./TreeNodeFactory";
-import { generateIdForType } from "./NodeHelpers";
-import { TierType } from "./tiers";
-import { merge } from "lodash";
+import {TreeNodeFactory} from "./TreeNodeFactory";
+import {generateIdForType} from "./NodeHelpers";
+import {TierType} from "./tiers";
 
 export type TreeNodeData = {
     id: string,
@@ -378,7 +377,6 @@ export class Grove {
         // the given tree node IS the tiered branch so we need to replace
         const treeNode = branchToConvert.getTreeNode()
         const {baseTestable, tierType, treeNodeData} = data
-
         const newMemoryBranch = new MemoryBranchNode(
             {
                 id: generateIdForType('branch'),

@@ -28,7 +28,7 @@ export default defineConfig({
         rollupOptions: {
             input: [
                 'src/main.tsx',
-                //'src/App.css',
+                'src/App.css',
             ],
             output: {
                 entryFileNames: '[hash].js',
@@ -79,7 +79,9 @@ export default defineConfig({
         // tip: choose a different port per project to run them at the same time
         strictPort: true,
         port: 5173,
-        cors: true,
+        cors: {
+            origin: 'https://coupons-plus.test',
+        },
         watch: {
             usePolling: true,
             interval: 1000,

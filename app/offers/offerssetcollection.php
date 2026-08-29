@@ -27,10 +27,8 @@ Class OffersSetCollection extends CartComponentsSet implements Offers
 
     public static function getRegisteredItemSetsToUse(): Collection
     {
-        return (new Collection(static::$registeredItemsToUse))->map(function (offerItems $offerItems) : array {
-
+        return (new Collection(static::$registeredItemsToUse))->map(function (offerItems $offerItems) : array {;
             return $offerItems->getAll()->asArray();
-
         })->flatten();
     }
 
@@ -103,20 +101,13 @@ Class OffersSetCollection extends CartComponentsSet implements Offers
 
     public function canBeApplied() : bool
     {
-        // return early when no offers so that we can return by default when all sets can be applied
-        // [IMPORTANT]: THIS IS VERY IMPORTANT SINCE THE SYSTEM EXPECTS A FALSE WHEN NO OFFERS WERE FOUND
-        if ($this->getOffersSets()->haveNone()) {
-            return false;
-        }
-
         foreach ($this->getOffersSets()->asArray() as $offersSet) {
-            if (!$offersSet->canBeApplied()) {
-                return false;
+            if ($offersSet->canBeApplied()) {
+                return true;
             }
         }
 
-        // all can be applied to!
-        return true;
+        return false;
     }
 
     public function getItemSets() : Collection

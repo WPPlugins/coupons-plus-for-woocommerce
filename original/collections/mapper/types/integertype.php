@@ -15,7 +15,7 @@ Class IntegerType extends Types
 
     public function minimum($number)
     {
-        $this->minimum = max((int) $number, 1);
+        $this->minimum = max((integer) $number, 1);
 
         return $this;   
     }
@@ -27,7 +27,7 @@ Class IntegerType extends Types
     
     public function getMinimum()
     {
-        return (int) $this->minimum;
+        return (integer) $this->minimum;   
     }
 
     public function getOrDefaultToMinimum($value)
@@ -48,7 +48,7 @@ Class IntegerType extends Types
 
     public static function castToExpectedType($value, $beforeResotringToNull = null)
     {
-        return is_numeric($value)? (int) $value : null;
+        return is_numeric($value)? (integer) $value : null;
     }
 
     public function hasDefaultValue()
@@ -62,6 +62,6 @@ Class IntegerType extends Types
             return $this->getDefaultValue();
         }
 
-        return (int) $newValue;
+        return (integer) $newValue;
     }
 }

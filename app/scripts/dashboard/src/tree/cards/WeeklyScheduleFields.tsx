@@ -2,7 +2,7 @@ import React, {FC} from "react";
 import {Container} from "./Container";
 import {__} from "../../globals";
 import {Button} from "./Button";
-import { TimeSlot, TimeSlotField, } from "./TimeSlotField";
+import {TimeSlot, TimeSlotField, TimeSlotProps} from "./TimeSlotField";
 import {EmulatedButton} from "../EmulatedButton";
 
 export type WeeklyScheduleFieldsProps = {

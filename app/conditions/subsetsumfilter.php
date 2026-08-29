@@ -18,7 +18,7 @@ Class SubsetSumFilter implements ItemsSetFilter
     public function filterSet(ItemsSet $itemsSet) : ItemsSet
     {
         foreach ($this->filters->getValues()->asArray() as $key => $filter) {
-            (bool) $isTheLastFilter = $this->filters->lastKey() === $key;
+            (boolean) $isTheLastFilter = $this->filters->lastKey() === $key;
 
             if ($isTheLastFilter) {
                 /**

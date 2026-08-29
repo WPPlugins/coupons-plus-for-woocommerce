@@ -1,4 +1,4 @@
-import React, { FC, ReactNode, useContext, useEffect, useMemo, useRef } from "react";
+import React, {FC, ReactNode, useContext, useMemo, useRef} from "react";
 import {TabField} from "./tree/fields/TabField";
 import {ComponentRuntimeData, ComponentRuntimeDataWithParentType,} from "./tree/components";
 import {type ComponentMeta, getComponentMeta, getComponentMetaData} from "./tree/ComponentsMeta";
@@ -183,7 +183,7 @@ export function useFieldRenderContext(
                 <div className={classNames('flex gap-1', {
                     'flex-row': fieldRowOptions?.options.direction === 'horizontal',
                     'flex-col': fieldRowOptions?.options.direction === 'vertical',
-                    'px-6 py-10 bg-gray-250/[.09] rounded-[28px]': fieldRowOptions?.options.type === 'featured',
+                    'px-6 py-10 bg-gray-250/[.13] rounded-[28px]': fieldRowOptions?.options.type === 'featured',
                     'justify-center': autoWidthCols
                 })} style={{gap: typeof fieldRowOptions?.options.gap === 'number'? fieldRowOptions?.options.gap : undefined}}>
                     {actualFieldRow.map(field => {
@@ -191,11 +191,11 @@ export function useFieldRenderContext(
                             return <div className={classNames('flex flex-col space-y-2', {
                                 'w-full': !autoWidthCols
                             })}>
-                                <React.Fragment key={field.id}>{field.map(f => renderField(f, renderContext, undefined, true, bottomNoticesPortalRef))}</React.Fragment>
+                                {field.map(f => renderField(f, renderContext, undefined, true, bottomNoticesPortalRef))}
                             </div>
                         }
 
-                        return <React.Fragment key={field.id}>{renderField(field, renderContext, undefined, !autoWidthCols, bottomNoticesPortalRef)}</React.Fragment>
+                        return renderField(field, renderContext, undefined, !autoWidthCols, bottomNoticesPortalRef)
                     })}
                 </div>
                 <div ref={bottomNoticesPortalRef} className={'empty:hidden'}></div>
@@ -235,7 +235,7 @@ export function useFieldRenderContext(
         },
     }
 
-    return { context, renderFieldRow }
+    return {context, renderFieldRow}
 }
 
 /**
@@ -257,9 +257,8 @@ export const SingleFieldRenderer: FC<SingleFieldRendererProps> = ({
 }
 
 function getInternalExtraFieldsMap(componentRuntimeData: ComponentRuntimeDataWithParentType, componentMeta: ComponentMeta, cardType: CardType): FieldRow[] {
-    const supportsRecursion = typeof componentMeta.supportsRecursion === 'function' ? componentMeta.supportsRecursion(componentRuntimeData) : cardType.supports?.recursiveness
     // add the recursive fields map if supported
-    if (supportsRecursion) {
+    if (cardType.supports?.recursiveness) {
         const isRecursiveField = get(cardType.fields, '__BASE__.isRecursive');
         return [
             [
@@ -296,35 +295,22 @@ export const Fields: FC<FieldsProps> = ({componentRuntimeData, onUpdate, notes, 
     }
     const componentMeta = getComponentMeta(parentType, type);
     const cardType = getComponentMetaData(componentMeta)
-    const fieldsMap = ((typeof componentMeta?.fieldsMap === 'function' ? componentMeta.fieldsMap(componentRuntimeData, scope, suggestedScope) : componentMeta?.fieldsMap) || [])
-    const fieldsMapLast = ((typeof componentMeta?.fieldsMapLast === 'function' ? componentMeta.fieldsMapLast(componentRuntimeData, scope) : componentMeta?.fieldsMapLast) || [])
+    const fieldsMap = ((typeof componentMeta?.fieldsMap === 'function' ? componentMeta.fieldsMap(componentRuntimeData, scope, suggestedScope) : componentMeta?.fieldsMap) || []).filter(Boolean)
+    const fieldsMapLast = ((typeof componentMeta?.fieldsMapLast === 'function' ? componentMeta.fieldsMapLast(componentRuntimeData, scope) : componentMeta?.fieldsMapLast) || []).filter(Boolean)
     const internalExtraFieldsMap = getInternalExtraFieldsMap(componentRuntimeData, componentMeta!, cardType)
     const clientNotes = typeof componentMeta?.fieldsNotes === 'function' ? componentMeta.fieldsNotes(componentRuntimeData, scope) : (componentMeta?.fieldsNotes || [])
 
     const {renderFieldRow} = useFieldRenderContext(componentRuntimeData, onUpdate, notes, setNotes, scope)
 
     // one p-1 to account for the scaled items on hover (they would be clipped otherwise because of the overflow-y-scroll situation)
-    // update: i dont know which field and this make it not align with the headers so ill remove it and see a fix when the "scaled items on hover" appear.
-    return <div className="flex flex-col gap-6 w-full ----overflow-y-scroll ---p-1 pb-5">
-
-        {[
-            ...fieldsMap.map((row, index) => ({ key: `main-${index}`, row })),
-            { key: 'internal', row: internalExtraFieldsMap },
-            ...fieldsMapLast.map((row, index) => ({ key: `last-${index}`, row })),
-        ]
-            .filter(({ row }) => !!row)
-            .map(({ key, row }) => (
-                <React.Fragment key={key}>
-                    {renderFieldRow(row)}
-                </React.Fragment>
-            ))}
+    return <div className="flex flex-col gap-6 w-full overflow-y-scroll p-1 pb-5">
+        {[...fieldsMap, internalExtraFieldsMap, ...fieldsMapLast].filter(i => !!i).map(renderFieldRow)}
         {[...(cardType?.notes || []), ...clientNotes]?.map(note => <ToolTip id={'note'}
-            title={''}
-            content={[note]}
-            style={'light'} width={'full'}
-            animate={false}
+                                                                            title={''}
+                                                                            content={[note]}
+                                                                            style={'light'} width={'full'}
+                                                                            animate={false}
         />)}
-
     </div>
 }
 

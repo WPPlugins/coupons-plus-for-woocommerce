@@ -89,7 +89,9 @@ export const PlaceholderContext: FC<PlaceholderContextProps> = ({testableComposi
                           >
                               {__('Add another set')}
                           </CardItemMainValue>,
-                          BelowComputedValue: () => false
+                          BelowComputedValue: () => <div className={`text-smaller-2  leading-[12px]  -mt-1 max-w-32 ${request(color, 'label.description.text').text(20)}`}>
+                              <div>{__('Different products, brands, more...')}</div>
+                          </div>
                       }}
             />
         </Card>

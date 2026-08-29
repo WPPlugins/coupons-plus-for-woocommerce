@@ -67,11 +67,11 @@ Class InBrands extends Filter implements PreloadableData
                     'extraLabels' => [
                         'allowed' => [
                             'placeholder' => __('Search brands to include...', 'coupons-plus-for-woocommerce'),
-                            'aboveList' => __('Will pick items from any of these brands:', 'coupons-plus-for-woocommerce')
+                            'aboveList' => __('Will pick items in any of these brands:', 'coupons-plus-for-woocommerce')
                         ],
                         'forbidden' => [
                             'placeholder' => __('Search brands to exclude...', 'coupons-plus-for-woocommerce'),
-                            'aboveList' => __('Will pick items from any brands except these:', 'coupons-plus-for-woocommerce')
+                            'aboveList' => __('Will pick items in any brands except these:', 'coupons-plus-for-woocommerce')
                         ]
                     ],
                     'notes' => [

@@ -44,7 +44,7 @@ class PreferencesAPIHandler extends EventHandler
         // Update the option in the database
         $updated = update_option($option_name, $value);
 
-        if ($updated || (string) get_option($option_name) === (string) $value) {
+        if ($updated || get_option($option_name) === $value) {
             return new WP_REST_Response([
                 'success' => true,
                 'name' => $option_name,

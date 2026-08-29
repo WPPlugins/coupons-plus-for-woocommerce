@@ -93,7 +93,7 @@ export const Card: FC<CardProps & PropsWithChildren> = ({
             'flex items-center': beforeCardInsideContentHorizontal
         })}>
             {beforeCardInsideContent}
-            <div id={id} ref={hoverRef} className={classNames(`relative z-[100] p-px transition-all duration-300`, {
+            <div id={id} ref={hoverRef} className={classNames(`relative  p-px transition-all duration-300`, {
                 'scale-100 hover:scale-[1.03] active:scale-[.98]': scaleOnHover,
                 'rounded-[24px]': !outerRingRoundness,
                 [outerRingRoundness || 'default-outerRingRoundness']: outerRingRoundness,

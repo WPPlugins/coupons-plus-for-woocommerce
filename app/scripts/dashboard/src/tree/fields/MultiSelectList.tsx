@@ -393,7 +393,6 @@ export const MultiSelectList = <Option extends SelectOption>({
             <div
                 id={getOptionElementId(option.id)}
                 key={option.id}
-                role="option"
                 data-index={index}
                 data-option-id={option.id}
                 onClick={() => handleOptionClick(option)}
@@ -475,7 +474,6 @@ export const MultiSelectList = <Option extends SelectOption>({
                     )}
                     <div
                         ref={listRef}
-                        role="listbox"
                         className="overflow-y-auto w-full p-4"
                         style={{maxHeight}}
                     >
@@ -494,7 +492,7 @@ export const MultiSelectList = <Option extends SelectOption>({
                             // Split view: selected first, then unselected
                             <div className="flex flex-col gap-3">
                                 {selectedOptions.length > 0 && (
-                                        <div ref={selectedSectionRef} role="listbox">
+                                    <div ref={selectedSectionRef}>
                                         <div className="px-4 py-2 text-smaller-1 font-normal text-gray-400">
                                             {__('Selected')}
                                         </div>
@@ -504,7 +502,7 @@ export const MultiSelectList = <Option extends SelectOption>({
                                     </div>
                                 )}
                                 {unselectedOptions.length > 0 && (
-                                        <div role="listbox">
+                                    <div>
                                         <div className="px-4 py-2 text-smaller-1 font-normal text-gray-400">
                                             {__('Available')}
                                         </div>

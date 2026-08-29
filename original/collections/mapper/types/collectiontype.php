@@ -79,7 +79,7 @@ Class CollectionType extends Types
         $values = is_string($values)? Collection::createFromString($values) : static::castToExpectedType($values);
         (object) $valuesCollection = new Collection(ArrayGetter::getArrayOrThrowExceptionFrom($values));
         (object) $filteredValues = $this->filterAllowedValues($valuesCollection);
-        (bool) $itAllowsEmptyValuesButAllPassedValuesWerentAllowed = $this->allowEmptyValue &&
+        (boolean) $itAllowsEmptyValuesButAllPassedValuesWerentAllowed = $this->allowEmptyValue && 
                                                                         $filteredValues->haveNone() && 
                                                                         $valuesCollection->haveAny() && 
                                                                         !$valuesCollection->containAll($this->ignorableValues);

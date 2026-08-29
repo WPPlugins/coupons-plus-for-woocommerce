@@ -28,7 +28,7 @@ export type CardRenderer<Options extends object = { [p: string]: any }> = {
     AboveComputedValue?: (cardRendererParameters: CardRendererParameters) => ReactNode | object,
     BelowComputedValue?: (cardRendererParameters: CardRendererParameters) => ReactNode,
     OutsideComputedValue?: (cardRendererParameters: CardRendererParameters) => ReactNode,
-    prefix?: string | boolean | ((scope: PopupWindowStateContext<any>['scope'], shortPrefix: boolean) => boolean | string),
+    prefix?: string | boolean | ((scope: PopupWindowStateContext<any>['scope']) => boolean | string),
     example?: string | ((scope: PopupWindowStateContext<any>['scope']) => string | undefined),
     // for testables that can have fixed values (tiered branches)
     suggestedScopeMarker?: (suggestedScope: string) => ({ prefix?: string, label: string } | ReactNode);
@@ -108,27 +108,21 @@ for (const externalComponentType in getRegisteredCardRenderers()) {
  * "[These] [] *" -> These Tags
  *
  */
-const defaultPrefixes = ['', ''] as [string, string]
-export const getNamePrefixedForCardRenderer = (cardRenderer: CardRenderer, scope: PopupWindowStateContext<any>['scope'], shortPrefix: boolean = false): [string | '', string] => {
+export const getNamePrefixedForCardRenderer = (cardRenderer: CardRenderer, scope: PopupWindowStateContext<any>['scope']): [string | '', string] => {
     let prefixedTemplate: string
 
-    let customPrefix = typeof cardRenderer.prefix === 'function' ? cardRenderer.prefix(scope, shortPrefix) : cardRenderer.prefix;
+    const defaultPrefixes = ['', ''] as [string, string]
+    let customPrefix = typeof cardRenderer.prefix === 'function' ? cardRenderer.prefix(scope) : cardRenderer.prefix;
     if (!cardRenderer || customPrefix === false) {
         return defaultPrefixes;
     } else if (typeof customPrefix === 'string') {
         prefixedTemplate = customPrefix;
-    } else if (shortPrefix) {
-        prefixedTemplate = __('[In] *');
     } else {
-        prefixedTemplate = __('[In] [Specific] *');
+        prefixedTemplate = __('[Items in] [Specific] *');
     }
 
-    return renderPrefixedTemplate(prefixedTemplate)
-}
-
-export const renderPrefixedTemplate = (prefixedTemplate: string) => {
     const prefixChunks = [...prefixedTemplate.replace('*', '').matchAll(/\[(.*?)\]/g)].map(matches => matches[1])
-    
+
     return defaultPrefixes.map((defaultPrefix, index) => {
         if (prefixChunks[index]) {
             return prefixChunks[index].trim();

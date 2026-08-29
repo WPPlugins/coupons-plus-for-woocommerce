@@ -10,7 +10,7 @@ Class DataExporter extends Exporter
 {
     public function export(/*Mixed*/ $dataToExport) : string
     {
-        (bool) $collectionHasBeenExported = false;
+        (boolean) $collectionHasBeenExported = false;
 
         if ($this->isCollection($dataToExport)) {
             $dataToExport = Collection::create($dataToExport)->map([$this, 'exportItem'])->asArray();

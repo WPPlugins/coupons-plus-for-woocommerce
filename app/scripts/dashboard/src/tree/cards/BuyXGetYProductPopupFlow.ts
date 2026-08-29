@@ -1,12 +1,12 @@
-import { useSetAtom } from "jotai/index";
+import {useSetAtom} from "jotai/index";
 import {
     BuyXGetYSpecificProductWindowContextData,
     BuyXGetYSpecificProductWindowStateAtom,
     GetYProductDataToSave
 } from "../atoms";
-import type { ProductData } from "./BuyXGetY.card";
-import { useOpenEditOfferPopup } from "../hooks";
-import { useEffect } from "react";
+import type {ProductData} from "./BuyXGetY";
+import {useOpenEditOfferPopup} from "../hooks";
+import {useEffect} from "react";
 
 const buyXGetYProductPopupResultHandlers = new Map<string, (newData: GetYProductDataToSave) => void>()
 

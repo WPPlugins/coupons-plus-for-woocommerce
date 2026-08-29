@@ -1,4 +1,4 @@
-import { atomsStore, PermissionToLoadRemoteAtom } from "../../atoms";
+import {atomsStore, PermissionToLoadPresetsAtom} from "../../atoms";
 
 export const updatePreference = async <Value>(id: string, value: Value): Promise<{name: string, value: Value}> => {
     const response = await fetch((window as any).CouponsPlus.urls.rest.preferences, {
@@ -21,7 +21,7 @@ export const updatePreference = async <Value>(id: string, value: Value): Promise
 
     // Update the corresponding atom based on the preference id
     if (id === 'permissions.connect') {
-        atomsStore.set(PermissionToLoadRemoteAtom, value as boolean);
+        atomsStore.set(PermissionToLoadPresetsAtom, value as boolean);
     }
 
     return {

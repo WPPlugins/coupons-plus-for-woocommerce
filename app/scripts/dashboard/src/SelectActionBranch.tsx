@@ -1,10 +1,12 @@
-import  {FC} from "react";
+import React, {FC} from "react";
+import {TestableComposite} from "./tree/TestableComposite";
 import {colors} from "./tree/Colors";
 import {Handle} from "./tree/Handle";
 import {NodeProps, Position} from "@xyflow/react";
 import {SelectActionButton} from "./SelectActionButton";
 import {RenderedNodeDataInBranch} from "./tree/store";
 import {motion} from 'motion/react';
+import {NodeWithAnchors} from "./NodeWithAnchors";
 import {getNodesFinder} from "./tree/NodesFinder";
 import {StateBranchNode} from "./tree/StateBranchNode";
 import classNames from "classnames";

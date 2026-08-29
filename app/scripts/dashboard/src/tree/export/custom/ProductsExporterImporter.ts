@@ -1,8 +1,8 @@
-import { ComponentExporterImporter, PreloadedDynamicValues } from "../ComponentExporterImporter";
-import { TestableData } from "../../store";
-import { ProductsOptions } from "../../cards/Products.card";
-import { ExportImportTarget } from "../Exporters";
-import { merge } from "lodash";
+import {ComponentExporterImporter, PreloadedDynamicValues} from "../ComponentExporterImporter";
+import {TestableData} from "../../store";
+import {ProductsOptions} from "../../cards/Products";
+import {ExportImportTarget} from "../Exporters";
+import {merge} from "lodash";
 
 export class ProductsExporterImporter implements ComponentExporterImporter<TestableData<ProductsOptions>, TestableData<ProductsOptions>> {
     type= 'Products';

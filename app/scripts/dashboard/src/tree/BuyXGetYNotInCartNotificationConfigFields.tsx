@@ -1,10 +1,12 @@
-import { FC, useEffect, useState } from "react";
-import { NotInCartNotification } from "./cards/BuyXGetY.card";
-import { Text } from "./fields/Text";
-import { __, CouponsPlus } from "../globals";
-import { FieldsGrid, GridField } from "./fields/FieldsGrid";
-import { MultiSelectSearch } from "./fields/MultiSelectSearch";
-import { mapLocalMetaFieldOptions } from "./cards/FieldHelpers";
+import React, {FC, useEffect, useState} from "react";
+import {NotInCartNotification} from "./cards/BuyXGetY";
+import {Text} from "./fields/Text";
+import {__, CouponsPlus} from "../globals";
+import field from "../Field";
+import {FieldsGrid, GridField} from "./fields/FieldsGrid";
+import {MultiSelectSearch} from "./fields/MultiSelectSearch";
+import {mapLocalMetaFieldOptions} from "./cards/FieldHelpers";
+import {BuyXGetXOptions} from "./cards/BuyXGetX";
 
 export type BuyXGetYNotInCartNotificationConfigFieldsProps = {
     notification: NotInCartNotification,
@@ -31,7 +33,7 @@ export const BuyXGetYNotInCartNotificationConfigFields: FC<BuyXGetYNotInCartNoti
         })
     }, [message, buttonText, buttonURLType, buttonURLValue])
 
-    return <div className={'space-y-4 --w-110 ---overflow-y-scroll'}>
+    return <div className={'space-y-4 w-110 overflow-y-scroll'}>
         <div className="space-y-2">
             <h2 className="text-1x text-gray-750 ml-4">{__('Message')}</h2>
             <Text

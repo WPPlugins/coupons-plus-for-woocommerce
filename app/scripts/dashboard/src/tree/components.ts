@@ -1,13 +1,13 @@
 import {ComponentMeta, ComponentType} from "./ComponentsMeta";
 import {__, CouponsPlus} from "../globals";
 import {cloneDeep} from "lodash";
-import { getPartialCombinationSupportData } from "./testables";
-import type { PopupWindowStateContext, TreeContextData } from "./atoms";
 
 
-export type ComponentRuntimeData<Options extends Record<string, any> = any> = {
+export type ComponentRuntimeData = {
     type: string,
-    options: Options
+    options: {
+        [key: string]: any
+    }
 }
 
 export enum ComponentCategory {
@@ -73,7 +73,7 @@ export const componentCategories: Record<ComponentCategory, { label: string, pri
         label: __('Price'),
     },
     [ComponentCategory.Suggested]: {
-        label: __('Suggested'),
+        label: __(''),
     },
 }
 
@@ -88,20 +88,12 @@ export type ParentType = {
     parentType: ComponentType,
 };
 
-export type ComponentRuntimeDataWithParentType<Options extends Record<string, any> = any> = ParentType & ComponentRuntimeData<Options>
+export type ComponentRuntimeDataWithParentType = ParentType & ComponentRuntimeData
 
-export const getDefaultRuntimeComponentData = (componentMeta: ComponentMeta, filters?: ComponentRuntimeDataWithParentType[], context?: PopupWindowStateContext<TreeContextData>): ComponentRuntimeData => {
-    const defaultOptions = CouponsPlus.components?.[componentMeta.type]?.[componentMeta.id]?.defaultOptions;
-    const partialCombinationSupportData = getPartialCombinationSupportData(componentMeta, filters || [])
-    const defaultOptionsHook = typeof partialCombinationSupportData.defaultOptions === 'function' ? partialCombinationSupportData.defaultOptions : componentMeta?.onAddDefaultOptions;
-
-    let customDefaultOptions = defaultOptionsHook?.(defaultOptions, filters, context)
-
-    const options = customDefaultOptions || defaultOptions
-
+export const getDefaultRuntimeComponentData = (componentMeta: ComponentMeta): ComponentRuntimeData => {
     return cloneDeep({
         type: componentMeta.id,
-        options 
+        options: CouponsPlus.components?.[componentMeta.type]?.[componentMeta.id]?.defaultOptions
     })
 }
 
@@ -111,10 +103,3 @@ export const getDefaultRuntimeComponentDataWithParentType = (componentMeta: Comp
         ...getDefaultRuntimeComponentData(componentMeta)
     }
 }
-
-// [NOTE]! do not move this function to ComponentsMeta as it will raise a fatal error at runtime due to circular deps.
-export const getComponentParentTypeLabelSingular = (componentParentType: ComponentType): string => ({
-    'filters': __('Filter'),
-    'conditions': __('Condition'),
-    'offers': __('Offer'),
-}[componentParentType] || '')

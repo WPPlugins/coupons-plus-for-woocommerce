@@ -4,7 +4,7 @@ namespace CouponsPlus\App\Coupon\Tree\Data\Transformers;
 
 use JsonException;
 use CouponsPlus\App\Coupon\Tree\Data\Transformers\Abilities\DataTransformer;
-use CouponsPlusDependencies\Dflydev\DotAccessData\Data;
+use Dflydev\DotAccessData\Data;
 
 class MergeBaseTestableIntoTestablePartialTransformer implements DataTransformer
 {

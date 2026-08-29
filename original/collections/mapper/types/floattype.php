@@ -62,6 +62,6 @@ Class FloatType extends Types
             return $this->getDefaultValue();
         }
 
-        return (int) $newValue;
+        return (integer) $newValue;
     }
 }

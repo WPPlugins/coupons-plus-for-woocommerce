@@ -2,7 +2,7 @@
 
 namespace CouponsPlus\App\Conditions\BuiltIn\Conditions\Time;
 
-use CouponsPlusDependencies\Carbon\Carbon;
+use Carbon\Carbon;
 use CouponsPlus\App\Time\WpDateTimeZone;
 use CouponsPlus\Original\Collections\Collection;
 
@@ -111,7 +111,7 @@ Class UnitsOfTime
 
     public function getYears() : Collection
     {
-        (int) $currentYear = Carbon::now(WpDateTimeZone::getWpTimezone())->year;
+        (integer) $currentYear = Carbon::now(WpDateTimeZone::getWpTimezone())->year;
 
         return Collection::range(
             $start = $currentYear,

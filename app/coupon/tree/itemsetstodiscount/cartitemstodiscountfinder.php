@@ -46,13 +46,12 @@ class CartItemsToDiscountFinder
         $setsToDiscount = new ItemsSetToDiscountCollection;
 
         /** @var ProductToDiscount $productToDiscount */
-        foreach ($this->productsInCartFinderStrategy->getProductsToDiscount()->asArray() as $productToDiscount) {
+            foreach ($this->productsInCartFinderStrategy->getProductsToDiscount()->asArray() as $productToDiscount) {
             $testableComposite = $this->productsInCartFinderStrategy->getFinder(
                 $productToDiscount
             );
 
             $items = usingSorter($this->priceSorterFactory->create(PriceSorterFactory::CHEAPEST), function () use ($productToDiscount, $setsToDiscount, $itemsSetPassedToThisOffer, $testableComposite) : ItemsSet {
-
                 $all = $testableComposite
                     ->filterSet(
                     // from all cart items

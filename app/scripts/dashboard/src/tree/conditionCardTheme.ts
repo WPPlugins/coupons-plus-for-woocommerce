@@ -53,7 +53,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-yellow-shade-200',
     },
     maroon: {
-        background: 'bg-maroon-10 bg-opacity-[.68] hover:bg-maroon-20',
+        background: 'bg-maroon-10 bg-opacity-[.28] hover:bg-maroon-20',
         activeBackground: 'bg-maroon-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-maroon-30',
@@ -65,7 +65,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-maroon-shade-200',
     },
     peach: {
-        background: 'bg-peach-10 bg-opacity-[.68] hover:bg-peach-20',
+        background: 'bg-peach-10 bg-opacity-[.28] hover:bg-peach-20',
         activeBackground: 'bg-peach-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-peach-30',
@@ -77,7 +77,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-peach-shade-200',
     },
     sapphire: {
-        background: 'bg-sapphire-10 bg-opacity-[.68] hover:bg-sapphire-20',
+        background: 'bg-sapphire-10 bg-opacity-[.28] hover:bg-sapphire-20',
         activeBackground: 'bg-sapphire-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-sapphire-30',
@@ -101,7 +101,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-gray-300',
     },
     mauve: {
-        background: 'bg-mauve-10 bg-opacity-[.68] hover:bg-mauve-20',
+        background: 'bg-mauve-10 bg-opacity-[.28] hover:bg-mauve-20',
         activeBackground: 'bg-mauve-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-mauve-30',
@@ -113,7 +113,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-mauve-shade-200',
     },
     fuchsiared: {
-        background: 'bg-fuchsiared-10 bg-opacity-[.68] hover:bg-fuchsiared-20',
+        background: 'bg-fuchsiared-10 bg-opacity-[.28] hover:bg-fuchsiared-20',
         activeBackground: 'bg-fuchsiared-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-fuchsiared-30',
@@ -125,7 +125,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-fuchsiared-shade-200',
     },
     mustard: {
-        background: 'bg-mustard-10 bg-opacity-[.68] hover:bg-mustard-20',
+        background: 'bg-mustard-10 bg-opacity-[.28] hover:bg-mustard-20',
         activeBackground: 'bg-mustard-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-mustard-30',
@@ -149,7 +149,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-hwpyellow-shade-200',
     },
     oceanic: {
-        background: 'bg-oceanic-10 bg-opacity-[.68] hover:bg-oceanic-20',
+        background: 'bg-oceanic-10 bg-opacity-[.28] hover:bg-oceanic-20',
         activeBackground: 'bg-oceanic-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-oceanic-30',
@@ -161,7 +161,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-oceanic-shade-200',
     },
     greena: {
-        background: 'bg-greena-10 bg-opacity-[.68] hover:bg-greena-20',
+        background: 'bg-greena-10 bg-opacity-[.28] hover:bg-greena-20',
         activeBackground: 'bg-greena-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-greena-30',
@@ -173,7 +173,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-greena-shade-200',
     },
     greenb: {
-        background: 'bg-greenb-10 bg-opacity-[.68] hover:bg-greenb-20',
+        background: 'bg-greenb-10 bg-opacity-[.28] hover:bg-greenb-20',
         activeBackground: 'bg-greenb-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-greenb-30',
@@ -185,7 +185,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-greenb-shade-200',
     },
     purplegrayish: {
-        background: 'bg-purplegrayish-10 bg-opacity-[.68] hover:bg-purplegrayish-20',
+        background: 'bg-purplegrayish-10 bg-opacity-[.28] hover:bg-purplegrayish-20',
         activeBackground: 'bg-purplegrayish-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-purplegrayish-30',
@@ -197,7 +197,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-purplegrayish-shade-200',
     },
     purplegrayishb: {
-        background: 'bg-purplegrayishb-10 bg-opacity-[.68] hover:bg-purplegrayishb-20',
+        background: 'bg-purplegrayishb-10 bg-opacity-[.28] hover:bg-purplegrayishb-20',
         activeBackground: 'bg-purplegrayishb-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-purplegrayishb-30',
@@ -209,7 +209,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-purplegrayishb-shade-200',
     },
     brightlavender: {
-        background: 'bg-brightlavender-10 bg-opacity-[.68] hover:bg-brightlavender-20',
+        background: 'bg-brightlavender-10 bg-opacity-[.28] hover:bg-brightlavender-20',
         activeBackground: 'bg-brightlavender-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-brightlavender-30',
@@ -221,7 +221,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-brightlavender-shade-200',
     },
     greenc: {
-        background: 'bg-greenc-10 bg-opacity-[.68] hover:bg-greenc-20',
+        background: 'bg-greenc-10 bg-opacity-[.28] hover:bg-greenc-20',
         activeBackground: 'bg-greenc-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-greenc-30',
@@ -233,7 +233,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-greenc-shade-200',
     },
     lbrightred: {
-        background: 'bg-lbrightred-10 bg-opacity-[.68] hover:bg-lbrightred-20',
+        background: 'bg-lbrightred-10 bg-opacity-[.28] hover:bg-lbrightred-20',
         activeBackground: 'bg-lbrightred-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-lbrightred-30',
@@ -245,7 +245,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-lbrightred-normal',
     },
     llred: {
-        background: 'bg-llred-10 bg-opacity-[.68] hover:bg-llred-20',
+        background: 'bg-llred-10 bg-opacity-[.28] hover:bg-llred-20',
         activeBackground: 'bg-llred-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-llred-30',
@@ -257,7 +257,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-llred-shade-200',
     },
     sea: {
-        background: 'bg-sea-10 bg-opacity-[.68] hover:bg-sea-20',
+        background: 'bg-sea-10 bg-opacity-[.28] hover:bg-sea-20',
         activeBackground: 'bg-sea-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-sea-30',
@@ -281,7 +281,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: '--text-vintagecoral-tint-200 text-vintagecoral-normal',
     },
     coolgreen: {
-        background: 'bg-coolgreen-10 bg-opacity-[.68] hover:bg-coolgreen-20',
+        background: 'bg-coolgreen-10 bg-opacity-[.28] hover:bg-coolgreen-20',
         activeBackground: 'bg-coolgreen-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-coolgreen-30',
@@ -305,7 +305,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-limegreen-shade-200',
     },
     lillac: {
-        background: 'bg-lillac-10 bg-opacity-[.68] hover:bg-lillac-20',
+        background: 'bg-lillac-10 bg-opacity-[.28] hover:bg-lillac-20',
         activeBackground: 'bg-lillac-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-lillac-30',
@@ -317,7 +317,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-lillac-shade-200',
     },
     redish: {
-        background: 'bg-redish-10 bg-opacity-[.68] hover:bg-redish-20',
+        background: 'bg-redish-10 bg-opacity-[.28] hover:bg-redish-20',
         activeBackground: 'bg-redish-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-redish-30',
@@ -329,7 +329,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-redish-shade-200',
     },
     lighredish: {
-        background: 'bg-lighredish-10 bg-opacity-[.68] hover:bg-lighredish-20',
+        background: 'bg-lighredish-10 bg-opacity-[.28] hover:bg-lighredish-20',
         activeBackground: 'bg-lighredish-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-lighredish-30',
@@ -341,7 +341,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-lighredish-shade-200',
     },
     mustardtwo: {
-        background: 'bg-mustardtwo-10 bg-opacity-[.68] hover:bg-mustardtwo-20',
+        background: 'bg-mustardtwo-10 bg-opacity-[.28] hover:bg-mustardtwo-20',
         activeBackground: 'bg-mustardtwo-20',
         backgroundEffects: 'backdrop-blur-[12px]',
         borderPrimary: 'border-mustardtwo-20',
@@ -353,7 +353,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-mustardtwo-shade-100 --text-mustardtwo-shade-200',
     },
     washedmustard: {
-        background: 'bg-washedmustard-10 bg-opacity-[.68] hover:bg-washedmustard-20',
+        background: 'bg-washedmustard-10 bg-opacity-[.28] hover:bg-washedmustard-20',
         activeBackground: 'bg-washedmustard-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-washedmustard-30',
@@ -365,7 +365,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-washedmustard-shade-200',
     },
     navysilverish: {
-        background: 'bg-navysilverish-10 bg-opacity-[.68] hover:bg-navysilverish-20',
+        background: 'bg-navysilverish-10 bg-opacity-[.28] hover:bg-navysilverish-20',
         activeBackground: 'bg-navysilverish-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-navysilverish-30',
@@ -377,7 +377,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-navysilverish-shade-200',
     },
     washedpurple: {
-        background: 'bg-washedpurple-10 bg-opacity-[.68] hover:bg-washedpurple-20',
+        background: 'bg-washedpurple-10 bg-opacity-[.28] hover:bg-washedpurple-20',
         activeBackground: 'bg-washedpurple-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-washedpurple-30',
@@ -389,7 +389,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-washedpurple-shade-200',
     },
     purplishblue: {
-        background: 'bg-purplishblue-10 bg-opacity-[.68] hover:bg-purplishblue-20',
+        background: 'bg-purplishblue-10 bg-opacity-[.28] hover:bg-purplishblue-20',
         activeBackground: 'bg-purplishblue-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-purplishblue-30',
@@ -401,7 +401,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-purplishblue-shade-200',
     },
     washedlightblue: {
-        background: 'bg-washedlightblue-10 bg-opacity-[.68] hover:bg-washedlightblue-20',
+        background: 'bg-washedlightblue-10 bg-opacity-[.28] hover:bg-washedlightblue-20',
         activeBackground: 'bg-washedlightblue-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-washedlightblue-30',
@@ -413,7 +413,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
         secondaryValue: 'text-washedlightblue-shade-200',
     },
     yetanotherpurple: {
-        background: 'bg-yetanotherpurple-10 bg-opacity-[.68] !backdrop-blur-[12px] hover:bg-yetanotherpurple-20',
+        background: 'bg-yetanotherpurple-10 bg-opacity-[.28] !backdrop-blur-[12px] hover:bg-yetanotherpurple-20',
         activeBackground: 'bg-yetanotherpurple-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-yetanotherpurple-30',
@@ -426,7 +426,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
     },
 
     yetanotherpurplishblue: {
-        background: 'bg-yetanotherpurplishblue-10 bg-opacity-[.68] hover:bg-yetanotherpurplishblue-20',
+        background: 'bg-yetanotherpurplishblue-10 bg-opacity-[.28] hover:bg-yetanotherpurplishblue-20',
         activeBackground: 'bg-yetanotherpurplishblue-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-yetanotherpurplishblue-30',
@@ -439,7 +439,7 @@ export const defaultConditionContextCardThemeByPalette: Partial<Record<Condition
     },
 
     yetanotherwashedblue: {
-        background: 'bg-yetanotherwashedblue-10 bg-opacity-[.68] hover:bg-yetanotherwashedblue-20',
+        background: 'bg-yetanotherwashedblue-10 bg-opacity-[.28] hover:bg-yetanotherwashedblue-20',
         activeBackground: 'bg-yetanotherwashedblue-20',
         backgroundEffects: 'backdrop-blur-[8px]',
         borderPrimary: 'border-yetanotherwashedblue-30',

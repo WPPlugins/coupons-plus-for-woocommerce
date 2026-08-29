@@ -1,7 +1,7 @@
-import { QuantityMeta } from "./Quantity.card";
-import { MinimumCombinedCostOfItemsMeta } from "./MinimumCombinedCostOfItems.card";
-import { colors } from "../Colors";
-import { hover } from "../Color";
+import {QuantityMeta} from "./Quantity";
+import {MinimumCombinedCostOfItemsMeta} from "./MinimumCombinedCostOfItems";
+import {colors} from "../Colors";
+import {hover} from "../Color";
 
 export const getYUnsupportedComponents = () => [
     QuantityMeta.id,

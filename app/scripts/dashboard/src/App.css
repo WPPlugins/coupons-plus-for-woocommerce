@@ -1,11 +1,7 @@
-@tailwind base;
+ @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Vaul (the drawer) adds this to the body on open which prevents wp-admin menu clicks so let's ignore it.*/
-body[style*="pointer-events: none"] {
-    pointer-events: auto !important;
-}
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -150,9 +146,5 @@ input[type='text']:focus {
 }
 
 #coupons-plus-admin .react-datepicker__day--keyboard-selected {
-    @apply bg-transparent;
-}
-
-#coupons-plus-admin #coupon_urls {
     @apply bg-transparent;
 }

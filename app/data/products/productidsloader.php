@@ -97,7 +97,7 @@ Class ProductIdsLoader
         if (!$product) {
             return;
         }
-        (int) $parentid = $product->get_type() === 'variation'? $product->get_parent_id() : $id;
+        (integer) $parentid = $product->get_type() === 'variation'? $product->get_parent_id($context = 'edit') : $id;
         (object) $parentid = wc_get_product($parentid);
 
         $this->addLabels(
@@ -115,7 +115,7 @@ Class ProductIdsLoader
 
         foreach ($ids->asArray() as $idsData) {
             (array) $variationIDs = $idsData['variationIDs'];
-            (int) $id = $idsData['id'];
+            (integer) $id = $idsData['id'];
 
             (object) $product = wc_get_product($id);
 
