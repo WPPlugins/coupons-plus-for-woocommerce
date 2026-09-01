@@ -1,12 +1,12 @@
 === Coupons+ ===
 Contributors: neblabs
 Tags: woocommerce, coupons, bogo, discounts, pricing
-Requires at least: 5.8
-Tested up to: 6.9
-Stable tag: 1.2.0
-Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
+Requires at least: 5.8
+Requires PHP: 7.4
+Stable tag: 1.3.1
+Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
 
@@ -50,14 +50,6 @@ We've developed a gorgeous, tree-based engine that allows you to see your coupon
 
 Translators: UI labels are not yet final and may change in future releases. We may change them at any time to provide a better user experience.
 
-= Coupons+ Services (external) =
-
-Coupons+ for WooCommerce includes an optional external service to import coupon presets.
-
-To use this feature, the plugin connects to our API at api.couponspluspro.com to get preset data. It sends your Site URL for security verification every time the presets are loaded and imported. Once a preset is imported, no further data is sent and the coupon is created locally. No external connections are needed to run the coupons.
-
-You may read our privacy policy at https://couponspluspro.com/plugin-services-privacy-policy/ and our terms of service at https://couponspluspro.com/services-terms-of-service/
-
 == Frequently Asked Questions ==
 
 = Are all those features really free? =
@@ -72,6 +64,18 @@ Yes! everything listed in the description is available to use in Coupons+ for Wo
 4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
 
 == Changelog ==
+
+
+= 1.3.1 =
+
+
+
+**Fixes and Improvements**
+
++ Removed danielstjules/stringy. Moved to voku/stringy fork. (#40)
++ Fixed some strings that weren't been translasted.
++ Coupons+ now ships will all its third party composer dependencies prefixed with our own namespace. This removes the risk of collision with other plugins.
++ Importing from presets has been temporarily disabled untile the new API is ready.
 
 = 1.2.0 = 
 + NEW: Usage Limits per User condition: you can now limit the number of usages for a single user. 

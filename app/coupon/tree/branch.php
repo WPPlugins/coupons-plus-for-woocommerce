@@ -70,7 +70,7 @@ class Branch implements Abilities\Branch, JsonSerializable, HasItemsSetSorter
 
     public function getType(): StringManager
     {
-        if ($this->type->is('tiered')) {
+        if ($this->type->___is('tiered')) {
             return new StringManager($this->figureOutAlgorithm());
         }
 
@@ -79,7 +79,7 @@ class Branch implements Abilities\Branch, JsonSerializable, HasItemsSetSorter
 
     public function is($type): bool
     {
-        return $this->type->is($type);
+        return $this->type->___is($type);
     }
 
     #[\ReturnTypeWillChange]

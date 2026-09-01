@@ -30,7 +30,7 @@ class AttributeToMatch implements MatchableAttribute
 
     public function shouldMatchAnyValue(): bool
     {
-        return $this->getType()->is('any');
+        return $this->getType()->___is('any');
     }
 
     public function getType(): StringManager

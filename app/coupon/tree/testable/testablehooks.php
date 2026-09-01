@@ -6,6 +6,8 @@ use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\App\Coupon\Tree\Abilities\Branch;
 use CouponsPlus\App\Coupon\Tree\Testable\ProtectedGlobalState;
 use CouponsPlus\App\Coupon\Tree\Sets\Abilities\ItemsSetSorterInterface;
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
 
 /**
  * Why this? because we need to set a state once in a deeply nested tree.

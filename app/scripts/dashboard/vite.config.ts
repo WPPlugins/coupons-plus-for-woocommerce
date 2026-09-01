@@ -79,9 +79,7 @@ export default defineConfig({
         // tip: choose a different port per project to run them at the same time
         strictPort: true,
         port: 5173,
-        cors: {
-            origin: 'https://coupons-plus.test',
-        },
+        cors: true,
         watch: {
             usePolling: true,
             interval: 1000,

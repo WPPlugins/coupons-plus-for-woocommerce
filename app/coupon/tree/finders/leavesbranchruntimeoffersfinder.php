@@ -23,7 +23,7 @@ class LeavesBranchRuntimeOffersFinder implements FindableOffersFromBranch, Overl
     /** @param Branch $value */
     public function canCreate( $value): bool
     {
-        return $value->getType()->is('offers');            
+        return $value->getType()->___is('offers');
     }
 
     /**

@@ -1,4 +1,5 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
 use CouponsPlus\Original\Autoloading\Autoloader;
 use CouponsPlus\Original\Environment\Env;
 

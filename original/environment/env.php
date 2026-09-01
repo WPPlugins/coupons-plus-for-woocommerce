@@ -9,6 +9,7 @@ Class Env
     private static $directory;
     private static $absoluteRootFilePath;
     private static $settings;
+    private static array $envData;
 
     public static function set($absoluteFilePath)
     {
@@ -21,6 +22,7 @@ Class Env
 
         static::$absoluteRootFilePath = $absoluteFilePath;
         static::$settings = json_decode(json_encode(require static::appDirectory('settings').'default.php'));
+        static::$envData = require static::directory() . '/env.php';
     }
 
     public static function isWordPress()
@@ -54,9 +56,14 @@ Class Env
     }
     
 
+    public static function pluginFileName() : string
+    {
+        return static::$envData['pluginFile'];
+    }
+
     public static function absolutePluginFilePath()
     {
-        return static::$directory . strtolower(static::$settings->app->pluginFileName). '.php';
+        return static::$directory . strtolower(static::pluginFileName());
     }
 
     public static function directory()

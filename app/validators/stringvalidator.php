@@ -90,6 +90,6 @@ Class StringValidator extends Validator
 
     protected function stringIs() : bool
     {
-        return $this->getStringToValidate()->is($this->getExpectedValue(), $caseInsensitive = true);
+        return $this->getStringToValidate()->___is($this->getExpectedValue(), $caseInsensitive = true);
     }
 }

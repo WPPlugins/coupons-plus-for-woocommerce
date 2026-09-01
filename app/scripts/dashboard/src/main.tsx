@@ -11,21 +11,7 @@ import './App.css';
 
 // REGISTER ERROR OVERLAY
 // @ts-ignore
-if (import.meta.env.DEV) {
-    window.onerror = (event, source, lineno, colno, err) => {
-        // must be within function call because that's when the element is defined for sure.
-        const ErrorOverlay = customElements.get('vite-error-overlay');
-        // don't open outside vite environment
-        if (!ErrorOverlay) {
-            return;
-        }
-        if (!source?.match(/^https?:\/\/localhost(:\d+)?\//)) {
-            return;
-        }
-        const overlay = new ErrorOverlay(err);
-        document.body.appendChild(overlay);
-    };
-}
+
 
 if (import.meta.env.DEV && import.meta.hot) {
     type HmrUpdate = { type?: string; path?: string };
@@ -46,9 +32,9 @@ if (import.meta.env.DEV && import.meta.hot) {
         console.warn('[dashboard-hmr]', 'beforeFullReload', payload.path ?? '(unknown path)');
     });
 
-    import.meta.hot.on('vite:error', (payload: HmrErrorPayload) => {
+    /* import.meta.hot.on('vite:error', (payload: HmrErrorPayload) => {
         console.error('[dashboard-hmr]', 'vite:error', payload.err);
-    });
+    }); */
 }
 
 new DashboardManager(store);

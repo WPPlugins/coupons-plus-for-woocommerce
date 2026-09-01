@@ -55,7 +55,7 @@ Class BuyXGetY extends Offer implements OffersItemsSetResolvable
 
     public static function getDescription() : string
     {
-        return __('Apply a discount to specific products');
+        return __('Apply a discount to specific products', 'coupons-plus-for-woocommerce');
     }
 
     /**

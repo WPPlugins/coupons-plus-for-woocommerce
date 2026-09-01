@@ -26,7 +26,7 @@ Class Products extends Filter implements PreloadableData
 
     public static function getDescription() : string
     {
-        return __('', 'coupons-plus-for-woocommerce');
+        return '';
     }
 
     public static function getOptions() : Collection

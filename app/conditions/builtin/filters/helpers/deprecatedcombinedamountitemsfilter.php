@@ -7,7 +7,7 @@ use CouponsPlus\App\Conditions\ItemsSet;
 use CouponsPlus\App\Quantities\AmountValidator;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\MappedObject;
-use Mistralys\SubsetSum\SubsetSum;
+use CouponsPlusDependencies\Mistralys\SubsetSum\SubsetSum;
 
 #[\AllowDynamicProperties]
 Class DeprecatedCombinedAmountItemsFilter

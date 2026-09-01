@@ -106,6 +106,6 @@ class TestableData implements Abilities\TestableData, JsonSerializable
 
     public function canFilterItems(): bool
     {
-        return $this->getTestableType()->is('filter');
+        return $this->getTestableType()->___is('filter');
     }
 }

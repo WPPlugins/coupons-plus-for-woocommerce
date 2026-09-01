@@ -105,12 +105,12 @@ class TestableGroupData implements Abilities\TestableGroupData, JsonSerializable
          * @return bool
          */
         function($testableData) {
-            return $testableData->getType()->is('context');
+            return $testableData->getType()->___is('context');
         });
     }
 
     public function canFilterItems(): bool
     {
-        return $this->getMode()->is('filter');
+        return $this->getMode()->___is('filter');
     }
 }

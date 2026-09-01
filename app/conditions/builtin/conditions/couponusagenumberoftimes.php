@@ -2,7 +2,7 @@
 
 namespace CouponsPlus\App\Conditions\BuiltIn\Conditions;
 
-use Carbon\Carbon;
+use CouponsPlusDependencies\Carbon\Carbon;
 use CouponsPlus\App\Conditions\Condition;
 use CouponsPlus\Original\Environment\Env;
 use CouponsPlus\Original\Collections\Collection;

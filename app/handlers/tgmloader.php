@@ -22,7 +22,7 @@ Class TGMLoader extends EventHandler
             return;
         }*/
 
-        require_once Env::directory().'vendor/TGM/class-tgm-plugin-activation.php';
+        require_once Env::directory().'vendor-prefixed/rafark/tgm-plugin-activation/class-tgm-plugin-activation.php';
 
         add_action('tgmpa_register', function() {
             /*
@@ -137,7 +137,7 @@ Class TGMLoader extends EventHandler
                 ),
             );
 
-            \tgmpa( $plugins, $config );
+            tgmpa( $plugins, $config );
         });
     }
 }

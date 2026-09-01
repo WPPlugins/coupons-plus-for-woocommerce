@@ -11,7 +11,7 @@ use CouponsPlus\App\Conditions\SubsetFilter;
 use CouponsPlus\App\Quantities\AmountValidator;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\Mapper\Types;
-use Mistralys\SubsetSum\SubsetSum;
+use CouponsPlusDependencies\Mistralys\SubsetSum\SubsetSum;
 
 /**
  * The number of items across all products.

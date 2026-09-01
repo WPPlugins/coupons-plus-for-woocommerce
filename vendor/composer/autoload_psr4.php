@@ -6,21 +6,4 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'Yasumi\\' => array($vendorDir . '/azuyalabs/yasumi/src/Yasumi'),
-    'Symfony\\Polyfill\\Php80\\' => array($vendorDir . '/symfony/polyfill-php80'),
-    'Symfony\\Polyfill\\Mbstring\\' => array($vendorDir . '/symfony/polyfill-mbstring'),
-    'Symfony\\Polyfill\\Ctype\\' => array($vendorDir . '/symfony/polyfill-ctype'),
-    'Symfony\\Contracts\\Translation\\' => array($vendorDir . '/symfony/translation-contracts'),
-    'Symfony\\Component\\Translation\\' => array($vendorDir . '/symfony/translation'),
-    'Stringy\\' => array($vendorDir . '/danielstjules/stringy/src'),
-    'Mistralys\\SubsetSum\\' => array($vendorDir . '/mistralys/subsetsum/src'),
-    'Mattiasgeniar\\Percentage\\' => array($vendorDir . '/mattiasgeniar/php-percentages/src'),
-    'Dflydev\\DotAccessData\\' => array($vendorDir . '/dflydev/dot-access-data/src'),
-    'Delight\\Http\\' => array($vendorDir . '/delight-im/http/src'),
-    'Delight\\Cookie\\' => array($vendorDir . '/delight-im/cookie/src'),
-    'DeepCopy\\' => array($vendorDir . '/myclabs/deep-copy/src/DeepCopy'),
-    'Composer\\Semver\\' => array($vendorDir . '/composer/semver/src'),
-    'Cmixin\\' => array($vendorDir . '/cmixin/business-day/src/Cmixin'),
-    'Carbon\\Doctrine\\' => array($vendorDir . '/carbonphp/carbon-doctrine-types/src/Carbon/Doctrine'),
-    'Carbon\\' => array($vendorDir . '/nesbot/carbon/src/Carbon'),
 );

@@ -29,7 +29,7 @@ use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\MappedObject;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use CouponsPlus\Original\Environment\Env;
-use Mattiasgeniar\Percentage\Percentage;
+use CouponsPlusDependencies\Mattiasgeniar\Percentage\Percentage;
 
 use function CouponsPlus\App\Coupon\Tree\TestableHooks\usingSorter;
 

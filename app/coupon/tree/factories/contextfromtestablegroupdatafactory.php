@@ -110,7 +110,7 @@ class ContextFromTestableGroupDataFactory
         // we can't just pick the first one because if the collection is empty we'd have an error
         // and a context may only have conditions or filters so all the children should have the same type
         return (boolean) $testableDatas->find(function(TestableData $testableData) : bool {
-            return $testableData->getTestableType()->is('condition');
+            return $testableData->getTestableType()->___is('condition');
         });
     }
 

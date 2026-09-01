@@ -44,7 +44,7 @@ class AvailableItemSetToDiscountCollectionHandler implements ItemSetToDiscountCo
 
         $discountOptions = $itemsSetToDiscount->productToDiscount->getDiscountOptions();
 
-        if ($discountOptions->discountType->is('fixed-price')) {
+        if ($discountOptions->discountType->___is('fixed-price')) {
             $offerData = new CardData(
                 FixedPriceInternal::TYPE,
                 new MappedObject([
@@ -53,7 +53,7 @@ class AvailableItemSetToDiscountCollectionHandler implements ItemSetToDiscountCo
             );
         } else {
             // todo: let's refactor the FREE logic to the discount offer so that it is a native option of discount
-            $isFree = $discountOptions->discountType->is('free');
+            $isFree = $discountOptions->discountType->___is('free');
 
             $offerData = new CardData(
                 Discount::TYPE,

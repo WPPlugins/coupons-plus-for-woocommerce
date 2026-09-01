@@ -4,7 +4,6 @@
   },
   "require": {
     "php": ">=7.4 <8.0",
-    "danielstjules/stringy": "3.1",
     "nesbot/carbon": "^2.73.0",
     "delight-im/cookie": "3.4",
     "mattiasgeniar/php-percentages": "1.3",
@@ -12,15 +11,71 @@
     "azuyalabs/yasumi": "2.6.0",
     "dflydev/dot-access-data": "^3.0",
     "ext-json": "*",
-    "mistralys/subsetsum": "1.0.2"
+    "mistralys/subsetsum": "1.0.2",
+    "voku/stringy": "^7.0",
+    "symfony/console": "3.4.0",
+    "symfony/filesystem": "3.4.0",
+    "symfony/finder": "3.0.0",
+    "rafark/tgm-plugin-activation": "^2.6"
   },
-  "require-dev": {
+  "autoload": {
+    "classmap": [
+      "vendor-prefixed/"
+    ],
+    "exclude-from-classmap": [
+      "vendor-prefixed/cmixin/business-day/types/",
+      "vendor-prefixed/nesbot/carbon/lazy/",
+      "vendor-prefixed/voku/stringy/src/JsonSerializableReturnTypeTraitPhp81.php",
+      "vendor-prefixed/symfony/polyfill-php80/Resources/stubs/",
+      "vendor-prefixed/symfony/polyfill-intl-grapheme/bootstrap.php"
+    ],
+    "files": [
+      "vendor-prefixed/voku/portable-utf8/bootstrap.php",
+      "vendor-prefixed/mattiasgeniar/php-percentages/src/Helpers.php",
+      "vendor-prefixed/symfony/polyfill-iconv/bootstrap.php",
+      "vendor-prefixed/symfony/polyfill-intl-grapheme/bootstrap.php",
+      "vendor-prefixed/symfony/polyfill-intl-idn/bootstrap.php",
+      "vendor-prefixed/symfony/polyfill-intl-normalizer/bootstrap.php",
+      "vendor-prefixed/symfony/polyfill-mbstring/bootstrap.php",
+      "vendor-prefixed/symfony/polyfill-php80/bootstrap.php",
+      "vendor-prefixed/voku/arrayy/src/Create.php",
+      "vendor-prefixed/voku/portable-utf8/bootstrap.php",
+      "vendor-prefixed/voku/stringy/src/Create.php"
+    ]
+  },
+  "scripts": {
+    "pre-install-cmd": "mkdir -p vendor-prefixed # composer will try to look for this dir upon installing because of the autoload.classmap we have in this config file.",
+    "prefix-namespaces": [
+        "chmod +x prefix.sh && ./prefix.sh false",
+        "@composer dump-autoload --ansi"
+    ],
+    "pre-build": [
+      "@prefix-namespaces",
+      "chmod +x app/commands/lowercase-all-paths",
+      "node app/commands/lowercase-all-paths"
+    ],
+    "install-scripts-ci": [
+      "cd app/scripts/dashboard && npm ci --legacy-peer-deps",
+      "cd app/scripts/welcome && npm ci"
+    ],
+    "build-scripts": [
+      "cd app/scripts/dashboard && npm run build",
+      "cd app/scripts/welcome && npm run build"
+    ],
+    "start": "cd app/scripts/dashboard && npm run dev"
   },
   "config": {
+    "process-timeout": 0,
+    "platform": {
+      "php": "7.4.33"
+    },
     "allow-plugins": {
       "kylekatarnls/update-helper": true
     }
   },
   "minimum-stability": "dev",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "require-dev": {
+    "sniccowp/php-scoper-wordpress-excludes": "^7.0"
+  }
 }

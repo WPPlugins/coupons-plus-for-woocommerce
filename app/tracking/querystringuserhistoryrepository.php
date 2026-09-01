@@ -3,7 +3,7 @@
 namespace CouponsPlus\App\Tracking;
 
 use CouponsPlus\Original\Collections\Collection;
-use Delight\Cookie\Cookie;
+use CouponsPlusDependencies\Delight\Cookie\Cookie;
 
 #[\AllowDynamicProperties]
 Class QueryStringUserHistoryRepository

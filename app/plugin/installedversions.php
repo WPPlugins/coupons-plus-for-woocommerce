@@ -36,7 +36,7 @@ class InstalledVersions
     public function hasCurrentVersion() : bool
     {
         return (boolean) $this->get()->find(function(InstalledVersion $installedVersion) {
-            return $installedVersion->getVersion()->is($this->getCurrentVersion());
+            return $installedVersion->getVersion()->___is($this->getCurrentVersion());
         });
     }
 
@@ -46,7 +46,7 @@ class InstalledVersions
             require_once( ABSPATH . 'wp-admin/includes/plugin.php' );
         }
 
-        (object) $CouponsPlusPluginData = get_plugin_data(Env::directory().Env::settings()->app->pluginFileName.'.php');
+        (object) $CouponsPlusPluginData = get_plugin_data(Env::directory().Env::pluginFileName());
 
         return new StringManager($CouponsPlusPluginData['Version']);
     }

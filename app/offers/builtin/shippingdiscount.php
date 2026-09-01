@@ -10,7 +10,7 @@ use CouponsPlus\Original\Characters\StringManager;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use CouponsPlus\Original\Environment\Env;
-use Mattiasgeniar\Percentage\Percentage;
+use CouponsPlusDependencies\Mattiasgeniar\Percentage\Percentage;
 use WC_Shipping_Rate;
 use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 

@@ -1,0 +1,5 @@
+<?php
+
+namespace CouponsPlusDependencies;
+
+return \array_replace(require __DIR__ . '/ch-national.php', ['christmas-next-day' => '12-26', '12-26-not-on-monday' => '= 12-26 not on Monday']);

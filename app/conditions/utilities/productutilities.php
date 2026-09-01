@@ -165,7 +165,7 @@ class ProductUtilities
     public function getAllTranslationTaxonomyIds(string $categoryOrTag) : Collection
     {
         (string) $getCategoryOrTagIds = "get{$categoryOrTag}Ids";
-        (string) $wooCommerceType = StringManager::create($categoryOrTag)->is('category', $caseinsensitive = true)? 'product_cat' : 'product_tag';
+        (string) $wooCommerceType = StringManager::create($categoryOrTag)->___is('category', $caseinsensitive = true)? 'product_cat' : 'product_tag';
 
         global $sitepress;
 
