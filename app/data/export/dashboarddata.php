@@ -60,6 +60,9 @@ Class DashboardData
                     'connect' => get_option(Env::getWithPrefix('permissions.connect'), false)
                 ]
             ],
+            'domains' => [
+                'api' => wp_parse_url(Env::envData()['urls']['api'])['host'], # this is not meant to be used directly but from within a wp rest api endpoint. It's only here for requesting permissions to the user in the ui.
+            ],
             'urls' => [
                 'store' => esc_url(get_permalink( wc_get_page_id( 'shop' ) )),
                 'adminAPI' => esc_url(admin_url('admin-post.php')),
@@ -249,6 +252,7 @@ Class DashboardData
             ],
             'presets' => require Env::appDirectory('presets/').'builtin.php',
             'WooCommerce' => $WooCommerceData = [
+                'prod_id' => $post->ID,
                 'currency' => esc_html(get_woocommerce_currency()),
                 'currencyPosition' => get_option( 'woocommerce_currency_pos' )
             ],

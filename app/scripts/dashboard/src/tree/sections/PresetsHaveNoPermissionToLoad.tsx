@@ -1,6 +1,6 @@
 import React, {FC} from "react";
 import {PresetDecoration} from "./PresetDecoration";
-import {__} from "../../globals";
+import {__, domains, urls} from "../../globals";
 import {Button} from "../cards/Button";
 import {updatePreference} from "./preferences/preferences";
 import {Helix, Quantum, Ring2, Superballs} from 'ldrs/react'
@@ -10,11 +10,16 @@ import {Helix, Quantum, Ring2, Superballs} from 'ldrs/react'
 
 import 'ldrs/react/Superballs.css'
 import classNames from "classnames";
+import { useSetAtom } from "jotai";
+import { PrivacyPolicyWindowStateAtom } from "../atoms";
+import { EmulatedButton } from "../EmulatedButton";
 export type PresetsHaveNoPermissionToLoadProps = {
 }
 
 export const PresetsHaveNoPermissionToLoad: FC<PresetsHaveNoPermissionToLoadProps> = ({}) => {
     const [isSaving, setIsSaving] = React.useState(false);
+    const setOpenPrivacyPolicy = useSetAtom(PrivacyPolicyWindowStateAtom)
+
     const grantPermissionAndLoadPresets = async () => {
         try {
             setIsSaving(true);
@@ -31,17 +36,11 @@ export const PresetsHaveNoPermissionToLoad: FC<PresetsHaveNoPermissionToLoadProp
     return <div className="space-y-4 text-center flex flex-col items-center h-full justify-center">
         <PresetDecoration/>
         <div className="max-w-120 space-y-1 flex flex-col items-center">
-            <h1 className="text-6x text-gray-750 font-medium">{__('Import ready-to-use presets')}</h1>
-            <p className="text-base leading-4 text-gray-450 text-center">{__('To load presets, we need your permission to connect to our secure API.')}</p>
+            <h1 className="text-6x text-gray-750 font-medium">{__('Import ready-to-use presets!')}</h1>
+            <p className="text-base leading-4 text-gray-450 text-center">{__('Choose from dozens of premade coupon presets.')}</p>
             <p className="text-base leading-4 text-gray-450 text-center">
-                <span>{__('This is a free service and it\'s completely optional. Connecting to our APIs does not send any personal user data to us. You can change this at any time.')} </span>
-                <a href="https://couponspluspro.com/plugin-services-privacy-policy/" target={'_blank'} rel={
-                    /**
-                     * No referer here for privacy reasons, because the user hasn't granted permission yet and wants to read the privacy
-                     * policy first.
-                     */
-                    'noreferrer noopener'
-                } className="text-gray-650 font-medium">{__('Privacy Policy')}</a>
+                <span>{__('This a free service and it\'s optional to use. Connecting to our APIs does not send any personal user data to us. You can revoke this at any time.')} </span>
+                <EmulatedButton onClick={() => setOpenPrivacyPolicy(true)} className="text-gray-650 font-medium">{__('Privacy Policy')}</EmulatedButton>
             </p>
         </div>
         <Button preset="blue" width={'wrap'}  onClick={grantPermissionAndLoadPresets}>
@@ -63,7 +62,7 @@ export const PresetsHaveNoPermissionToLoad: FC<PresetsHaveNoPermissionToLoadProp
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-5 min-h-5 max-w-5 max-h-5">
                         <path fillRule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clipRule="evenodd" />
                     </svg>
-                    <span>{__('I understand, connect to api.couponspluspro.com')}</span>
+                    <span>{__('I understand, connect to *').replace('*', domains.api)}</span>
                 </div>
             </div>
         </Button>

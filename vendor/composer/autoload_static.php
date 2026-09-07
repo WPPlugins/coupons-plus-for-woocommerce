@@ -4,9 +4,10 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit689a89e2564531ac7bda86af0ffb4fee
+class ComposerStaticInit19b4d0d57117db5e6ea0f32ac184bc8e
 {
     public static $files = array (
+        '5d43e9f4505c9b3c9aa8f1096c13bfac' => __DIR__ . '/../..' . '/vendor-prefixed/rikudou/array-merge-recursive/src/array_merge_recursive.php',
         '3536cf244288a29ac5ad1a4d53339859' => __DIR__ . '/../..' . '/vendor-prefixed/voku/portable-utf8/bootstrap.php',
         '00091872a9b93326aec63ca85d6d675e' => __DIR__ . '/../..' . '/vendor-prefixed/mattiasgeniar/php-percentages/src/Helpers.php',
         '766fdd1f275feb3306ba0045c4fcf600' => __DIR__ . '/../..' . '/vendor-prefixed/symfony/polyfill-iconv/bootstrap.php',
@@ -480,7 +481,7 @@ class ComposerStaticInit689a89e2564531ac7bda86af0ffb4fee
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit689a89e2564531ac7bda86af0ffb4fee::$classMap;
+            $loader->classMap = ComposerStaticInit19b4d0d57117db5e6ea0f32ac184bc8e::$classMap;
 
         }, null, ClassLoader::class);
     }

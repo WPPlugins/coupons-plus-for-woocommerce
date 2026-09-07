@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => '__root__',
-        'pretty_version' => 'v1.3.1',
-        'version' => '1.3.1.0',
-        'reference' => '5665a76394c25b3a6322dfcafdc3ab24a404a225',
+        'pretty_version' => 'v1.4.0',
+        'version' => '1.4.0.0',
+        'reference' => 'c354ac75a4a6a66508ce6ea8cd0826772b5bdc83',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         '__root__' => array(
-            'pretty_version' => 'v1.3.1',
-            'version' => '1.3.1.0',
-            'reference' => '5665a76394c25b3a6322dfcafdc3ab24a404a225',
+            'pretty_version' => 'v1.4.0',
+            'version' => '1.4.0.0',
+            'reference' => 'c354ac75a4a6a66508ce6ea8cd0826772b5bdc83',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -199,6 +199,15 @@
             'reference' => 'f99f3f52eb0f80b47e223903637f3be86b79a06a',
             'type' => 'library',
             'install_path' => __DIR__ . '/../rafark/tgm-plugin-activation',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'rikudou/array-merge-recursive' => array(
+            'pretty_version' => 'v1.0.3',
+            'version' => '1.0.3.0',
+            'reference' => '90379c4906bd0fd54a2816486a7511c5d50dd86d',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../rikudou/array-merge-recursive',
             'aliases' => array(),
             'dev_requirement' => false,
         ),

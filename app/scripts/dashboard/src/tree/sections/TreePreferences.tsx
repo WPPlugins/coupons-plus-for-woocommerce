@@ -1,7 +1,7 @@
 import React, {FC} from "react";
 import {useAtomValue} from "jotai";
 import {PermissionToLoadPresetsAtom} from "../atoms";
-import {__} from "../../globals";
+import {__, domains, urls} from "../../globals";
 import {updatePreference} from "./preferences/preferences";
 import {useIsMobile, useTreeDashboardAvailableDimensions} from "../hooks";
 import {Tabs} from "../fields/tabs";
@@ -53,7 +53,7 @@ export const TreePreferences: FC<TreePreferencesProps> = ({}) => {
                     </div>
                     <h2 className="text-gray-750 text-3x font-medium">{__('Connection to Coupons+ services')}</h2>
                 </div>
-                <p className="text-base text-gray-500 leading-4">{__('Allow this site to connect to api.couponspluspro.com for use of Coupons+ services like loading and importing presets.')}</p>
+                <p className="text-base text-gray-500 leading-4">{__('Allow this site to connect to * for use of Coupons+ services like loading and importing presets.').replace('*', domains.api)}</p>
             </div>
             {false && <button onClick={() => {
                 updatePreference('permissions.connect', !connectPermissionEnabled)

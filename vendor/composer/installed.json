@@ -1192,6 +1192,55 @@
             "install-path": "../rafark/tgm-plugin-activation"
         },
         {
+            "name": "rikudou/array-merge-recursive",
+            "version": "v1.0.3",
+            "version_normalized": "1.0.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/RikudouSage/ArrayMergeRecursive.git",
+                "reference": "90379c4906bd0fd54a2816486a7511c5d50dd86d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/RikudouSage/ArrayMergeRecursive/zipball/90379c4906bd0fd54a2816486a7511c5d50dd86d",
+                "reference": "90379c4906bd0fd54a2816486a7511c5d50dd86d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.3|^8.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^2.18",
+                "php-coveralls/php-coveralls": "^2.4",
+                "phpstan/phpstan": "^0.12.84",
+                "phpunit/phpunit": "^9.5"
+            },
+            "time": "2021-04-22T14:29:38+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "files": [
+                    "src/array_merge_recursive.php"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "WTFPL"
+            ],
+            "authors": [
+                {
+                    "name": "Dominik Chrastecky",
+                    "email": "dominik@chrastecky.cz"
+                }
+            ],
+            "description": "Replacement of built-in array_merge_recursive function that doesn't add values to array but replaces them",
+            "support": {
+                "issues": "https://github.com/RikudouSage/ArrayMergeRecursive/issues",
+                "source": "https://github.com/RikudouSage/ArrayMergeRecursive/tree/v1.0.3"
+            },
+            "install-path": "../rikudou/array-merge-recursive"
+        },
+        {
             "name": "sniccowp/php-scoper-wordpress-excludes",
             "version": "7.0.1",
             "version_normalized": "7.0.1.0",

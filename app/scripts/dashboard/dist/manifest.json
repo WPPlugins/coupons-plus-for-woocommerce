@@ -1,6 +1,6 @@
 {
   "src/App.css": {
-    "file": "BgQ29m1B.css",
+    "file": "CMxL7IN8.css",
     "src": "src/App.css",
     "isEntry": true,
     "names": [
@@ -8,13 +8,13 @@
     ]
   },
   "src/main.tsx": {
-    "file": "C8KuyVpm.js",
+    "file": "Bw3IbRCY.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "css": [
       "B6oO5fw_.css",
-      "BgQ29m1B.css"
+      "CMxL7IN8.css"
     ]
   }
 }

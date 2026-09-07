@@ -48,7 +48,7 @@ export const BottomButtons: FC<BottomButtonsProps> = ({
             } else if (!isLast) {
                 next()
             }
-        }}>{buttons ? buttons[0]?.label : isLast ? __('Apply') : __('Next')}</Button>
+        }}>{buttons ? buttons[0]?.label : (isLast ? __('Apply') : __('Next'))}</Button>
     </div>
 
 }

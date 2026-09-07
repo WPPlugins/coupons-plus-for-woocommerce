@@ -65,7 +65,7 @@ export const NewTreeActions: FC<NewTreeActionsProps> = ({onClose, onselectelegib
                     })
                 }}>{__('Select Products')}</EmulatedButton>
         </div>
-        {false && <div className={'flex flex-col items-center gap-1   '}>
+        <div className={'flex flex-col items-center gap-1   '}>
             <p className="text-smaller-1 text-gray-500">{__('Or')}</p>
             <Button preset={'gray-darker'} size={'medium'} onClick={() => {
                 setCurrentSectionId(TreeDashboardSection.Presets)
@@ -79,6 +79,6 @@ export const NewTreeActions: FC<NewTreeActionsProps> = ({onClose, onselectelegib
                     {__('Start from a template')}
                 </div>
             </Button>
-        </div>}
+        </div>
     </div>
 }

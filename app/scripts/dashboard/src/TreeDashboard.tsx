@@ -1,6 +1,6 @@
 import React, {FC} from "react";
 import {Tree} from "./Tree";
-import {atomsStore, CurrentDashboardSectionIdAtom, sidebarEdgeOffsetAtom, viewportDimensionsAtom} from "./tree/atoms";
+import {atomsStore, CurrentDashboardSectionIdAtom, PrivacyPolicyWindowStateAtom, sidebarEdgeOffsetAtom, viewportDimensionsAtom} from "./tree/atoms";
 import {Provider, useAtomValue, useSetAtom} from "jotai";
 import {SelectActionPopupWindow} from "./tree/SelectActionPopupWindow";
 import {SelectOptionRenderers} from "./tree/fields/SelectOptionRenderers";
@@ -24,6 +24,7 @@ import {SelectMenuPopupWindows} from "./tree/SelectMenuPopupWindows";
 import {ProUpgradePopupWindow} from "./tree/ProUpgradePopupWindow";
 import {TestableCompositeOverlay} from "./tree/TestableCompositeOverlay";
 import {TestableGroupModePopupWindow} from "./tree/TestableGroupModePopupWindow";
+import { PrivacyPolicyPopupWindow } from "./tree/PrivacyPolicyPopupWindow";
 
 export type TreeDashboardProps = {}
 
@@ -94,6 +95,7 @@ const TreeDashboardContent: FC<{}> = () => {
             <PopupWindows/>
             <BuyXGetYSpecificProductWindow />
             <BuyXGetYNotInCartNotificationPopupWindow />
+            <PrivacyPolicyPopupWindow/>
             <ExamplesPopupWindow />
             <SelectMenuPopupWindows />
             <TestableCompositeOverlay />

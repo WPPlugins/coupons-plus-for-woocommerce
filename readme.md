@@ -5,7 +5,7 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
@@ -46,9 +46,7 @@ We've developed a gorgeous, tree-based engine that allows you to see your coupon
     *   **Advanced Scheduling:** Unlike default WooCommerce coupons, you can set both a start and end date for your coupons, allowing you to schedule promotions in advance. You can even select the start and end hours.
 
 *   **One-Click Importable Presets**
-    Need inspiration or want to get started quickly? Browse our library of pre-built coupon presets and import them with a single click.
-
-Translators: UI labels are not yet final and may change in future releases. We may change them at any time to provide a better user experience.
+    Choose from dozens of premade presets covering the most common types of offers. Browse our extensive presets catalog and import the one you need right away from the Coupons+ dashboard! No need to sign up for an account or copy and paste code. 
 
 == Frequently Asked Questions ==
 
@@ -66,16 +64,13 @@ Yes! everything listed in the description is available to use in Coupons+ for Wo
 == Changelog ==
 
 
-= 1.3.1 =
+= 1.4.0 =
 
 
 
-**Fixes and Improvements**
+**Features**
 
-+ Removed danielstjules/stringy. Moved to voku/stringy fork. (#40)
-+ Fixed some strings that weren't been translasted.
-+ Coupons+ now ships will all its third party composer dependencies prefixed with our own namespace. This removes the risk of collision with other plugins.
-+ Importing from presets has been temporarily disabled untile the new API is ready.
++ The new presets server is back! Presets are also now grouped by category. This release contains a limited set of presets. More presets will be added in the coming weeks.
 
 = 1.2.0 = 
 + NEW: Usage Limits per User condition: you can now limit the number of usages for a single user. 

@@ -2,6 +2,8 @@
 
 namespace CouponsPlus\Original\Environment;
 
+use function \CouponsPlusDependencies\Rikudou\ArrayMergeRecursive\array_merge_recursive;
+
 #[\AllowDynamicProperties]
 Class Env
 {
@@ -22,7 +24,7 @@ Class Env
 
         static::$absoluteRootFilePath = $absoluteFilePath;
         static::$settings = json_decode(json_encode(require static::appDirectory('settings').'default.php'));
-        static::$envData = require static::directory() . '/env.php';
+        static::$envData = self::loadEnvData();
     }
 
     public static function isWordPress()
@@ -33,6 +35,11 @@ Class Env
     public static function settings()
     {
         return static::$settings;
+    }
+
+    public static function envData() : array
+    {
+        return static::$envData;
     }
 
     public static function id()
@@ -122,5 +129,22 @@ Class Env
     public static function isTesting()
     {
         return defined('COUPONS_PLUS_TESTING');
+    }
+
+    /**
+     * @return mixed
+     */
+    private static function loadEnvData() : array
+    {
+        $mainEnv = require static::directory() . '/env.php';
+        $localEnv = [];
+
+        $localEnvFile = static::directory() . '/env.local.php';
+
+        if (file_exists($localEnvFile)) {
+            $localEnv = require $localEnvFile;
+        }
+
+        return array_merge_recursive($mainEnv, $localEnv);
     }
 }

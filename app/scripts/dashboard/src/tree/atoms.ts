@@ -276,6 +276,8 @@ export type BuyXGetYNotInCartNotificationWindowContextData = {
 export const BuyXGetYSpecificProductWindowStateAtom = atom<BuyXGetYSpecificProductWindowContextData | null>(null)
 export const BuyXGetYNotInCartNotificationWindowStateAtom = atom<BuyXGetYNotInCartNotificationWindowContextData | null>(null)
 
+export const PrivacyPolicyWindowStateAtom = atom<boolean>(false)
+
 export const CustomPresetSourceAtom = atom<string>('')
 
 export const PermissionToLoadPresetsAtom = atom<boolean>(

@@ -12,6 +12,7 @@ return array (
   array (
     'plugin' => '',
     'organization' => '',
+    'api' => 'https://api.neblabs.com/coupons-plus/v1',
   ),
   'files' => 
   array (

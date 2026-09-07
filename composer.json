@@ -16,7 +16,8 @@
     "symfony/console": "3.4.0",
     "symfony/filesystem": "3.4.0",
     "symfony/finder": "3.0.0",
-    "rafark/tgm-plugin-activation": "^2.6"
+    "rafark/tgm-plugin-activation": "^2.6",
+    "rikudou/array-merge-recursive": "^1.0"
   },
   "autoload": {
     "classmap": [
@@ -30,6 +31,7 @@
       "vendor-prefixed/symfony/polyfill-intl-grapheme/bootstrap.php"
     ],
     "files": [
+      "vendor-prefixed/rikudou/array-merge-recursive/src/array_merge_recursive.php",
       "vendor-prefixed/voku/portable-utf8/bootstrap.php",
       "vendor-prefixed/mattiasgeniar/php-percentages/src/Helpers.php",
       "vendor-prefixed/symfony/polyfill-iconv/bootstrap.php",
@@ -62,7 +64,9 @@
       "cd app/scripts/dashboard && npm run build",
       "cd app/scripts/welcome && npm run build"
     ],
-    "start": "cd app/scripts/dashboard && npm run dev"
+    "start": "cd app/scripts/dashboard && npm run dev",
+    "start-env": "wp-env start --update",
+    "reset-env": "wp-env destroy && wp-env start"
   },
   "config": {
     "process-timeout": 0,
