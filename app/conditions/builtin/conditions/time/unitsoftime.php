@@ -111,7 +111,7 @@ Class UnitsOfTime
 
     public function getYears() : Collection
     {
-        (integer) $currentYear = Carbon::now(WpDateTimeZone::getWpTimezone())->year;
+        (int) $currentYear = Carbon::now(WpDateTimeZone::getWpTimezone())->year;
 
         return Collection::range(
             $start = $currentYear,

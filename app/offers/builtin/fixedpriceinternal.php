@@ -55,7 +55,7 @@ Class FixedPriceInternal extends Offer
 
         $itemsSet->getItems()->filter([$this, 'canApplyDiscountTo'])
             ->forEvery(function (CartItem $cartItem) {
-                (integer) $quantity = $cartItem->getState('quantity');
+                (int) $quantity = $cartItem->getState('quantity');
                 (float) $individualPrice = $cartItem->getProduct()->get_price($context = 'edit');
                 (float) $discountPerItem = $individualPrice - $this->options->amount;
 

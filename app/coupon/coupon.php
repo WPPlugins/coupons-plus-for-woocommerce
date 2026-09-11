@@ -113,7 +113,7 @@ Class Coupon
         return $this->couponModel->getOffersForOrder($order);
     }
 
-    public function isInvalid(Offers $offers = null) : bool
+    public function isInvalid( ?Offers $offers = null) : bool
     {
         if ($this->cart->is_empty()) {
             // silently remove it, otherwise WooCommerce would generate
@@ -128,15 +128,15 @@ Class Coupon
     public function hasClassicDicounts() : bool
     {
         (object) $classicDiscountTypes = new Collection(['percent', 'fixed_product', 'fixed_cart']);
-        (boolean) $aClassicDscountTypeIsSlected = $classicDiscountTypes->contain($this->classicCoupon->get_discount_type($context = 'edit'));
-        (boolean) $hasAClassicDiscountAmount = $this->classicCoupon->get_amount($context  = 'edit');
+        (bool) $aClassicDscountTypeIsSlected = $classicDiscountTypes->contain($this->classicCoupon->get_discount_type($context = 'edit'));
+        (bool) $hasAClassicDiscountAmount = $this->classicCoupon->get_amount($context  = 'edit');
 
         return $aClassicDscountTypeIsSlected && $hasAClassicDiscountAmount;
     }
     
     public function canBeAutoApplied()
     {
-        return $this->autoApplyingIsEnabled() && (boolean) $this->code()->isNotEmpty();
+        return $this->autoApplyingIsEnabled() && (bool) $this->code()->isNotEmpty();
     }
 
     public function code() : StringManager

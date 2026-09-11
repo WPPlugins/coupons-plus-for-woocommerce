@@ -22,21 +22,21 @@ Class DashboardScriptsHandler extends EventHandler
             return;
         }
 
-        wp_enqueue_style(
-            Env::getwithPrefix('dashboard-styles'), 
-            Env::directoryURI().'/app/scripts/dashboard/styles/build/dashboard.css',
-            null,
-            $version = $this->getVersionForCash()
-        );
-
         /**
          * Only used to force loading production on dev environments. Uncomment to use when on development.
          */
-        (boolean) $forceProduction = false/*sanitize_text_field(wp_unslash($_GET['production'] ?? ''))*/;
-        (boolean) $loadProduction = Env::settings()->environment === 'production' || ($forceProduction === 'true');
+        (bool) $forceProduction = false/*sanitize_text_field(wp_unslash($_GET['production'] ?? ''))*/;
+        (bool) $loadProduction = Env::settings()->environment === 'production' || ($forceProduction === 'true');
         (string) $dashboardID = Env::getwithPrefix('dashboard');
 
         if ($loadProduction) {
+            wp_enqueue_style(
+                Env::getwithPrefix('dashboard-styles'),
+                Env::directoryURI().'/app/scripts/dashboard/styles/build/dashboard.css',
+                null,
+                $version = $this->getVersionForCash()
+            );
+
             (object) $assetsData = static::getAssetsData();
             (object) $mainEntry = $assetsData->get('src/main.tsx');
 

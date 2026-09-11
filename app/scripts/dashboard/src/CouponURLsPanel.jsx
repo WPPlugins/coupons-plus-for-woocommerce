@@ -38,6 +38,9 @@ const CouponURLsPanel = () => {
         return () => {
             urlsDashboardManager.close()
             document.body.appendChild(dashboard)
+            dashboard.style.zIndex = 'auto'
+            dashboard.style.backgroundColor = 'transparent'
+            dashboard.style.paddingTop = '32px'
         }
     }, [ref, urlsDashboardManager])
 
@@ -64,7 +67,7 @@ const CouponURLsPanel = () => {
             </a>
         </div>
     }
-    return <div ref={ref}></div>;
+    return <div ref={ref} className="pt-15"></div>;
 }
 
 CouponURLsPanel.label = __('URL', window.CouponsPlus.textDomain)

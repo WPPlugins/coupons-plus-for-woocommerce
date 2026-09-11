@@ -78,7 +78,7 @@ Class FieldValidator extends Validator
 
     protected function matchExists(/*mixed*/ $fieldValue) : bool
     {
-        (boolean) $exists = !empty($fieldValue);
+        (bool) $exists = !empty($fieldValue);
 
         return $this->options->comparisonTypes->exists? $exists : !$exists;
     }

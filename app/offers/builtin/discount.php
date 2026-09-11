@@ -220,7 +220,7 @@ Class Discount extends Offer
             return $item->getState('product_id');
         })->asArray();
         foreach ($flattened->asArray() as $cartItem) {
-            (integer)$quantity = 1;// $this->getQuantitiesOfItemToApply($cartItem);
+            (int)$quantity = 1;// $this->getQuantitiesOfItemToApply($cartItem);
             (float) $individualPrice = $cartItem->getProduct()->get_price($context = 'edit');
             (float) $itemsTotalPrice = $individualPrice * $quantity;
 
@@ -249,7 +249,7 @@ Class Discount extends Offer
      */
     protected function getQuantitiesOfItemToApply(CartItem $cartItem) : int
     {
-        (integer) $quantityToApply = 0;
+        (int) $quantityToApply = 0;
 
         # limiting is not supported on cart subtotal
         if (!$this->options->scope->is('cartsubtotal') && $this->options->limit->isEnabled) {

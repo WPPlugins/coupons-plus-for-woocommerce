@@ -10,10 +10,10 @@ import classNames from "classnames";
 import {nanoid} from "nanoid";
 import {useIsMobile} from "./hooks";
 
-export type TreeHeaderProps = {
+export type CouponFieldProps = {
 }
 
-export const TreeHeader: FC<TreeHeaderProps> = ({}) => {
+export const CouponField: FC<CouponFieldProps> = ({}) => {
     const edgeOffset = useAtomValue(sidebarEdgeOffsetAtom)
     const [inputValue, setInputValue] = useState((CouponsPlus.state as any).code || '')
     const [, copyToClipboard] = useCopyToClipboard()
@@ -66,29 +66,26 @@ export const TreeHeader: FC<TreeHeaderProps> = ({}) => {
 
 
 
-    return <div className="absolute z-[1000000000]  left-1/2 translate-x-[-50%]" style={{
+    return <div className="" style={{
         top: edgeOffset,
         height
     }}>
-        <div className={classNames("bg-gray-200 bg-opacity-30 hover:bg-gray-150 hover:bg-opacity-40  h-full px-2 flex items-center gap-2 rounded-1 transition-all hover:scale-105", {
+        <div className={classNames("bg-gray-200 bg-opacity-30 hover:bg-gray-150 hover:bg-gray-250/30  h-full px-2 flex items-center justify-between gap-2 rounded-2 transition-all", {
             'scale-100': !isFocused,
-            '!scale-110  ring-[2px] !bg-gray-100 !bg-opacity-80 ring-gray-150 ring-opacity-50 ring-offset-2': isFocused
+            '!scale-105  ring-[2px] !bg-gray-100 !bg-opacity-80 ring-gray-150 ring-opacity-50 ring-offset-2': isFocused
         })} style={{backdropFilter: 'blur(6px)',}} onClick={() => inputRef.current?.focus()}>
-            <AutosizeInput
+            <input
                 ref={inputRef}
-                className="pl-2"
+                className="pl-2 max-w-30"
                 placeholder={isFocused? __('CODE.') : '5572-ABC'}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                inputStyle={{
+                style={{
                     backgroundColor: 'transparent',
                     border: 'none',
                     outline: 'none',
                     fontSize: '14px',
                     color: 'rgba(55, 65, 81, 0.8)',
-                }}
-                placeholderStyle={{
-                    color: 'rgba(55, 65, 81, 0.4)',
                 }}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}

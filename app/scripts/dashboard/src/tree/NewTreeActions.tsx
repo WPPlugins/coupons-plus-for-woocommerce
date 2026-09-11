@@ -24,9 +24,9 @@ export const NewTreeActions: FC<NewTreeActionsProps> = ({onClose, onselectelegib
 
     return <div className="flex flex-col gap-2">
         <div className="space-y-1 flex flex-col items-center">
-            <span className="text-base text-gray-500">{__('Select target products' /*'Select eligible cart items'*/)}</span>
+            {false && <span className="text-base text-gray-500">{__('Select target products' /*'Select eligible cart items'*/)}</span>}
             <EmulatedButton
-                className="px-8 py-2 text-3x font-medium rounded-full ---rounded-2 bg-purple-tint-90 text-blue-10 hover:cursor-pointer relative z-[10] hover:scale-[1.03] active:scale-100 transition-all"
+                className="px-4 py-2 text-base font-medium rounded-full ---rounded-2 bg-blue-normal --bg-purple-tint-90 text-blue-10 flex items-center gap-1 hover:cursor-pointer relative z-[10] hover:scale-[1.03] active:scale-100 transition-all"
                 onClick={() => {
                     // @ts-ignore
                     const context = {
@@ -63,11 +63,16 @@ export const NewTreeActions: FC<NewTreeActionsProps> = ({onClose, onselectelegib
                             saver.add(data.components, data.extraData)
                         }
                     })
-                }}>{__('Select Products')}</EmulatedButton>
+                }}>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-5 max-w-5 min-h-5 max-h-5">
+                    <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 9a.75.75 0 0 0-1.5 0v2.25H9a.75.75 0 0 0 0 1.5h2.25V15a.75.75 0 0 0 1.5 0v-2.25H15a.75.75 0 0 0 0-1.5h-2.25V9Z" clipRule="evenodd" />
+                </svg>
+                <span>{__('Configure offer')}</span>
+            </EmulatedButton>
         </div>
         <div className={'flex flex-col items-center gap-1   '}>
             <p className="text-smaller-1 text-gray-500">{__('Or')}</p>
-            <Button preset={'gray-darker'} size={'medium'} onClick={() => {
+            <Button preset={'white'} size={'medium'} onClick={() => {
                 setCurrentSectionId(TreeDashboardSection.Presets)
                 // close it, again as commented we now have to close the new tree popup manually
                 onClose?.({})

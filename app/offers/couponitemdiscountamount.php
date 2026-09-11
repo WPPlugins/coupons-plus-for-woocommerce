@@ -126,8 +126,8 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
 
         // Handle both cart items (arrays) and order items (WC_Order_Item_Product objects)
         $itemKey = $this->extractItemKey($cartItemArray);
-        (boolean) $itsTheItemWeWant = $this->cartItemKey === $itemKey;
-        (boolean) $itsTheCouponWeWant = $coupon->get_code($context = 'edit') == $this->classicCoupon->get_code($context = 'edit');
+        (bool) $itsTheItemWeWant = $this->cartItemKey === $itemKey;
+        (bool) $itsTheCouponWeWant = $coupon->get_code($context = 'edit') == $this->classicCoupon->get_code($context = 'edit');
 
         $discountState = DiscountState::getInstance();
 

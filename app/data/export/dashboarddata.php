@@ -39,7 +39,7 @@ Class DashboardData
         (object) $mapTerms = function(Collection $terms) {
             return $terms->map(function(\WP_Term $term) : array {
                     return [
-                        'id' => (integer) $term->term_id,
+                        'id' => (int) $term->term_id,
                         'name' => esc_html($term->name)
                     ];
                 }
@@ -268,7 +268,7 @@ Class DashboardData
                 (object) $zone = new WC_Shipping_Zone($rawZone);
 
                 return [
-                    'key' => (integer) $zone->get_id(),
+                    'key' => (int) $zone->get_id(),
                     'value' => $zone->get_zone_name($edit = 'view')
                 ];
             }),
@@ -287,17 +287,17 @@ Class DashboardData
             ],
             'attributes' => Collection::create(wc_get_attribute_taxonomies() ?: [])->map(function($attribute) : array {
                 return [
-                    'id' => (integer) $attribute->attribute_id,
+                    'id' => (int) $attribute->attribute_id,
                     'name' => esc_html($attribute->attribute_label),
                     'slug' => esc_html($attribute->attribute_name),
                     'type' => esc_html($attribute->attribute_type),
-                    'isVariation' => (boolean)isset($attribute->is_variation)? $attribute->is_variation : false,
+                    'isVariation' => (bool)isset($attribute->is_variation)? $attribute->is_variation : false,
                     'values' => Collection::create(get_terms([
                         'taxonomy' => 'pa_' . sanitize_title($attribute->attribute_name),
                         'hide_empty' => false,
                     ]) ?: [])->map(function($term) {
                         return [
-                            'id' => (integer)$term->term_id,
+                            'id' => (int)$term->term_id,
                             'name' => esc_html($term->name),
                             'slug' => esc_html($term->slug)
                         ];

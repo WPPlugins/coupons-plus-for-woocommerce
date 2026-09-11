@@ -5,7 +5,7 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
@@ -64,13 +64,27 @@ Yes! everything listed in the description is available to use in Coupons+ for Wo
 == Changelog ==
 
 
-= 1.4.0 =
+= 1.5.0 =
 
 
 
 **Features**
 
-+ The new presets server is back! Presets are also now grouped by category. This release contains a limited set of presets. More presets will be added in the coming weeks.
+
++ The Dashboard has received a minor redesign: the left sidebar menu has been moved to a top horizontal menu, improving the user experience and giving you more horizontal space in the main offers canvas. More UI improvements are expected in the next releases as we continue to refine the user experience.
++ The "use classic" button has been fixed.
+
+
+**Fixes and Improvements**
+
+
++ Removed the global Coupon URLs available extension notification from the dashboard in an effort to declutter the wp admin dashboard. The ext. can be installed from within the Coupons+ dashboard when needed.
+
++ Improved PHP 8.4 compatibility by resolving "Implicitly marking parameter as nullable".
++ Fixed undeclared property on app file.
++ Fixed non-cannonical casts (PHP 8.5)
++ Fixed dynamically set property at runtime in FilterableGroupFactory.php not caught by static analysis
++ Passing null as array key in Collections
 
 = 1.2.0 = 
 + NEW: Usage Limits per User condition: you can now limit the number of usages for a single user. 

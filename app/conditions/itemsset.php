@@ -310,7 +310,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
                 (object) $virtualItemsSet = $this->createNewSet($virtualCartItems->asArray());
                 (object) $RealCartItem = $virtualCartItems->first()
                                                               ->getRealCartItem();
-                (boolean) $virtualItemsOfThistypeHaveTheSameQuantityAsTheRealItem = $virtualItemsSet->getTotalQuantity() === $RealCartItem->getState('quantity');
+                (bool) $virtualItemsOfThistypeHaveTheSameQuantityAsTheRealItem = $virtualItemsSet->getTotalQuantity() === $RealCartItem->getState('quantity');
 
                 if ($virtualItemsOfThistypeHaveTheSameQuantityAsTheRealItem) {
                     // items can be rolled back to a Real cart item
@@ -320,7 +320,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
                     (object) $shouldCartItemMatchRealItem = function(bool $shouldMatch) use ($RealCartItem) : callable {
                         return function(CartItem $cartItem) use ($shouldMatch, $RealCartItem) : bool {
                             // basically, we want to remove all items with the key of the virtual items, then we'll add the real item back later
-                            (boolean) $iscartItemSameAsReal = $cartItem->getState('key') === $RealCartItem->getState('key');
+                            (bool) $iscartItemSameAsReal = $cartItem->getState('key') === $RealCartItem->getState('key');
                             return $shouldMatch? $iscartItemSameAsReal : !$iscartItemSameAsReal; 
                         };
                     };
@@ -353,7 +353,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
     public function hasVirtualItems() : bool
     {
-        return (boolean) $this->items->find(function(CartItem $cartItem) : bool {
+        return (bool) $this->items->find(function(CartItem $cartItem) : bool {
             return $cartItem instanceof VirtualCartItem;
         });
     }
@@ -598,10 +598,10 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
                 break;
             }
 
-            (integer) $numberOfItemsLeftToAdd = $amount - $itemsToReturn->getTotalQuantity();
+            (int) $numberOfItemsLeftToAdd = $amount - $itemsToReturn->getTotalQuantity();
 
-            (boolean) $hasExactQuantity = $cartItem->getState('quantity') == $numberOfItemsLeftToAdd;
-            (boolean) $hasLessThanRequired = $cartItem->getState('quantity') < $numberOfItemsLeftToAdd;
+            (bool) $hasExactQuantity = $cartItem->getState('quantity') == $numberOfItemsLeftToAdd;
+            (bool) $hasLessThanRequired = $cartItem->getState('quantity') < $numberOfItemsLeftToAdd;
 
             if ($hasExactQuantity || $hasLessThanRequired) {
                 $itemsToReturn->items->push($cartItem);
@@ -912,7 +912,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
         (object) $combinedItems = new Collection($this->items->asArray());
 
         foreach ($itemsSetToUnion->getItems()->asArray() as $itemToUnion) {
-            (integer) $indexOfExistingItem = $combinedItems->findKey(function(CartItem $cartItem) use ($itemToUnion) : bool {
+            (int) $indexOfExistingItem = $combinedItems->findKey(function(CartItem $cartItem) use ($itemToUnion) : bool {
                 return $cartItem->belongsToTheSameLineItem($itemToUnion);
             });
 

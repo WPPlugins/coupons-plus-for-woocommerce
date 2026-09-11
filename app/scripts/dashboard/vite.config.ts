@@ -28,7 +28,7 @@ export default defineConfig({
         rollupOptions: {
             input: [
                 'src/main.tsx',
-                'src/App.css',
+                //'src/App.css',
             ],
             output: {
                 entryFileNames: '[hash].js',

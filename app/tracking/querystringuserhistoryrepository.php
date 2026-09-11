@@ -22,7 +22,7 @@ Class QueryStringUserHistoryRepository
         (object) $newParameters = $self->getParameters()->merge($wp_query->query_vars);
 
         (object) $ck = new Cookie(static::QUERY_ID);
-        (integer) $numberOfDays = 7;
+        (int) $numberOfDays = 7;
 
         $ck->setValue(http_build_query($newParameters->asArray()))
            ->setMaxAge(60*60*24*$numberOfDays) // right now this one should be stored forever

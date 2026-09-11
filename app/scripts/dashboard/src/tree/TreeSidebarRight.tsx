@@ -25,6 +25,7 @@ import {useIsMobile} from "./hooks";
 import classNames from "classnames";
 import {nanoid} from "nanoid";
 import AutosizeInput from 'react-input-autosize';
+import { CouponField } from "./CouponField";
 
 export type TreeSidebarRightProps = {}
 
@@ -33,6 +34,7 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
     const edgeOffset = useAtomValue(sidebarEdgeOffsetAtom)
     const [ref, {width}] = useMeasure<HTMLDivElement>()
     const isMobile = useIsMobile()
+    const hasNodes = useNodesStore((state => !!state.renderedNodes.length))
     const [isOptionsPanelOpen, setIsOptionsPanelOpen] = useAtom(MobileOptionsPanelOpenAtom)
     const hasSelectedPreconditions = useNodesStore(({preconditionsID, testableRelations}) => {
         if (!preconditionsID) {
@@ -60,6 +62,9 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
         }
     }, [width, setSidebarWidth])
 
+    if (!hasNodes) {
+        return
+    }
     // Mobile: Top floating controls with coupon code
     if (isMobile) {
         return (
@@ -71,25 +76,27 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
         )
     }
 
+
     // Desktop: Original sidebar
     return <div ref={ref}
-                className={'absolute z-[100000] flex flex-col gap-3 bg-transparent'}
+        className={'absolute z-[100000] flex flex-col gap-3 bg-transparent px-3 py-3 rounded-1'}
                 style={{
                     // dont set the width here or else it will never resize
                     top: edgeOffset,
                     right: edgeOffset,
                 }}>
-        <div className="relative">
+        <div className="grid grid-cols-1 gap-2 relative">
             <div className="absolute left-0 top-0 translate-x-[calc(-100%-12px)] flex items-center min-w-[max-content] gap-2 ">
                 {CouponsPlus.implementations.engine.trees && <NewTreeButton/>}
-                <GoToStoreButton />
+                {false && < GoToStoreButton />}
             </div>
             <div className="space-y-1">
                 <SaveButton/>
                 <AutoApplyButton />
             </div>
+            <CouponField />
         </div>
-        {CouponsPlus.environment === 'development' && <div className="grid gap-2" style={{gridTemplateColumns: '3fr 1fr'}}>
+        {true && CouponsPlus.environment === 'development' && <div className="grid gap-2" style={{ gridTemplateColumns: '3fr 1fr' }}>
             <Button preset={'gray'} onClick={(e) => exportGroveToConsole('preset', e.metaKey)}>
                 Export
             </Button>
@@ -99,7 +106,7 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
         </div>}
         {false && <p className="text-smaller-1 text-gray-400">Add an action to save</p>}
         <ScrollableSidebarGroups maxHeight={desktopPreconditionsPredatesMaxHeight} className="grid grid-cols-1 gap-4">
-            {preconditionAndPredateSections}
+            {true && preconditionAndPredateSections}
         </ScrollableSidebarGroups>
     </div>;
 };
@@ -370,8 +377,8 @@ const ScrollableSidebarGroups: FC<ScrollableSidebarGroupsProps> = ({maxHeight, c
     }, [updateFadeVisibility])
 
     return <div className="relative">
-        <div ref={scrollableGroupsRef} className="overflow-y-auto overflow-x-hidden pb-8" style={{maxHeight}}>
-            <div className={classNames('px-2', className)}>
+        <div ref={scrollableGroupsRef} className="overflow-y-auto overflow-x-hidden pb-8 px-4" style={{ maxHeight }}>
+            <div className={classNames('-mx-3', className)}>
                 {children}
             </div>
         </div>

@@ -4,7 +4,7 @@ import {EmulatedButton} from "../EmulatedButton";
 
 export type ButtonProps = {
     onClick?: () => void;
-    preset?: 'blue' | 'gray' | 'gray-darker' | 'gray-lighter' | 'transparent',
+    preset?: 'blue' | 'gray' | 'gray-darker' | 'gray-lighter' | 'transparent' | 'white',
     size?: 'large' | 'medium' | 'small' | 'extra-small' | 'ultra-small',
     width?: 'wrap' | 'full-width'
     className?: string;
@@ -18,6 +18,7 @@ export const Button: FC<ButtonProps & PropsWithChildren> = ({children, onClick, 
         'px-4 h-9': size === 'small',
         'px-2 h-7': size === 'extra-small',
         'px-1 h-5 text-smaller-1': size === 'ultra-small',
+        '!bg-gray-100/80 hover:!bg-gray-100/50 border-gray-150 text-gray-500': preset === 'white',
         '!bg-gray-250 hover:bg-gray-150 hover:bg-opacity-70 bg-opacity-10 border-gray-150 text-gray-700': preset === 'gray-lighter',
         'bg-gray-400 hover:bg-gray-150 hover:bg-opacity-70 bg-opacity-20 border-gray-200 text-gray-600': preset === 'gray',
         'bg-gray-450 hover:bg-gray-150 hover:bg-opacity-70 bg-opacity-30 border-gray-300 text-gray-650': preset === 'gray-darker',

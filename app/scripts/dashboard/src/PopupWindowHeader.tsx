@@ -195,7 +195,7 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                                     </svg>
                                 }                            </div>
                             }
-                            <h2 className={classNames('--max-w-100 text-5x leading-7 --text-gray-900', resolveTint(themeColor, 'popupwindow.title', 'text-purple-normal', 'get', 'text.dark.primary'))} style={{textWrap: 'auto'}}>
+                            <h2 className={classNames('--max-w-100 text-5x leading-7 --text-gray-900', resolveTint(themeColor, 'popupwindow.title', 'text-gray-700', 'get', 'text.dark.primary'))} style={{ textWrap: 'auto' }}>
                                 {renderedTitle}
                             </h2>
                         </div>

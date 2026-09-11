@@ -35,7 +35,7 @@ class InstalledVersions
 
     public function hasCurrentVersion() : bool
     {
-        return (boolean) $this->get()->find(function(InstalledVersion $installedVersion) {
+        return (bool) $this->get()->find(function(InstalledVersion $installedVersion) {
             return $installedVersion->getVersion()->___is($this->getCurrentVersion());
         });
     }

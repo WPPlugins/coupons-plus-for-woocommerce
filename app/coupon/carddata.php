@@ -14,7 +14,7 @@ class CardData implements Abilities\CardData, JsonSerializable
     private $type;
     private $options;
 
-    public function __construct(string $type, MappedObject $options, string $id = null)
+    public function __construct(string $type, MappedObject $options, ?string $id = null)
     {
         $this->type = new StringManager($type);
         $this->options = $options;

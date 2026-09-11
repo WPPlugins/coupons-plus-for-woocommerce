@@ -91,14 +91,14 @@ type OptionRowProps = {
 const OptionRow: FC<OptionRowProps> = ({ title, number, options, selectedIndex, onSelect, isLast }) => {
     return (
         <div className="flex flex-col items-start space-y-2">
-            <h2 className="relative text-3x text-gray-850 font-regular flex items-center gap-2">
-                <div className="absolute -translate-x-full -left-3 h-[22px] w-[22px] rounded-full bg-gray-800 text-2x text-gray-150 flex items-center justify-center">
+            <h2 className="relative text-3x text-gray-850 font-regular flex items-center gap-3">
+                <div className="relative --translate-x-full --left-3 h-[22px] w-[22px] rounded-full bg-gray-800 text-2x text-gray-150 flex items-center justify-center">
                     {number}
                     {!isLast && <div className="absolute h-20 w-px bg-gray-200 left-1/2 -translate-x-1/2 bottom-0 translate-y-full"></div>}
                 </div>
                 {title}
             </h2>
-            <div className="flex flex-wrap items-start gap-1 justify-center --border-b-px --border-gray-200">
+            <div className="flex flex-wrap items-start gap-1 justify-center --border-b-px --border-gray-200 pl-7">
                 {options.map((option, index) => (
                     <OptionButton
                         key={index}
@@ -216,9 +216,9 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({ onBack }) => {
                 source: '{"version":1,"grove":[{"testable":{"type":"AND","mode":"filter","children":[{"type":"context","mode":"filter","children":[{"parentType":"filters","type":"Products","options":{"mode":"short","ids":[],"inclusionType":"allowed"},"testableType":"filter"},{"parentType":"filters","type":"NumberOfItems","options":{"quantity":{"type":"equals","amount":1,"range":{"minimum":1,"maxmimum":2}}},"testableType":"filter"}]}]},"branch":{"type":"offers","children":[{"parentType":"offers","type":"BuyXGetY","options":{"mode":"products","data":[],"whenNotInCart":{"actions":[],"notification":{"message":"You\'ve unlocked an exclusive offer!","button":{"text":"Select Reward","url":{"type":"smart","value":""}}}}}}]}}]}'
             }} />
         </div>}
-        <div className={classNames("flex flex-col items-stretch space-y-10 py-10 overflow-x-visible", {
+        <div className={classNames("flex flex-col items-stretch space-y-10 py- overflow-x-visible", {
             "px-2": isMobile,
-            "px-8": !isMobile,
+            "px-8 pt-15 pb-10": !isMobile,
         })}>
             {/* Root row - "What kind of Deal?" */}
             {data?.steps && (

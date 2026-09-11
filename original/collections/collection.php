@@ -178,7 +178,7 @@ Class Collection implements ArrayRepresentation, JsonSerializable
             return new Collection(array_slice($elements, 0, $numberOfItems));
         }
 
-        (boolean) $isFirstIteration = true;
+        (bool) $isFirstIteration = true;
 
         foreach ($this->elements as $key => $value) {
             if ($isFirstIteration) {
@@ -195,7 +195,7 @@ Class Collection implements ArrayRepresentation, JsonSerializable
 
     public function last()
     {
-        return isset($this->elements[$this->lastKey()])? $this->elements[$this->lastKey()] : null;
+        return isset($this->elements[(string) $this->lastKey()])? $this->elements[(string) $this->lastKey()] : null;
     }
 
     public function haveMoreThan($number)
@@ -263,7 +263,7 @@ Class Collection implements ArrayRepresentation, JsonSerializable
 
     public function atPosition($index)
     {
-        (integer) $currentindex = 1;
+        (int) $currentindex = 1;
 
         foreach ($this->elements as $element) {
             if ($currentindex === $index) {
@@ -297,7 +297,7 @@ Class Collection implements ArrayRepresentation, JsonSerializable
     public function map(Callable $callable)
     {
         (array) $mappedElements = [];
-        (boolean) $isClosure = $callable instanceof \Closure;
+        (bool) $isClosure = $callable instanceof \Closure;
 
         if ($isClosure) {
             (object) $stop = new Stopper;
@@ -392,7 +392,7 @@ Class Collection implements ArrayRepresentation, JsonSerializable
         return new StringManager(implode($separator, $this->elements));   
     }
 
-    public function filter(Callable $callable = null)
+    public function filter(?Callable $callable = null)
     {
         if (!is_callable($callable)) {
             return new static(array_filter($this->elements));
@@ -407,14 +407,14 @@ Class Collection implements ArrayRepresentation, JsonSerializable
      * @return Collection  A new Collection with the filtered items. The original collection gets the filtered elements     
      *                     permanently removed.
      */
-    public function filterAndRemove(Callable $callable = null)
+    public function filterAndRemove(?Callable $callable = null)
     {
         if (!is_callable($callable)) {
             return new static(array_filter($this->elements));
         }
 
         return $this->getFilteredElements(function($element, $key) use ($callable) {
-            (boolean) $shouldBeFiltered = $callable instanceof Closure || $callable instanceof Invokable? $callable($element, $key) : $callable($element);
+            (bool) $shouldBeFiltered = $callable instanceof Closure || $callable instanceof Invokable? $callable($element, $key) : $callable($element);
 
             if ($shouldBeFiltered) {
                 $this->remove($key);
@@ -503,11 +503,11 @@ Class Collection implements ArrayRepresentation, JsonSerializable
     protected function getFilteredElements(Callable $callable, $limit = 0)
     {
         (array) $filteredElements = [];
-        (integer) $numberOfFilteredElements = 0;
-        (boolean) $passesKeyToCallback = (($callable instanceof Closure) || ($callable instanceof Invokable));
+        (int) $numberOfFilteredElements = 0;
+        (bool) $passesKeyToCallback = (($callable instanceof Closure) || ($callable instanceof Invokable));
 
         foreach ($this->elements as $key => $value) {
-            (boolean) $canBeIncluded = $passesKeyToCallback ? $callable($value, $key) : $callable($value);
+            (bool) $canBeIncluded = $passesKeyToCallback ? $callable($value, $key) : $callable($value);
 
             if ($canBeIncluded) {
                 $filteredElements[$key] = $value;
@@ -573,7 +573,7 @@ Class Collection implements ArrayRepresentation, JsonSerializable
         }, $initial = $this->haveNone()? $elementsToCheck->haveNone() : true);
     }
 
-    public function sort(Callable $callable = null)
+    public function sort(?Callable $callable = null)
     {
         (object) $collection = new static($this->elements);
 
@@ -753,7 +753,7 @@ Class Collection implements ArrayRepresentation, JsonSerializable
     public function test(Callable $callable)
     {
         foreach ($this->elements as $element) {
-            (boolean) $hasItpassed = ($callable($element) === true);
+            (bool) $hasItpassed = ($callable($element) === true);
 
             if ($hasItpassed) {
                 return true;

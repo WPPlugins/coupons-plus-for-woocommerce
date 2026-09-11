@@ -47,7 +47,7 @@ Class FrontEndScriptsRegistrationHandler extends EventHandler
             $id, 
             'CouponsPlus', 
             [
-                'isCheckout' => (boolean) is_checkout() && !is_wc_endpoint_url()
+                'isCheckout' => (bool) is_checkout() && !is_wc_endpoint_url()
             ]
         );
 

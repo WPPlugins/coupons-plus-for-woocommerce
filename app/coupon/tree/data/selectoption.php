@@ -19,7 +19,7 @@ class SelectOption
      * @param string|int $id
      * @param string|int $value
      */
-    public function __construct($id, $value = null, string $label = null)
+    public function __construct($id, $value = null, ?string $label = null)
     {
         $this->id = (string) $id;
         $this->value = $value ?? $id;

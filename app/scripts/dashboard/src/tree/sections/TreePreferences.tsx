@@ -32,15 +32,13 @@ export const TreePreferences: FC<TreePreferencesProps> = ({}) => {
         paddingRight: isMobile ? mobilePaddingRight : rightOffset,
         paddingTop: isMobile ? mobilePaddingTop : (edgeOffset + 120),
         paddingBottom: isMobile ? 100 : 0,  // Account for mobile bottom nav
-    }}>
-        {!isMobile && <EmulatedCrossBackground gap={25} size={8} opacity={0.6}/>}
-        {!isMobile && <SolidOverlayGradient leftOffset={leftOffset} rightOffset={rightOffset} />}
-        <div className={classNames("relative z-20 px-5 py-4 border-[2px] border-gray-150 rounded-1 w-full space-y-7", {
+        }}>
+        <div className={classNames("relative z-20 px-5 py-4 border-[1px] border-gray-150/80 bg-white/80 rounded-1 w-full space-y-7", {
             'max-w-120': !isMobile,
         })}>
-            <div className="space-y-3">
+            <div className="space-y-1">
                 <div className="flex items-center gap-3">
-                    <div
+                    {false && <div
                         className="flex items-center justify-center min-w-6 min-h-6 max-w-6 max-h-6 rounded-[10px] bg-gray-500 text-gray-100">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                              className="min-w-4 min-h-4 max-w-4 max-h-4">
@@ -50,10 +48,10 @@ export const TreePreferences: FC<TreePreferencesProps> = ({}) => {
                                   d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM4.575 15.6a8.25 8.25 0 0 0 9.348 4.425 1.966 1.966 0 0 0-1.84-1.275.983.983 0 0 1-.97-.822l-.073-.437c-.094-.565.25-1.11.8-1.267l.99-.282c.427-.123.783-.418.982-.816l.036-.073a1.453 1.453 0 0 1 2.328-.377L16.5 15h.628a2.25 2.25 0 0 1 1.983 1.186 8.25 8.25 0 0 0-6.345-12.4c.044.262.18.503.389.676l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.575 15.6Z"
                                   clipRule="evenodd"/>
                         </svg>
-                    </div>
-                    <h2 className="text-gray-750 text-3x font-medium">{__('Connection to Coupons+ services')}</h2>
+                    </div>}
+                    <h2 className="text-gray-650 text-2x font-regular">{__('Connect to Coupons+ services')}</h2>
                 </div>
-                <p className="text-base text-gray-500 leading-4">{__('Allow this site to connect to * for use of Coupons+ services like loading and importing presets.').replace('*', domains.api)}</p>
+                <p className="text-smaller-1 text-gray-500 leading-4">{__('Allow this site to connect to * for the use of Coupons+ services like loading and importing presets.').replace('*', domains.api)}</p>
             </div>
             {false && <button onClick={() => {
                 updatePreference('permissions.connect', !connectPermissionEnabled)

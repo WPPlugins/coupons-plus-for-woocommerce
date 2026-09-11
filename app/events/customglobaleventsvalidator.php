@@ -12,7 +12,7 @@ Class CustomGlobalEventsValidator extends GlobalEventsValidator
 
     public function canBeExecuted() : bool
     {
-        (boolean) $WooCommerceIsActive = class_exists(\WooCommerce::class) || function_exists('WC');
+        (bool) $WooCommerceIsActive = class_exists(\WooCommerce::class) || function_exists('WC');
 
         if ($WooCommerceIsActive) {
             return true;

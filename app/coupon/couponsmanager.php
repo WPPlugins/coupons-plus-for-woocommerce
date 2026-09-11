@@ -95,7 +95,7 @@ Class CouponsManager
         $this->couponOffersTracker->reset();   
     }
 
-    public function manage($items, \WC_Discounts $wcDiscounts = null)
+    public function manage($items, ?\WC_Discounts $wcDiscounts = null)
     {
         /**
          * Determine context: cart vs order
@@ -136,7 +136,7 @@ Class CouponsManager
 
     public function autoApplyCoupons()
     {
-        (boolean) $withinIncompatibleActions = (doing_action('woocommerce_removed_coupon') ||
+        (bool) $withinIncompatibleActions = (doing_action('woocommerce_removed_coupon') ||
                                                 doing_action('woocommerce_applied_coupon'));
 
         if ($withinIncompatibleActions) {

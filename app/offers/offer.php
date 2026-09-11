@@ -145,7 +145,7 @@ Abstract Class Offer implements DashboardCard
         $this->coupon = $coupon;
     }
 
-    public function setCart(WC_Cart $cart = null)
+    public function setCart( ?WC_Cart $cart = null)
     {
         $this->cart = $cart; 
     }

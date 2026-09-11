@@ -39,7 +39,7 @@ class Branch implements Abilities\Branch, JsonSerializable, HasItemsSetSorter
     /** @property StringManager */
     private $type;
 
-    public function __construct(string $type, array $children, object $extraData = null)
+    public function __construct(string $type, array $children, ?object $extraData = null)
     {
         $this->children = new Collection($children);
         $this->type = new StringManager($type);

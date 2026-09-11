@@ -58,7 +58,7 @@ Class StringValidator extends Validator
 
     protected function stringsMatch() : bool
     {
-        (boolean) $matchesValue = false;
+        (bool) $matchesValue = false;
 
         switch ($this->options->comparisonType->removeLeft('not_')) {
             case 'is':

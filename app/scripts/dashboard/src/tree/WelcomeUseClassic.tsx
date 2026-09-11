@@ -1,7 +1,7 @@
 import React, {FC} from "react";
 import {Button} from "./cards/Button";
 import {__} from "../globals";
-import {switchToClassic} from "./TreeSidebarLeft";
+import { switchToClassic } from "./TreeMenus";
 
 export type WelcomeUseClassicProps = {
 }

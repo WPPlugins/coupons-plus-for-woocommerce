@@ -70,7 +70,7 @@ Class UserRole extends Condition
     {
         (object) $user = wp_get_current_user();
 
-        (boolean) $userHasSpecifiedRoles = $this->options->roles->containEither($user->roles);
+        (bool) $userHasSpecifiedRoles = $this->options->roles->containEither($user->roles);
 
         if (!$user->exists()) {
             return false;

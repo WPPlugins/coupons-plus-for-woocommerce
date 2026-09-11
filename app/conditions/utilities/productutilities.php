@@ -122,17 +122,17 @@ class ProductUtilities
 		return new Collection(wp_get_post_terms($this->product->get_id(), 'product_brand', array( 'fields' => 'ids' ) ));
 	}
 
-	public function getCategoryIdsWithAncestors(Collection $categoryIds = null) : Collection
+	public function getCategoryIdsWithAncestors( ?Collection $categoryIds = null) : Collection
     {
         return $this->getTaxonomyIdsWithAncestors($categoryOrTag = 'category', $categoryIds);
     }
 
-    public function getTagIdsWithAncestors(Collection $categoryIds = null) : Collection
+    public function getTagIdsWithAncestors( ?Collection $categoryIds = null) : Collection
     {
         return $this->getTaxonomyIdsWithAncestors($categoryOrTag = 'tag', $categoryIds);
     }
 
-    public function getTaxonomyIdsWithAncestors(string $categoryOrTag, Collection $categoryIds = null) : Collection
+    public function getTaxonomyIdsWithAncestors(string $categoryOrTag, ?Collection $categoryIds = null) : Collection
     {
         (string) $getCategoryOrTagIds = "get{$categoryOrTag}Ids";
 	    (object) $categoryOrTag = StringManager::create($categoryOrTag);

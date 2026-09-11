@@ -1,20 +1,11 @@
 {
-  "src/App.css": {
-    "file": "CMxL7IN8.css",
-    "src": "src/App.css",
-    "isEntry": true,
-    "names": [
-      "App.css"
-    ]
-  },
   "src/main.tsx": {
-    "file": "Bw3IbRCY.js",
+    "file": "B0rRiOlK.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "css": [
-      "B6oO5fw_.css",
-      "CMxL7IN8.css"
+      "DWFULU3F.css"
     ]
   }
 }

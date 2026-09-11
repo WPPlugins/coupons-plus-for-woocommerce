@@ -40,7 +40,7 @@ Class FeaturedProducts extends Filter
     public function filterSet(ItemsSet $itemsSet) : ItemsSet
     {
         return new ItemsSet($itemsSet->getItems()->filter(function(CartItem $cartItem) : bool {
-            (boolean) $isFeatured = $cartItem->getProduct()->get_featured($context = 'edit');
+            (bool) $isFeatured = $cartItem->getProduct()->get_featured($context = 'edit');
 
             if ($this->options->type->is('include')) {
                 return $isFeatured;

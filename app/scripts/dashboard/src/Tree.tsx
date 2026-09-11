@@ -976,7 +976,7 @@ const ProductFiltersFlow = () => {
     }, []);
 
     const reactFlowStyle = useMemo(() => ({
-        background: 'rgba(255, 255, 255, 0)',
+        background: 'rgba(217, 224, 229, 0.15)',
     }), []);
 
     const handleNodesChange = useCallback((changedNodes: NodeChange<RenderedNode>[]) => {
@@ -1166,14 +1166,12 @@ const ProductFiltersFlow = () => {
 
     return (
         <div ref={editorContainerRef} className="relative w-full h-full">
-            {(renderedNodes.length === 0) ?
-                <Welcome/> : undefined}
+            {(renderedNodes.length === 0) ? <Welcome /> : undefined}
             <ReactFlow
                 nodes={renderedNodes}
                 edges={edges}
                 onInit={handleInit}
                 fitView={false}
-                className="bg-gray-50"
                 style={reactFlowStyle}
                 nodeTypes={nodeTypes}
                 edgeTypes={edgeTypes}
@@ -1191,7 +1189,7 @@ const ProductFiltersFlow = () => {
                 panOnDrag={true}           // Lets you left-click-drag to move the canvas
                 selectionOnDrag={false}
             >
-                <Background variant={BackgroundVariant.Cross} gap={28} size={10} style={{opacity: 0.8}}/>
+                <Background variant={BackgroundVariant.Dots} gap={15} size={2} style={{ opacity: 0.22 }} />
                 <Controls/>
             </ReactFlow>
         </div>
