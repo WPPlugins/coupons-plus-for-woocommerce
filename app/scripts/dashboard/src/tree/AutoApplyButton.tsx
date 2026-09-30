@@ -44,7 +44,7 @@ export const AutoApplyButton: FC<AutoApplyButtonProps> = ({}) => {
     }
 
     return <button onClick={toggle} className={classNames('w-full flex items-center justify-center gap-2 ' +
-        'text-base font-medium  rounded-2 px-3 py-2  transition-all transition-ease ', {
+        'text-smaller-1 font-medium  rounded-2 px-3 py-2  transition-all transition-ease ', {
         'text-gray-500 bg-transparent hover:bg-gray-150': !isEnabled,
         'text-blue-normal bg-blue-10 bg-opacity-30': isEnabled,
     })}>

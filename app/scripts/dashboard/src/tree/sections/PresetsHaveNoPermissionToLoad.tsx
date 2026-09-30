@@ -36,7 +36,7 @@ export const PresetsHaveNoPermissionToLoad: FC<PresetsHaveNoPermissionToLoadProp
     return <div className="space-y-4 mt-5 text-center flex flex-col items-center h-full justify-center">
         <PresetDecoration/>
         <div className="max-w-120 space-y-1 flex flex-col items-center">
-            <h1 className="text-5x text-gray-750 font-regular">{__('Import ready-to-use presets!')}</h1>
+            <h1 className="text-5x text-gray-650 font-regular">{__('Import ready-to-use presets!')}</h1>
             <p className="text-base leading-4 text-gray-450 text-center">{__('Choose from dozens of premade coupon presets.')}</p>
             <p className="text-base leading-4 text-gray-450 text-center">
                 <span>{__('This a free service and it\'s optional to use. Connecting to our APIs does not send any personal user data to us. You can revoke this at any time.')} </span>

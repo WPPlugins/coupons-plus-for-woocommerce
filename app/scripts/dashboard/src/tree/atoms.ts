@@ -1,17 +1,17 @@
-import {atom, createStore} from "jotai";
-import {cloneDeep} from "lodash";
-import {ComponentRuntimeDataWithParentType} from "./components";
-import {ComponentDataType} from "./store";
-import {TreeDashboardSection} from "./TreeDashboardSections";
-import {ReactFlowInstance} from "@xyflow/react";
+import { atom, createStore } from "jotai";
+import { cloneDeep } from "lodash";
+import { ComponentRuntimeDataWithParentType } from "./components";
+import { ComponentDataType } from "./store";
+import { TreeDashboardSection } from "./TreeDashboardSections";
+import { ReactFlowInstance } from "@xyflow/react";
 import mitt from "mitt";
-import {PreloadedDynamicValues} from "./export/ComponentExporterImporter";
-import {NotInCartNotification, ProductData} from "./cards/BuyXGetY";
-import {PopupWindowProps} from "../PopupWindow";
-import {SelectOption} from "./fields/MultiSelectSearch";
-import {ReactNode} from "react";
-import {TestableGroupMode} from "./testableGroupTypes";
-import type {ConditionColorPalette} from "./Colors";
+import { PreloadedDynamicValues } from "./export/ComponentExporterImporter";
+import { NotInCartNotification, ProductData } from "./cards/BuyXGetY";
+import { PopupWindowProps } from "../PopupWindow";
+import { SelectOption } from "./fields/MultiSelectSearch";
+import { ReactNode } from "react";
+import { TestableGroupMode } from "./testableGroupTypes";
+import type { ConditionColorPalette } from "./Colors";
 
 export type Prettify<T> = {
     [K in keyof T]: Prettify<T[K]>;
@@ -156,6 +156,8 @@ export type PopupWindowCloseOptions = {
     deferWindowRemoval?: boolean
     skipCallback?: boolean
 }
+
+//export const popupWindowIsOpen = atom<boolean>(false)
 export const TestablesPopupWindowsAtom = atom<PopupWindowsState[]>([/*{
     context: {
         id: 'offers-new',
@@ -313,3 +315,7 @@ export type OverlayOpenCompositeState = {
     rect: DOMRect,
 } | null
 export const OverlayOpenCompositeAtom = atom<OverlayOpenCompositeState>(null)
+
+export const ScreenIsAnimatingAtom = atom<boolean>(false)
+export const DrawerXPositionIsAnimatingAtom = atom<boolean>(false)
+export const DrawerIsOpeningAtom = atom<boolean>(false)

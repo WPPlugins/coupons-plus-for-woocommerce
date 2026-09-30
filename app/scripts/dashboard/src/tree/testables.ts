@@ -1,4 +1,4 @@
-import {useShallow} from "zustand/react/shallow";
+import { useShallow } from "zustand/react/shallow";
 import {
     ComponentDataType,
     findDataForNodeWithoutChildren,
@@ -10,20 +10,22 @@ import {
     TestablePartial,
     useNodesStore
 } from "./store";
-import {__} from "../globals";
-import {generate} from "shortid";
-import {cloneDeep, isUndefined, merge, omit, pickBy} from "lodash";
-import {ComponentRuntimeDataWithParentType} from "./components";
-import {NestedTestableNodeData} from "./InMemoryTestableNode";
+import { __ } from "../globals";
+import { generate } from "shortid";
+import { cloneDeep, difference, isUndefined, merge, omit, pickBy } from "lodash";
+import { type ComponentRuntimeData } from "./components";
+import { NestedTestableNodeData } from "./InMemoryTestableNode";
 import mitt from "mitt";
-import {useLazyTestables} from "./hooks";
-import {ComponentType, getComponentMeta, getComponentMetaData} from "./ComponentsMeta";
-import {exporterImporters} from "./export/CustomImportersAndExporters";
+import { useLazyTestables } from "./hooks";
+import { ComponentsMeta, ComponentType, getAllImplementedComponents, getComponentMeta, getComponentMetaData, type ComponentMeta, type PartialCombination } from "./ComponentsMeta";
+import { exporterImporters } from "./export/CustomImportersAndExporters";
 import {
     isNonContextTestableGroupType,
     normalizeTestableGroupMode,
     TestableGroupTypeId
 } from "./testableGroupTypes";
+import { QuantityMeta } from "./cards/Quantity";
+import { isObject } from "./utils";
 
 export const useChildrenIds: (parentId: TestableCompositeData['id'] | TestableCompositeDataWithChildren) => (TestableCompositeData['id'] | TestableCompositeData)[] = parentID => {
     return useNodesStore(
@@ -978,4 +980,58 @@ export class Testables {
 
         return testableWithoutChildren
     }
+}
+
+
+export const hasNonSubsetFilters = (filters: ComponentRuntimeData[]) => {
+    return filters?.filter?.(f => f.type !== QuantityMeta.id)?.length > 0
+}
+
+export const hasFilters = (filters: ComponentRuntimeData[], ids: string | string[]): boolean => {
+    ids = typeof ids === 'string' ? [ids] : ids
+
+    return !!filters.find(({ type }) => ids.includes(type))
+}
+
+export const findFilter = <Options extends object = any>(filters: ComponentRuntimeData[], type: string): ComponentRuntimeData<Options> | undefined => filters.find((filter) => filter.type === type)
+
+
+/** 
+ * These are the components that are fully incompatible with the given filters and must never be together under any circumstances.
+ * Excludes those that are can be partially combined under some circumstances.
+**/
+export const getComponentsThatCanNeverBeCombined = (parentType: ComponentType, filters: ComponentRuntimeData[]): ComponentMeta[] => {
+    // first exclude existing filters for the base target to check against, so that we don't end up with same-type check (eg: product === product)
+    const availableComponents = ComponentsMeta[parentType].filter(({ id }) => !filters.find((existing) => id === existing.type))
+
+    return availableComponents.filter((componentMeta) => {
+        if (typeof componentMeta.canBeCombined === 'function') {
+            return componentMeta.canBeCombined(filters) === false // explicit false requirement
+        }
+
+        return false // not specified, then we assume the component is compat. it is strongly recommended that you return true from your canBeCombined instead for explicitness. this is just for backwards compat.
+    })
+}
+
+export const getComponentTypesThatCanBeCombined = (parentType: ComponentType, filters: ComponentRuntimeData[]): string[] => {
+    // first exclude existing filters for the base target to check against, so that we don't end up with same-type check (eg: product === product)
+    const extractType = ({ id }: ComponentMeta): string => id
+    const availableImplementedComponentTypes = getAllImplementedComponents(parentType).map(extractType)
+    const componentsThatCantBeCombinedTypes = getComponentsThatCanNeverBeCombined(parentType, filters).map(extractType)
+    const selectedComponentTypes = filters.map(({ type }) => getComponentMeta(parentType, type)!).filter(Boolean).map(extractType)
+
+    return difference(availableImplementedComponentTypes, componentsThatCantBeCombinedTypes, selectedComponentTypes)
+
+}
+
+
+export const getPartialCombinationSupportData = (componentMeta: ComponentMeta, filters: ComponentRuntimeData[]): Partial<PartialCombination> => {
+    const res = componentMeta.canBeCombined?.(filters)!
+
+    if (isObject(res)) {
+        return res
+    }
+
+    // otherwise just nothingness, but allows the compiler to not complain when calling true?.list...etc
+    return {}
 }

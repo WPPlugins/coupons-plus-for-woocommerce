@@ -1,21 +1,23 @@
 import React from 'react';
-import {__, CouponsPlus} from '../../globals';
+import { __, CouponsPlus } from '../../globals';
 import {CardRenderer} from "../CardRenderers";
 import {ComponentMeta} from "../ComponentsMeta";
 import {QuantityMeta} from "./Quantity";
 import {ComponentAction, ComponentRuntimeData} from "../components";
 import {IncompatibleWithAnyProducts} from "../IncompatibleWithAnyProducts";
-import {inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions} from "./InclusionValueValidator";
+import { inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions, isExclude } from "./InclusionValueValidator";
 import {SelectOption} from "../fields/MultiSelectSearch";
 import {usingTestableOptions} from "./CardHelpers";
 import {CartItemSecondaryValueProps} from "../CardItemSecondaryValue";
 import {CategoriesOptions} from "./Categories";
-import {iconWithClassName} from "../IconWithClassName";
-import {fieldsCacheContainer} from "../FieldsCache";
+import { iconWithClassName } from "../IconWithClassName";
+import { fieldsCacheContainer } from "../FieldsCache";
 import classNames from "classnames";
 import {ColorOptionWithCustomTint, request} from "../Color";
-import {colors} from "../Colors";
-import {merge} from "lodash";
+import { colors } from "../Colors";
+import { merge } from "lodash";
+import { hasFilters, hasNonSubsetFilters } from '../testables';
+import { InlineWarning } from './InlineWarning';
 
 const type = CouponsPlus?.components?.filters?.Products?.type;
 export type ProductsOptions = Pick<InclusionValueValidatorOptions, 'inclusionType'> & {
@@ -49,9 +51,9 @@ const onlyHasQuantityFilter = (filters: ComponentRuntimeData[]) => {
     return filters.length === 1 && filters[0].type === QuantityMeta.id;
 }
 export const CustomProductsFieldLabel = ({
-                                             label,
-                                             id,
-                                             value,
+    label,
+    id,
+    value,
                                              size = 'normal',
                                              color,
                                              showType = true
@@ -129,7 +131,7 @@ export const ProductsFieldProps = (extraProps: Record<any, any> | undefined) => 
     }
     return merge(ogProps, extraProps);
 }
-export const ProductsMeta: ComponentMeta = IncompatibleWithAnyProducts({
+export const ProductsMeta: ComponentMeta<ProductsOptions> = IncompatibleWithAnyProducts({
     id: type,
     type: 'filters',
     category: 'common',
@@ -158,6 +160,69 @@ export const ProductsMeta: ComponentMeta = IncompatibleWithAnyProducts({
             <path strokeLinecap="round" strokeLinejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
         </svg>
     }),
+    isExclude: isExclude,
+    canBeCombined: (existingFilters) => {
+        // cannot import the meta here for their ids because of circular deps.
+        const onlyOnExcludeModeFilters: string[] = ['InCategories', 'InTags', 'InBrands', 'FeaturedProducts']
+        const onlyWithVariableProducts: string[] = ['OnSale', 'Attributes', 'PricePerItem']
+
+        if (hasFilters(existingFilters, onlyOnExcludeModeFilters)) {
+            // partial compat exclusively on exclude mode ("not eligible")
+            return {
+                list: {
+                    prefix: __("[Excluding] *"),
+                    /* warnings: [
+                        <InlineWarning size="small">
+                            {__('Only supports excluding products.')}
+                        </InlineWarning>
+                    ] */
+                },
+                popup: {
+                    errors({ options: { inclusionType } }, filters) {
+                        // only show it when the user selected the include option
+                        if (inclusionType === 'allowed') {
+                            return [
+                                <InlineWarning size="normal">
+                                    {__('This filter can only be combined with your other filters when “Not Eligible” is selected.')}
+                                </InlineWarning>
+                            ]
+                        }
+
+                        return []
+                    },
+                },
+                defaultOptions: (options: ProductsOptions, filters) => {
+    // @ts-ignore
+                    if (hasNonSubsetFilters(filters)) {
+                        // we have other non qty filters so let's set it to non-eligible
+                        return {
+                            ...options,
+                            inclusionType: 'forbidden'
+                        }
+                    }
+                    return options
+                }
+            }
+        } else if (hasFilters(existingFilters, onlyWithVariableProducts)) {
+            // full compat... but only when selecting variable products
+            return {
+                list: {
+                    prefix: '',
+                    warnings: [
+                        <InlineWarning size="small">
+                            {__('Only with variable products on Eligible')}
+                        </InlineWarning>,
+                        <InlineWarning size="small">
+                            {__('Any on Non Eligible (exclude)')}
+                        </InlineWarning>
+                    ]
+                }
+            }
+        }
+
+        // fully compatible whooa!
+        return true
+    },
     fieldsMap: [
         ...inclusionValueValidatorFieldsMap(
         'filters',
@@ -170,7 +235,7 @@ export const ProductsMeta: ComponentMeta = IncompatibleWithAnyProducts({
 type ProductsTestableData = { inclusionType: 'allowed' | 'forbidden' }
 export const ProductsRenderer: CardRenderer = {
     type: type,
-    prefix: "[Specific] *",
+    prefix: (scope, shortPrefix) => "[Specific] *", // shortPrefix is used on the right sidebar only so this has to do for now to avoid overcomplicating since it really is the only use case for sidebar-scoped so well refactor if another one needs to check if its on the sidebar
     example: __('Organic Cotton Crew Neck T-Shirt (any size, or only large, etc.)'),
     icon: ProductsMeta.icon!,
     AboveComputedValue: usingTestableOptions<CategoriesOptions>(({inclusionType, expectedValues}, {id, context}) => {

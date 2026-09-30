@@ -45,7 +45,7 @@ export const MultiSelectState = <T extends any = any>({
     const heightAndMargin = 'h-60 --mt-4'
 
     if (values?.length) {
-        return <div className={`flex flex-col relative space-y-2 ${false && heightAndMargin} --mt-4 max-h-75`}>
+        return <div className={`flex flex-col relative space-y-2 ${false && heightAndMargin} --mt-4 --max-h-75`}>
             {labels?.above && <h2 className="text-smaller-1 text-gray-500 ml-5">{labels.above}</h2>}
             <div
                 className="space-y-2 flex flex-col items-start rounded-2 bg-white bg-opacity-60 px-4 py-3 border-[1px] border-gray-150 ---flex-grow overflow-auto">

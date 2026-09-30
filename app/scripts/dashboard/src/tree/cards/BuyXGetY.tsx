@@ -38,6 +38,7 @@ import {FloatingMarker} from "../FloatingMarker";
 import {EditHintTextStrip} from "../EditHintTextStrip";
 import {QuantityMeta} from "./Quantity";
 import {getAdvancedYCardColor, getYUnsupportedComponents} from "./GetYAdvancedComponents";
+import { InlineWarning } from "./InlineWarning";
 
 export type ProductData = (ProductDiscountOptions & {
     id: string,
@@ -58,6 +59,7 @@ export type NotInCartNotification = {
         }
     }
 };
+const advancedIsImplemented = () => !!CouponsPlus.implementations.offers.GetY.advanced
 export type BuyXGetYOptions<Data extends ProductData | AdvancedData = ProductData> = BaseOfferOptions & {
     mode: 'products' | 'advanced',
     data: ProductData | AdvancedData,
@@ -137,6 +139,8 @@ export const BuyXGetYMeta: ComponentMeta = {
         // can only show when we have actually selected products.
         return mode === 'products'? (data as ProductData)?.length : (data as AdvancedData)?.source?.length
     },
+    supportsRecursion: ({ options }) => options.mode === 'advanced' ? advancedIsImplemented() : true,
+    usesFilteredItems: 'as-conditional',
     fieldsMap: ({options}) => {
         let hasSelectedProducts = true && options.mode === 'products' ? (options.data as ProductData)?.length : (options.data as AdvancedData)?.source?.length;
         return [
@@ -195,7 +199,7 @@ export const BuyXGetYMeta: ComponentMeta = {
                     }
                 }
             ],
-            options.mode === 'advanced' && (CouponsPlus.implementations.offers.GetY.advanced? [
+            options.mode === 'advanced' && (advancedIsImplemented() ? [
                 {
                     id: 'data',
                     renderType: FieldType.Custom,
@@ -374,6 +378,29 @@ export const BuyXGetYMeta: ComponentMeta = {
             ],
         ]
     },
+    pointsAfterListItem: [
+        <InlineWarning size="small" icon="feat">
+            {__('Buy Product A, get Product B for free.')}
+        </InlineWarning>,
+        <div className={classNames({
+            'opacity-40': !advancedIsImplemented()
+        })}>
+            <InlineWarning size="small" icon="feat">
+                {__('Buy Product A, get Category B for free.')}
+            </InlineWarning>
+        </div>,
+        <div className={classNames({
+            'opacity-40': !advancedIsImplemented()
+        })}>
+            <InlineWarning size="small" icon="feat">
+                {__('Buy Category A, get Category B for free.')}
+            </InlineWarning>
+        </div>,
+
+        <InlineWarning size="small" icon="feat">
+            {__('Buy Category A, get Product B for free.')}
+        </InlineWarning>,
+    ]
 }
 
 export const BuyXGetYRenderer: CardRenderer = {

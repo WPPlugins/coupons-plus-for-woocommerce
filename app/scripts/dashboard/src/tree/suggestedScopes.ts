@@ -11,7 +11,7 @@ export const suggestedScopes = [
             __('Buy 1 in Category, get another for free'),
             __('Buy 1 Product A, get Product B'),
             __('Buy 1 Category A, get Category B'),
-        ]
+        ], 
     },
     {
         id: 'item_discounts',

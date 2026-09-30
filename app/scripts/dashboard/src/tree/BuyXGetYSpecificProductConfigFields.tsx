@@ -71,7 +71,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
         ["fixed-price"]: "currency",
     } as Record<typeof discountType, NumberInputProps['type']>)[discountType];
 
-    return <div className={'space-y-4 w-110 overflow-y-scroll'}>
+    return <div className={'space-y-4 w-full --w-110 ---overflow-y-scroll'}>
         <MultiSelect options={CouponsPlus.components.offers.BuyXGetY.fields.data.meta.__allowed}
                      value={[productId].filter(value => value) as string[]}
                      onSelectedValue={(value) => {

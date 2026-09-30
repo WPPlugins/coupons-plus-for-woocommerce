@@ -6,7 +6,7 @@ import {ToolTip} from "../../ToolTip";
 import {__} from "../../globals";
 import {usingTestableOptions} from "./CardHelpers";
 import {iconWithClassName} from "../IconWithClassName";
-import {inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions} from "./InclusionValueValidator";
+import { inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions, isExclude, notHasProductInInclude } from "./InclusionValueValidator";
 import {InclusionValueValidatorList} from "./InclusionValueValidatorList";
 import {colors} from "../Colors";
 import React from "react";
@@ -25,9 +25,9 @@ export const BrandsMeta: ComponentMeta = IncompatibleWithAnyProducts({
         } else if(suggestedScope === 'bogo') {
             return __('Select the brands that the customer must buy to be eligible for the BOGO offer.')
         } else if (suggestedScope === 'item_discounts') {
-            return __('Select the brand that will be discounted.')
+            return __('Select the brands that will be discounted.')
         } else if (suggestedScope === 'cart_discounts') {
-            return __('Select the brand that will trigger the cart discount when purchased.')
+            return __('Select the brands that will trigger the cart discount when purchased.')
         }
     },
     icon: iconWithClassName(({className, context}) => {
@@ -48,6 +48,7 @@ export const BrandsMeta: ComponentMeta = IncompatibleWithAnyProducts({
         </svg>
 
     }),
+    canBeCombined: notHasProductInInclude,
     fieldsMap: inclusionValueValidatorFieldsMap('filters', 'InBrands', (options => ({
         SelectStateProps: {
             afterValues: () => false && options.inclusionType === 'allowed' && <ToolTip
@@ -67,12 +68,14 @@ export const BrandsMeta: ComponentMeta = IncompatibleWithAnyProducts({
             />
 
         }
-    })))
+    }))),
+    isExclude: isExclude,
 })
 
 export const BrandsRenderer: CardRenderer<BrandsOptions> = {
     type: BrandsMeta.id,
     icon: BrandsMeta.icon!,
+    prefix: __('[From] *'),
     example: __('Apple, Samsung, Google, etc.'),
     ComputedValue: usingTestableOptions<BrandsOptions>((options, {id, context, color}) => {
         if (context === 'tier-base') {

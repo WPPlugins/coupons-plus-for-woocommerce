@@ -33,7 +33,7 @@ export const BuyXGetYNotInCartNotificationConfigFields: FC<BuyXGetYNotInCartNoti
         })
     }, [message, buttonText, buttonURLType, buttonURLValue])
 
-    return <div className={'space-y-4 w-110 overflow-y-scroll'}>
+    return <div className={'space-y-4 --w-110 ---overflow-y-scroll'}>
         <div className="space-y-2">
             <h2 className="text-1x text-gray-750 ml-4">{__('Message')}</h2>
             <Text

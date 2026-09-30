@@ -10,6 +10,8 @@ import {NumberProps} from "../fields/Number";
 import {getWithCurrency} from "../fields/Currency";
 import {ComponentCategory} from "../components";
 import {RowOptions} from "./Fields/RowOptions";
+import type { filters } from "../../conditionsOrFilters/CardCreator";
+import { findFilter } from "../testables";
 
 export type MinimumCombinedCostOfItemsOptions = AmountValidatorOptions
 
@@ -35,6 +37,7 @@ export const MinimumCombinedCostOfItemsMeta: ComponentMeta = {
         </svg>
 
     }),
+    canBeCombined: filters => !findFilter(filters, 'NumberOfItems'),
     fieldsMap: [
         [
             new RowOptions({
@@ -48,7 +51,7 @@ export const MinimumCombinedCostOfItemsMeta: ComponentMeta = {
 export const MinimumCombinedCostOfItemsRenderer: CardRenderer<MinimumCombinedCostOfItemsOptions> = {
     type,
     icon: MinimumCombinedCostOfItemsMeta.icon!,
-    prefix: '[Items with a] *',
+    prefix: '[With] *',
     example: __('Minimum Subtotal in Category, Brands, Tags, Group of Products, etc.'),
     AboveComputedValueTooltip: () => __('Minimum subtotal of the filtered items only, not the cart subtotal.'),
     AboveComputedValue: usingTestableOptions<MinimumCombinedCostOfItemsOptions>(({quantity: {type}}, {context}) => {

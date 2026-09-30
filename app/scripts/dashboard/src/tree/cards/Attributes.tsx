@@ -4,7 +4,7 @@ import {IncompatibleWithAnyProducts} from "../IncompatibleWithAnyProducts";
 import {__, CouponsPlus} from "../../globals";
 import {iconWithClassName} from "../IconWithClassName";
 import {FieldType} from "../fields";
-import {inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions} from "./InclusionValueValidator";
+import { inclusionValueValidatorFieldsMap, InclusionValueValidatorOptions, productInIncludeModeOnlyWithVariableProducts } from "./InclusionValueValidator";
 import {AttributeFields, CustomVariation} from "./AttributeFields";
 import {usingTestableOptions} from "./CardHelpers";
 import {getAttributeName, getAttributeValueNames} from "./attributeHelpers";
@@ -37,6 +37,7 @@ export const AttributesMeta: ComponentMeta = IncompatibleWithAnyProducts({
         </svg>
 
     }),
+    canBeCombined: productInIncludeModeOnlyWithVariableProducts,
     fieldsMap: [
         [
             {id: 'inclusionType', renderType: FieldType.Tab, fieldProps: {size: 'normal'}},
@@ -110,7 +111,7 @@ export const AttributesMeta: ComponentMeta = IncompatibleWithAnyProducts({
 export const AttributesRenderer: CardRenderer<AttributesOptions> = {
     type: AttributesMeta.id,
     icon: AttributesMeta.icon!,
-    prefix: __('[Items with] [Specific] *'),
+    prefix: __('[With] [Specific] *'),
     example: __('Color, Size, Weight, etc.'),
     ComputedValue: usingTestableOptions<AttributesOptions>(({expectedValues}) => <div
         className="space-y-1">

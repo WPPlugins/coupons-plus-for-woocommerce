@@ -64,9 +64,11 @@
       "cd app/scripts/dashboard && npm run build",
       "cd app/scripts/welcome && npm run build"
     ],
+    "dash": "cd app/scripts/dashboard && npm",
     "start": "cd app/scripts/dashboard && npm run dev",
     "start-env": "wp-env start --update",
-    "reset-env": "wp-env destroy && wp-env start"
+    "reset-env": "wp-env destroy && wp-env start",
+    "next-version": "git-cliff --bumped-version 2>/dev/null"
   },
   "config": {
     "process-timeout": 0,

@@ -1,7 +1,11 @@
 import React, {FC, PropsWithChildren} from "react";
 import {useFloating, offset, autoUpdate, FloatingPortal} from "@floating-ui/react";
 import {useIsPresent} from "framer-motion";
-
+import { useAtomValue } from "jotai";
+import { DrawerIsOpeningAtom } from "./tree/atoms";
+import Tippy from "@tippyjs/react";
+import { sticky } from 'tippy.js';
+import classNames from "classnames";
 export type ContentWithSidebarsProps = {
     leftSidebar?: React.ReactNode,
     rightSidebar?: React.ReactNode,
@@ -23,51 +27,66 @@ export const ContentWithSidebars: FC<ContentWithSidebarsProps & PropsWithChildre
     leftSidebarPortal = true,
 }) => {
     const isPresent = useIsPresent();
+    //const drawerIsOpening = useAtomValue(DrawerIsOpeningAtom)
     const shouldFitHeightToContent = fitHeightToContent && typeof height === 'number'
-    const {refs: leftRefs, floatingStyles: leftFloatingStyles} = useFloating({
-        placement: 'left-start',
-        strategy: leftSidebarPortal ? 'fixed' : 'absolute',
-        middleware: [offset(48)],
-        whileElementsMounted: autoUpdate,
-    });
 
     /*const {refs: rightRefs, floatingStyles: rightFloatingStyles} = useFloating({
         placement: 'right-start',
         middleware: [offset(48)],
         whileElementsMounted: autoUpdate,
-    });*/
+        });*/
+    const canVisuallySeeSidebar = isPresent && true//!drawerIsOpening;
 
     const renderedLeftSidebar = leftSidebar && (
-        <div ref={leftRefs.setFloating} style={{
-            ...leftFloatingStyles,
+        <div style={{
             zIndex: floatingZIndex,
-            opacity: isPresent ? 1 : 0,
+            scale: canVisuallySeeSidebar ? 1 : 0.7,
+            opacity: canVisuallySeeSidebar ? 1 : 0,
             pointerEvents: isPresent ? 'auto' : 'none',
-            transition: isPresent ? undefined : 'opacity 0.12s ease',
+            transition: 'opacity 0.12s ease, scale 0.2s ease',
         }}>
             {leftSidebar}
         </div>
     )
 
-    return <>
-        <div className="relative" style={shouldFitHeightToContent ? {width, maxHeight: height} : {width, height}}>
-            <div ref={(node) => {
-                leftRefs.setReference(node);
-                /*rightRefs.setReference(node);*/
-            }} className={`relative w-full flex justify-center ${shouldFitHeightToContent ? 'overflow-y-auto max-h-full' : 'overflow-y-scroll h-full'}`}>
-                {children}
+
+    return (
+        <Tippy
+            zIndex={10_001} // overlay has 10k
+            visible={isPresent && leftSidebarPortal && !!renderedLeftSidebar}
+            placement="left-start"
+            delay={[0, 0]}
+            appendTo={document.body}
+            plugins={[sticky]}
+            sticky
+            interactive
+            render={(attrs) => (
+                <>
+                    <style>{`
+                                    @keyframes drawerFadeIn {
+                                    0% { opacity: 0; transform: scale(0.96); }
+                                    100% { opacity: 1; transform: scale(1); }
+                                    }
+                                `}</style>
+                    <div
+                        className="mr-10"
+                        style={{
+                            pointerEvents: 'auto',
+                            animation: 'drawerFadeIn 150ms ease-out 200ms both',
+                        }}
+
+                        {...attrs}
+                    >
+                        {renderedLeftSidebar}
+                    </div>
+                </>
+            )}
+        >
+            <div className="relative" style={shouldFitHeightToContent ? { width, maxHeight: height } : { width, height }}>
+                <div className={`relative w-full flex justify-center ${shouldFitHeightToContent ? 'overflow-y-auto max-h-full' : '---overflow-y-scroll h-full'}`}>
+                    {children}
+                </div>
             </div>
-            {!leftSidebarPortal && renderedLeftSidebar}
-        </div>
-        {leftSidebarPortal && renderedLeftSidebar && (
-            <FloatingPortal>
-                {renderedLeftSidebar}
-            </FloatingPortal>
-        )}
-        {/*rightSidebar && (
-            <div ref={rightRefs.setFloating} style={rightFloatingStyles} className="z-50">
-                {rightSidebar}
-            </div>
-        )*/}
-    </>
+        </Tippy>
+    )
 }

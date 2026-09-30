@@ -65,7 +65,7 @@ const TreeDashboardContent: FC<{}> = () => {
     const SelectedSectionComponent = sections.find(section => section.id !== OffersSection.id && section.id === currentSectionId)?.component
 
     return <SelectOptionRenderers>
-        <div className="-relative cp-dashboard fixed bg-white top-0 z-[1002] w-full"
+        <div className="fixed cp-dashboard bg-white top-0 z-[1002] w-full"
             style={{
                 top,
                 left,
@@ -74,6 +74,22 @@ const TreeDashboardContent: FC<{}> = () => {
             }}
         >
             <DashboardHeader />
+            {/* --popups start--
+                    WE HAVE TO SEPARATE THE SELECT ACTION AND THE CARD POPUP WINDOWS BECAUSE THERE'S AN ISSUE
+                    WHEN OPENING A POPUP WHILE INSIDE A SELECT ACTION POPUP
+                */}
+            <PopupWindows />
+            <SelectActionPopupWindow />
+            <AddNewTreePopupWindow />
+            <ProUpgradePopupWindow />
+            <TestableGroupModePopupWindow />
+            <BuyXGetYSpecificProductWindow />
+            <BuyXGetYNotInCartNotificationPopupWindow />
+            <PrivacyPolicyPopupWindow />
+            <ExamplesPopupWindow />
+            <SelectMenuPopupWindows />
+            <TestableCompositeOverlay />
+            {/* --popups end--*/}
             <div className="w-full h-full">
                 <div className={classNames({
                     'w-full h-full': true,
@@ -117,7 +133,7 @@ const TreeDashboardContent: FC<{}> = () => {
                                                     >
                                                         <button
                                                             type="button"
-                                                            className="group flex space-x-2 items-center w-full border-b-px border-yetanotherpurple-30 border-opacity-50 last:border-none transition-all bg-yetanotherpurple-10 bg-opacity-[.28] !backdrop-blur-[12px] hover:bg-yetanotherpurple-20 backdrop-blur-[8px] py-[6px] pl-[6px] pr-3"
+                                                            className="group flex space-x-2 items-center w-full border-b-px border-yetanotherpurple-30 border-opacity-50 last:border-none transition-all bg-yetanotherpurple-10 bg-opacity-[.68] !backdrop-blur-[12px] hover:bg-yetanotherpurple-20 backdrop-blur-[8px] py-[6px] pl-[6px] pr-3"
                                                         >
                                                             <div className="relative z-10 flex items-center justify-center min-w-5 min-h-5 max-w-5 max-h-5 rounded-4 bg-yetanotherpurple-normal group-hover:rounded-full transition duration-300 hover:scale-[1.08] active:scale-[.98]">
                                                                 <svg
@@ -243,22 +259,6 @@ const TreeDashboardContent: FC<{}> = () => {
                 </div>}
 
                 <TreeSidebarRight />
-                {/* --popups start--
-                    WE HAVE TO SEPARATE THE SELECT ACTION AND THE CARD POPUP WINDOWS BECAUSE THERE'S AN ISSUE
-                    WHEN OPENING A POPUP WHILE INSIDE A SELECT ACTION POPUP
-                */}
-                <SelectActionPopupWindow />
-                <AddNewTreePopupWindow />
-                <ProUpgradePopupWindow />
-                <TestableGroupModePopupWindow />
-                <PopupWindows />
-                <BuyXGetYSpecificProductWindow />
-                <BuyXGetYNotInCartNotificationPopupWindow />
-                <PrivacyPolicyPopupWindow />
-                <ExamplesPopupWindow />
-                <SelectMenuPopupWindows />
-                <TestableCompositeOverlay />
-                {/* --popups end--*/}
                 <MobileBetaBadge />
                 <div className="relative z-[1000000000]">
                     <Toaster

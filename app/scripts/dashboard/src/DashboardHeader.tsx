@@ -12,8 +12,8 @@ const backToClassicButton = <EmulatedButton onClick={switchToClassic} aria-label
     </svg>
 </EmulatedButton>;
 export const DashboardHeader: FC<DashboardHeaderProps> = ({ }) => {
-    return <div className="absolute top-0 left-0 z-50 pointer-events-none w-full h-[600px] overflow-y-auto bg-neutral-100">
-        <ProgressiveBlur heightClass="h-30" />
+    return <div className="absolute top-0 left-0 !z-[1000000] pointer-events-none w-full h-[600px] overflow-y-auto bg-neutral-100">
+        <ProgressiveBlur heightClass="h-25" />
         <div className="grid gap-4 w-full px-4 z-50 pointer-events-auto">
             <div className=" py-2 px- space-y-3">
                 <div className="relative flex items-center gap-4 h-12 w-full px-3">
@@ -63,7 +63,7 @@ export const DashboardHeader: FC<DashboardHeaderProps> = ({ }) => {
                             </linearGradient>
                         </defs>
                     </svg>}
-                    <TreeMenus />
+                    {<TreeMenus />}
                 </div>
             </div>
         </div>
@@ -133,7 +133,7 @@ export const DashboardHeader: FC<DashboardHeaderProps> = ({ }) => {
 }
 
 
-function ProgressiveBlur({ heightClass = "h-40" }) {
+function ProgressiveBlur({ heightClass = "h-30" }) {
     return (
         <div className={`absolute top-0 left-0 w-full ${heightClass} pointer-events-none`}>
             <div
@@ -145,7 +145,7 @@ function ProgressiveBlur({ heightClass = "h-40" }) {
                     WebkitMaskImage: "linear-gradient(to bottom, gray 0%, gray 30%, transparent 100%)",
                 }}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-gray-200/30 via-gray-300/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-b from-gray-150/10 via-gray-200/10 to-transparent" />
         </div>
     );
 }

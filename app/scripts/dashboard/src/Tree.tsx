@@ -1165,7 +1165,7 @@ const ProductFiltersFlow = () => {
     }, [rootTreeCount, handleNodesChange])
 
     return (
-        <div ref={editorContainerRef} className="relative w-full h-full">
+        <div ref={editorContainerRef} className="relative w-full h-full bg-gray-100/50">
             {(renderedNodes.length === 0) ? <Welcome /> : undefined}
             <ReactFlow
                 nodes={renderedNodes}

@@ -37,7 +37,7 @@ Class OnSale extends Filter
                         [
                             'alternativeLabels' => [
                                 'include' => __('Discounted', 'coupons-plus-for-woocommerce'),
-                                'exclude' => __('Not discounted', 'coupons-plus-for-woocommerce'),
+                                'exclude' => __('Exclude discounted', 'coupons-plus-for-woocommerce'),
                             ],
                         ]
                     )

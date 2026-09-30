@@ -183,7 +183,7 @@ export function useFieldRenderContext(
                 <div className={classNames('flex gap-1', {
                     'flex-row': fieldRowOptions?.options.direction === 'horizontal',
                     'flex-col': fieldRowOptions?.options.direction === 'vertical',
-                    'px-6 py-10 bg-gray-250/[.13] rounded-[28px]': fieldRowOptions?.options.type === 'featured',
+                    'px-6 py-10 bg-gray-250/[.09] rounded-[28px]': fieldRowOptions?.options.type === 'featured',
                     'justify-center': autoWidthCols
                 })} style={{gap: typeof fieldRowOptions?.options.gap === 'number'? fieldRowOptions?.options.gap : undefined}}>
                     {actualFieldRow.map(field => {
@@ -235,7 +235,7 @@ export function useFieldRenderContext(
         },
     }
 
-    return {context, renderFieldRow}
+    return { context, renderFieldRow }
 }
 
 /**
@@ -257,8 +257,9 @@ export const SingleFieldRenderer: FC<SingleFieldRendererProps> = ({
 }
 
 function getInternalExtraFieldsMap(componentRuntimeData: ComponentRuntimeDataWithParentType, componentMeta: ComponentMeta, cardType: CardType): FieldRow[] {
+    const supportsRecursion = typeof componentMeta.supportsRecursion === 'function' ? componentMeta.supportsRecursion(componentRuntimeData) : cardType.supports?.recursiveness
     // add the recursive fields map if supported
-    if (cardType.supports?.recursiveness) {
+    if (supportsRecursion) {
         const isRecursiveField = get(cardType.fields, '__BASE__.isRecursive');
         return [
             [
@@ -303,7 +304,8 @@ export const Fields: FC<FieldsProps> = ({componentRuntimeData, onUpdate, notes, 
     const {renderFieldRow} = useFieldRenderContext(componentRuntimeData, onUpdate, notes, setNotes, scope)
 
     // one p-1 to account for the scaled items on hover (they would be clipped otherwise because of the overflow-y-scroll situation)
-    return <div className="flex flex-col gap-6 w-full overflow-y-scroll p-1 pb-5">
+    // update: i dont know which field and this make it not align with the headers so ill remove it and see a fix when the "scaled items on hover" appear.
+    return <div className="flex flex-col gap-6 w-full ----overflow-y-scroll ---p-1 pb-5">
         {[...fieldsMap, internalExtraFieldsMap, ...fieldsMapLast].filter(i => !!i).map(renderFieldRow)}
         {[...(cardType?.notes || []), ...clientNotes]?.map(note => <ToolTip id={'note'}
                                                                             title={''}

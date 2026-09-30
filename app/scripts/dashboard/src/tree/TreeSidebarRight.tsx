@@ -79,7 +79,7 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
 
     // Desktop: Original sidebar
     return <div ref={ref}
-        className={'absolute z-[100000] flex flex-col gap-3 bg-transparent px-3 py-3 rounded-1'}
+        className={'absolute z-[1000001] flex flex-col gap-3 bg-transparent px-3 py-3 rounded-1'}
                 style={{
                     // dont set the width here or else it will never resize
                     top: edgeOffset,
