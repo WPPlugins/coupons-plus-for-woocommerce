@@ -60,6 +60,16 @@ export const ContentWithSidebars: FC<ContentWithSidebarsProps & PropsWithChildre
             plugins={[sticky]}
             sticky
             interactive
+            popperOptions={{
+                // [NOTE]: this is so that the left cards on the popup window don't flip to the right since then they will be hidden behind the right sidebar
+                // so this fixes a bug, don't remove
+                modifiers: [
+                    {
+                        name: 'flip',
+                        enabled: false,
+                    },
+                ],
+            }}
             render={(attrs) => (
                 <>
                     <style>{`

@@ -96,14 +96,17 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
             </div>
             <CouponField />
         </div>
-        {true && CouponsPlus.environment === 'development' && <div className="grid gap-2" style={{ gridTemplateColumns: '3fr 1fr' }}>
-            <Button preset={'gray'} onClick={(e) => exportGroveToConsole('preset', e.metaKey)}>
-                Export
-            </Button>
-            <Button preset={'gray'} onClick={(e) => exportGroveToConsole('server', e.metaKey)}>
-                S
-            </Button>
-        </div>}
+        <div className="grid grid-cols-1 gap-1">
+            {CouponsPlus.environment === 'development' && <div className="grid gap-2" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                <Button width="wrap" size="small" preset={'gray'} onClick={(e) => exportGroveToConsole('preset', e)} >
+                    Exp. preset
+                </Button>
+                <Button width="wrap" size="small" preset={'gray'} onClick={(e) => exportGroveToConsole('server', e)}>
+                    Exp. Server
+                </Button>
+            </div>}
+            <p className="text-smaller-3 text-gray-800/30">cmd = copy. shift = grove only. option = pieces</p>
+        </div>
         {false && <p className="text-smaller-1 text-gray-400">Add an action to save</p>}
         <ScrollableSidebarGroups maxHeight={desktopPreconditionsPredatesMaxHeight} className="grid grid-cols-1 gap-4">
             {true && preconditionAndPredateSections}
@@ -111,10 +114,13 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
     </div>;
 };
 
-function exportGroveToConsole(target: ExportImportTarget = 'preset', exportInPieces: boolean = false) {
+function exportGroveToConsole(target: ExportImportTarget = 'preset', event: React.MouseEvent) {
     const state = useNodesStore.getState();
     const appExporter = new AppExporter(state, new GroveExporter(state))
     let exportedData = appExporter.export(target) as ExportableDataFormatPreset;
+    const exportInPieces = event.shiftKey && event.metaKey && event.altKey
+    const exportGroveOnly = event.shiftKey
+    const copy = event.metaKey
 
     console.log(`exported [${target}]:`)
 
@@ -124,18 +130,26 @@ function exportGroveToConsole(target: ExportImportTarget = 'preset', exportInPie
             console.log(`${key}:`, JSON.stringify(exportedData[key as keyof typeof exportedData] || ''))
         })
     } else {
-        const jsonString = JSON.stringify(exportedData);
-        console.log(jsonString)
-        console.log(exportedData)
+        let jsonString: string
+
+        if (exportGroveOnly) {
+            jsonString = JSON.stringify(exportedData['grove'])
+        } else {
+            jsonString = JSON.stringify(exportedData);
+            console.log(jsonString)
+            console.log(exportedData)
+        }
 
         // Copy to clipboard
-        navigator.clipboard.writeText(jsonString).then(() => {
-            console.log('Copied to clipboard!')
-            toast.success('Export copied to clipboard!')
-        }).catch(err => {
-            console.error('Failed to copy to clipboard:', err)
-            toast.error('Failed to copy to clipboard')
-        })
+        if (copy) {
+            navigator.clipboard.writeText(jsonString).then(() => {
+                console.log(`Copied ${exportGroveOnly ? 'grove ' : ''}to clipboard!`)
+                toast.success(`Exported ${exportGroveOnly ? 'grove ' : ''}to clipboard!`)
+            }).catch(err => {
+                console.error('Failed to copy to clipboard:', err)
+                toast.error('Failed to copy to clipboard')
+            })
+        }
     }
 }
 

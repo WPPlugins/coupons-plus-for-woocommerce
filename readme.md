@@ -5,12 +5,14 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
 
 == Description ==
+
+**NEW**: Bundle Discounts! Create complex bundles and combo discounts using Coupons+ Core. *Applied as coupon discounts.
 
 Coupons+ supercharges your store by giving you the power to create highly effective, targeted discounts with a nice visual builder.
 
@@ -62,6 +64,26 @@ Yes! everything listed in the description is available to use in Coupons+ for Wo
 4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
 
 == Changelog ==
+
+= 1.7.0 - October 09, 2026 =
+
+**Features**
+
+* You can now exclude subcategories when selecting categories in you offers! For example: target all in Clothing except Hoodies. Sub-brands coming later this year.
+
+* Added a new Suggested Scope: Min. Quantity Bulk Discount. This Suggested Scope will help you set up a bulk discount offer when purchasing a min. quantity. For example, applying a 10% discount T-Shirts when buying 3 or more. This capability already existed but now it's easier to setup with the help of this new Suggested Scope. We will be adding more Suggested Scopes in the future.
+
+* New Offer: Bundle Price! You can now create complex bundles, combos and multi-buy offers. This offer has been ported from the pro version to the Core version. Bundle Price will now be free to use forever! We keep committed to making Coupons+ Core the most powerful offers engine for WooCommerce!
+* Added Visual Examples: a new feature that allows you to browse examples to help you better understand Coupons+. This release ships with Bundle Price examples but we expect to add more examples for other offers, as well as Filters and Preconditions. Simply open the Bundle Price offer and select the examples tab.
+
+**Bug Fixes**
+* Fixed wp-admin menus not clicking when the Popup was open (#132). Closes #81.
+* Add +1 to the Buy X Get X card to improve clarity.
+
+* More visual dashboard fixes.
+
+* Fixed an important bug when calling some WooCommerce APIs: $context = 'edit' has now removed from most calls, improving compatibility with other WooCommerce plugins.
+* Removed $context = 'edit' from BundlePrice (#145)
 
 = 1.6.0 - September 30, 2026 =
 

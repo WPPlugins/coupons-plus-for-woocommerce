@@ -221,7 +221,7 @@ Class Discount extends Offer
         })->asArray();
         foreach ($flattened->asArray() as $cartItem) {
             (int)$quantity = 1;// $this->getQuantitiesOfItemToApply($cartItem);
-            (float) $individualPrice = $cartItem->getProduct()->get_price($context = 'edit');
+            (float) $individualPrice = $cartItem->getProduct()->get_price();
             (float) $itemsTotalPrice = $individualPrice * $quantity;
 
             if ($quantity && $this->canApplyDiscountToCurrentItem($cartItem)) {

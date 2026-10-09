@@ -97,7 +97,7 @@ Class ProductIdsLoader
         if (!$product) {
             return;
         }
-        (int) $parentid = $product->get_type() === 'variation'? $product->get_parent_id($context = 'edit') : $id;
+        (int) $parentid = $product->get_type() === 'variation'? $product->get_parent_id() : $id;
         (object) $parentid = wc_get_product($parentid);
 
         $this->addLabels(

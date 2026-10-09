@@ -118,7 +118,7 @@ Class Coupon
         if ($this->cart->is_empty()) {
             // silently remove it, otherwise WooCommerce would generate
             // an obnoxious error on the cart page.
-            $this->cart->remove_coupon($this->classicCoupon->get_code($context = 'edit'));
+            $this->cart->remove_coupon($this->classicCoupon->get_code());
             return false;
         }
 
@@ -128,8 +128,8 @@ Class Coupon
     public function hasClassicDicounts() : bool
     {
         (object) $classicDiscountTypes = new Collection(['percent', 'fixed_product', 'fixed_cart']);
-        (bool) $aClassicDscountTypeIsSlected = $classicDiscountTypes->contain($this->classicCoupon->get_discount_type($context = 'edit'));
-        (bool) $hasAClassicDiscountAmount = $this->classicCoupon->get_amount($context  = 'edit');
+        (bool) $aClassicDscountTypeIsSlected = $classicDiscountTypes->contain($this->classicCoupon->get_discount_type());
+        (bool) $hasAClassicDiscountAmount = $this->classicCoupon->get_amount();
 
         return $aClassicDscountTypeIsSlected && $hasAClassicDiscountAmount;
     }
@@ -141,7 +141,7 @@ Class Coupon
 
     public function code() : StringManager
     {
-        return new StringManager($this->classicCoupon->get_code($context = 'edit'));
+        return new StringManager($this->classicCoupon->get_code());
     }
 
     public function autoApplyingIsEnabled()
@@ -159,7 +159,7 @@ Class Coupon
 
     public function removeCoupon()
     {
-        $this->cart->remove_coupon($this->classicCoupon->get_code($context = 'edit'));   
+        $this->cart->remove_coupon($this->classicCoupon->get_code());
         $this->classicCoupon->add_coupon_message(WC_Coupon::E_WC_COUPON_INVALID_REMOVED);
     }
     
@@ -171,7 +171,7 @@ Class Coupon
     public function isInCart() : bool
     {
         return in_array(
-            $this->classicCoupon->get_code($context = 'edit'), 
+            $this->classicCoupon->get_code(),
             $this->cart->get_applied_coupons()
         );
     }

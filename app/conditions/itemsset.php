@@ -372,8 +372,8 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
         // pre 3.0
         //
 /*        return  $this->getItems()->sort(function(CartItem $cartItemOne, CartItem $cartItemTwo) : int {
-            (float) $firstProductPrice = (float) $cartItemOne->getProduct()->get_price($context = 'edit');
-            (float) $secondProductPrice = (float) $cartItemTwo->getProduct()->get_price($context = 'edit');
+            (float) $firstProductPrice = (float) $cartItemOne->getProduct()->get_price();
+            (float) $secondProductPrice = (float) $cartItemTwo->getProduct()->get_price();
 
             return $firstProductPrice <=> $secondProductPrice;
         });   */
@@ -401,8 +401,8 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     protected function withItemsOrderedByPrice(bool $descendingOrder = false) : ItemsSet
     {
        $orderedCollectionOfFlattenedItems = $this->splitAllItems()->getItems()->sort(function (CartItem $cartItemOne, CartItem $cartItemTwo) use ($descendingOrder) : int {
-           $firstProductPrice = (float) $cartItemOne->getProduct()->get_price($context = 'edit');
-           $secondProductPrice = (float) $cartItemTwo->getProduct()->get_price($context = 'edit');
+           $firstProductPrice = (float) $cartItemOne->getProduct()->get_price();
+           $secondProductPrice = (float) $cartItemTwo->getProduct()->get_price();
 
            return $descendingOrder
                ? bccomp($secondProductPrice, $firstProductPrice, 2)
@@ -574,7 +574,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     {
         return $this->getCombined(function(float $count, CartItem $cartItem) {
             return $count + (
-                    $cartItem->getProduct()->get_price($context = 'edit') * $cartItem->getState('quantity')
+                    $cartItem->getProduct()->get_price() * $cartItem->getState('quantity')
                    );
         }, $initial = 0);
     }
@@ -968,8 +968,8 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
         // Sort line items by their individual product price
         // Use the same sorting logic as the price sorters but work on line items directly
         usort($lineItems, function(CartItem $itemOne, CartItem $itemTwo) {
-            $priceOne = (float) $itemOne->getProduct()->get_price('edit');
-            $priceTwo = (float) $itemTwo->getProduct()->get_price('edit');
+            $priceOne = (float) $itemOne->getProduct()->get_price();
+            $priceTwo = (float) $itemTwo->getProduct()->get_price();
 
             // Check if we're using cheapest (ascending) or most expensive (descending) sorter
             $isDescendingSort = $this->isUsingDescendingSorter();

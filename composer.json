@@ -57,13 +57,19 @@
       "node app/commands/lowercase-all-paths"
     ],
     "install-scripts-ci": [
-      "cd app/scripts/dashboard && npm ci --legacy-peer-deps",
-      "cd app/scripts/welcome && npm ci"
+      "cd app/scripts/dashboard && npm ci --legacy-peer-deps --no-audit --prefer-offline",
+      "cd app/scripts/welcome && npm ci --no-audit --prefer-offline"
     ],
     "build-scripts": [
       "cd app/scripts/dashboard && npm run build",
       "cd app/scripts/welcome && npm run build"
     ],
+    "test:install": [
+      "cd tools/phpunit && composer install",
+      "bin/install-wp-tests.sh coupons_plus_test root '' 127.0.0.1 latest false"
+    ],
+    "test": "@php -d xdebug.start_with_request=yes tools/phpunit/vendor/bin/phpunit --stop-on-error --stop-on-failure",
+    "test.ci": "@php tools/phpunit/vendor/bin/phpunit --stop-on-error --stop-on-failure",
     "dash": "cd app/scripts/dashboard && npm",
     "start": "cd app/scripts/dashboard && npm run dev",
     "start-env": "wp-env start --update",

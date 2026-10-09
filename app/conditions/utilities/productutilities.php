@@ -63,7 +63,7 @@ class ProductUtilities
             )
         );
 
-        (object) $originalId = $translationIds->get($this->product->get_id($context = 'edit'));
+        (object) $originalId = $translationIds->get($this->product->get_id());
 
         if ($originalId->first() === $this->product->get_id()) {
             return $this->product;
@@ -93,7 +93,7 @@ class ProductUtilities
             )
         );
 
-        (object) $originalId = $translationIds->get($this->product->get_id($context = 'edit'));
+        (object) $originalId = $translationIds->get($this->product->get_id());
 
         return wc_get_product($originalId->first()) ?: $this->product;
     }
@@ -101,7 +101,7 @@ class ProductUtilities
     protected function getProductOrProductVariation(WC_Product $product) : WC_Product/*|WC_Product_Variation*/
     {
         if ($product->get_type() === 'variation') {
-            return wc_get_product($product->get_parent_id($context = 'edit')) ?: $product;
+            return wc_get_product($product->get_parent_id()) ?: $product;
         } 
 
         return $product;
@@ -109,12 +109,12 @@ class ProductUtilities
 
     public function getCategoryIds() : Collection
     {
-        return new Collection($this->product->get_category_ids($context = 'edit'));
+        return new Collection($this->product->get_category_ids());
     }
 
     public function getTagIds() : Collection
     {
-        return new Collection($this->product->get_tag_ids($context = 'edit'));
+        return new Collection($this->product->get_tag_ids());
     }
 
 	public function getBrandIds() : Collection

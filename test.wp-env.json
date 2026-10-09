@@ -1,0 +1,12 @@
+{
+  "testsEnvironment": false,
+  "phpVersion": "7.4",
+  "port": 8880,
+  "plugins": [
+    "https://downloads.wordpress.org/plugin/woocommerce.zip",
+    "."
+  ],
+  "lifecycleScripts": {
+    "afterStart": "bash tests/setup-env.sh"
+  }
+}

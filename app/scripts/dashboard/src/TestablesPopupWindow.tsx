@@ -57,6 +57,8 @@ import { ConditionColorPalette, defaultConditionColorPalette, getColorForCompone
 import { isExclude } from "./tree/cards/InclusionValueValidator";
 import { getComponentTypesThatCanBeCombined, getComponentsThatCanNeverBeCombined, getPartialCombinationSupportData } from "./tree/testables";
 import { SmoothHeight } from "./tree/cards/SmoothHeight";
+import type { PopupWindowContentProps } from "./PopupWindowContent";
+import { ExamplesSection } from "./Examples";
 
 export type TestablesPopupWindowProps = {
     context: PopupWindowsState['context'],
@@ -266,7 +268,7 @@ const conditionTabThemeColor: ColorWithCustomTint = {
         }
     }
 }
-const OfferIcon = ({className}: {className?: string}) => (
+const OfferIcon = ({ className }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
         <path fillRule="evenodd" d="M12 1.5c-1.921 0-3.816.111-5.68.327-1.497.174-2.57 1.46-2.57 2.93V21.75a.75.75 0 0 0 1.029.696l3.471-1.388 3.472 1.388a.75.75 0 0 0 .556 0l3.472-1.388 3.471 1.388a.75.75 0 0 0 1.029-.696V4.757c0-1.47-1.073-2.756-2.57-2.93A49.255 49.255 0 0 0 12 1.5Zm3.53 7.28a.75.75 0 0 0-1.06-1.06l-6 6a.75.75 0 1 0 1.06 1.06l6-6ZM8.625 9a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Zm5.625 3.375a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Z" clipRule="evenodd" />
     </svg>
@@ -285,17 +287,24 @@ const tabs: TabsProps['tabs'] & { title: string | ((suggestedScope: string) => s
     {
         id: 'filter' as TestableData['testableType'],
         title: (suggestedScope: string) => {
-            if (!suggestedScope) {
-                return __('What Kind of Products?')
-            } else if (suggestedScope === 'bogo') {
-                return __('What Kind of Products Must the Customer Buy?')
-            } else if (suggestedScope === 'item_discounts') {
-                return __('What Kind of Products to Discount?')
-            } else if (suggestedScope === 'cart_discounts') {
-                return __('What Kind of Products Must the Customer Buy to Qualify for the Cart Discount?'/*'Does the customer need to have specific products in their cart to be eligible for the discount?'*/)
-            }
+            const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
+            const title = suggestedScopeMeta?.screens?.productsSelection?.title || __('What Kind of Products?')
+
+            return title
         },
         description: (suggestedScope: string) => {
+            const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
+            const description = suggestedScopeMeta?.screens?.productsSelection?.description || __('These products will be filtered from the cart and passed to your selected offers.')
+
+            if (!suggestedScope) {
+                // this will be triggered in tiered branches, etc. tabs are needed here so that the user may switch from filters to conditions
+                return <div className="space-y-4 mt-2">
+                    {true && <div>{__('These products will be filtered from the cart and passed to your selected offers.')}</div>}
+                    {false && <FilterTabs />}
+                </div>
+            }
+
+            return description
             if (!suggestedScope) {
                 return <div className="space-y-4 mt-2">
                     {true && <div>{__('These products will be filtered from the cart and passed to your selected offers.')}</div>}
@@ -921,9 +930,15 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
 
         }
 
-        const filterToAdd = addIdToComponent({
+        const componentRuntimeData = {
             parentType: testableType + 's' as ComponentRuntimeDataWithParentType['parentType'],
-            ...getDefaultRuntimeComponentData(componentMeta, filters)
+            ...getDefaultRuntimeComponentData(componentMeta, filters),
+        };
+        const defaultOptionsForScope = getSuggestedScopeById(suggestedScope)?.defaultOptions?.(componentRuntimeData)
+
+        const filterToAdd = addIdToComponent({
+            ...componentRuntimeData,
+            ...(defaultOptionsForScope ? { options: defaultOptionsForScope } : {})
         }, false, testableType === 'offer');
         setFilters([...filters, filterToAdd])
         selectIt && setCurrentFilterId(filterToAdd.type)
@@ -1343,7 +1358,8 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             }
         }, [currentScreenId, isSearchEnabled])
 
-        const suggested = context.data?.suggested;
+        //const suggested = context.data?.suggested;
+        const suggested = getSuggestedScopeById(suggestedScope)?.suggests
         let suggestedCategoryId: string | undefined;
 
         if (suggested) {
@@ -1618,7 +1634,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             return null;
         }
 
-        return <div className="pt-2 pb-4">
+        return <div className="pt-2 --pb-4">
             {!showList && <Button size={'medium'} preset={'gray'} onClick={setShowList.bind(this, true)}>
                 <div className={'inline-flex items-center gap-2 w-[max-content] hover:cursor-pointer justify-center'}>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="min-w-5 min-h-5 max-w-5 max-h-5">
@@ -1774,7 +1790,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         }
 
         return {
-            content: <div className="grid grid-cols-1 gap-4">
+            content: <div className="grid grid-cols-1 gap-4 pb-4">
                 <div className="flex flex-col gap-1">
                     <h1 className="text-2x text-gray-700/70 font-normal">
                         {false && <span
@@ -1855,28 +1871,56 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
 
     const bellowTitle = () => getSelectedFilter() && getComponentParentTypeLabelSingular(getSelectedFilter()?.parentType!);
 
-    const configureScreenContent = ({ width, height }) => {
+    const configureScreenContent: PopupWindowContentProps['content'] = ({ width, height, selectedTab }) => {
         const [notes, setNotes] = useState<Note[]>([]);
         const partialCombinationData = !!getSelectedFilterMeta() ? getPartialCombinationSupportData(getSelectedFilterMeta()!, filters) : {}
-        return <div className="grid grid-cols-1 gap-2">
-            <SmoothHeight>{partialCombinationData.popup?.errors?.(getSelectedFilter()!, filters)}</SmoothHeight>
-            <ContentWithSidebars width={width!}
-                height={height}
-                fitHeightToContent={true}
-                leftSidebarPortal
-                floatingZIndex={10000000}
-                leftSidebar={leftSelectedCards(() => {
-                    // only show if we have more than one filter excluding quantity
-                    //const selectedFiltersExceptQty = filters.filter(filter => filter.type !== QuantityMeta.id)
-                    // you know what upon thinking about it no, lets show it if we have added the qty filter too, so always basically
-                    return filters.length > 1;
-                })}
-            >
-                {hasImplementation(getSelectedFilterMeta()) ? FieldsToRender({ fieldToRender: getSelectedFilter(), notes, setNotes }) :
-                    <NonImplementedMessage />}
-            </ContentWithSidebars>
-        </div>;
+        if (selectedTab === 'config' || !selectedTab) {
+            return <div className="grid grid-cols-1 --gap-2">
+                <SmoothHeight>{partialCombinationData.popup?.errors?.(getSelectedFilter()!, filters)}</SmoothHeight>
+                <ContentWithSidebars width={width!}
+                    height={height}
+                    fitHeightToContent={true}
+                    leftSidebarPortal
+                    floatingZIndex={10000000}
+                    leftSidebar={leftSelectedCards(() => {
+                        // only show if we have more than one filter excluding quantity
+                        //const selectedFiltersExceptQty = filters.filter(filter => filter.type !== QuantityMeta.id)
+                        // you know what upon thinking about it no, lets show it if we have added the qty filter too, so always basically
+                        return filters.length > 1;
+                    })}
+                >
+                    {hasImplementation(getSelectedFilterMeta()) ? FieldsToRender({ fieldToRender: getSelectedFilter(), notes, setNotes }) :
+                        <NonImplementedMessage />}
+                </ContentWithSidebars>
+            </div>;
+        } else if (selectedTab === 'examples') {
+            return <ExamplesSection type={getSelectedFilter()!.type} />
+        }
     };
+
+    const configureScreenContentTabs = () => getSelectedFilterMeta()?.supportsExamples && [
+        {
+            id: 'config',
+            label: __('Config'),
+            icon: true ? <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-3 max-w-3 min-h-3 max-h-3">
+                <path fillRule="evenodd" d="M12 6.75a5.25 5.25 0 0 1 6.775-5.025.75.75 0 0 1 .313 1.248l-3.32 3.319c.063.475.276.934.641 1.299.365.365.824.578 1.3.64l3.318-3.319a.75.75 0 0 1 1.248.313 5.25 5.25 0 0 1-5.472 6.756c-1.018-.086-1.87.1-2.309.634L7.344 21.3A3.298 3.298 0 1 1 2.7 16.657l8.684-7.151c.533-.44.72-1.291.634-2.309A5.342 5.342 0 0 1 12 6.75ZM4.117 19.125a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Z" clipRule="evenodd" />
+                <path d="m10.076 8.64-2.201-2.2V4.874a.75.75 0 0 0-.364-.643l-3.75-2.25a.75.75 0 0 0-.916.113l-.75.75a.75.75 0 0 0-.113.916l2.25 3.75a.75.75 0 0 0 .643.364h1.564l2.062 2.062 1.575-1.297Z" />
+                <path fillRule="evenodd" d="m12.556 17.329 4.183 4.182a3.375 3.375 0 0 0 4.773-4.773l-3.306-3.305a6.803 6.803 0 0 1-1.53.043c-.394-.034-.682-.006-.867.042a.589.589 0 0 0-.167.063l-3.086 3.748Zm3.414-1.36a.75.75 0 0 1 1.06 0l1.875 1.876a.75.75 0 1 1-1.06 1.06L15.97 17.03a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+            </svg> : <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-3 max-w-3 min-h-3 max-h-3">
+                <path fillRule="evenodd" d="M12 6.75a5.25 5.25 0 0 1 6.775-5.025.75.75 0 0 1 .313 1.248l-3.32 3.319c.063.475.276.934.641 1.299.365.365.824.578 1.3.64l3.318-3.319a.75.75 0 0 1 1.248.313 5.25 5.25 0 0 1-5.472 6.756c-1.018-.086-1.87.1-2.309.634L7.344 21.3A3.298 3.298 0 1 1 2.7 16.657l8.684-7.151c.533-.44.72-1.291.634-2.309A5.342 5.342 0 0 1 12 6.75ZM4.117 19.125a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Z" clipRule="evenodd" />
+            </svg>
+
+
+        },
+        {
+            id: 'examples',
+            label: __('Examples'),
+            icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="min-w-3 max-w-3 min-h-3 max-h-3">
+                <path fillRule="evenodd" d="M9.664 1.319a.75.75 0 0 1 .672 0 41.059 41.059 0 0 1 8.198 5.424.75.75 0 0 1-.254 1.285 31.372 31.372 0 0 0-7.86 3.83.75.75 0 0 1-.84 0 31.508 31.508 0 0 0-2.08-1.287V9.394c0-.244.116-.463.302-.592a35.504 35.504 0 0 1 3.305-2.033.75.75 0 0 0-.714-1.319 37 37 0 0 0-3.446 2.12A2.216 2.216 0 0 0 6 9.393v.38a31.293 31.293 0 0 0-4.28-1.746.75.75 0 0 1-.254-1.285 41.059 41.059 0 0 1 8.198-5.424ZM6 11.459a29.848 29.848 0 0 0-2.455-1.158 41.029 41.029 0 0 0-.39 3.114.75.75 0 0 0 .419.74c.528.256 1.046.53 1.554.82-.21.324-.455.63-.739.914a.75.75 0 1 0 1.06 1.06c.37-.369.69-.77.96-1.193a26.61 26.61 0 0 1 3.095 2.348.75.75 0 0 0 .992 0 26.547 26.547 0 0 1 5.93-3.95.75.75 0 0 0 .42-.739 41.053 41.053 0 0 0-.39-3.114 29.925 29.925 0 0 0-5.199 2.801 2.25 2.25 0 0 1-2.514 0c-.41-.275-.826-.541-1.25-.797a6.985 6.985 0 0 1-1.084 3.45 26.503 26.503 0 0 0-1.281-.78A5.487 5.487 0 0 0 6 12v-.54Z" clipRule="evenodd" />
+            </svg>
+
+        }
+    ]
     const screens: ScreenProps[] = [
         ...[context.data?.suggestedScopeExperienceSelector? {
             id: scopeSelectionScreenId,
@@ -2010,9 +2054,13 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
             },
             icon: iconFromSelectedFilter,
             contentWidth: () => fieldsContentWidth,
+            tabs: configureScreenContentTabs,
             content: configureScreenContent,
             showBottomNavigation: () => canShowBottomNavigation() && hasImplementation(getSelectedFilterMeta()),
-            primaryBottom: () => {
+            primaryBottom: ({ selectedTab }) => {
+                if (selectedTab === 'examples') {
+                    return
+                }
                 const hasQuantityFilter = filters.find(filter => filter.type === QuantityMeta.id)
                 let canNavigateFurther: boolean
                 if (componentType !== 'filters') {
@@ -2067,26 +2115,30 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 return supportsQuantity;
             },
             title() {
-                if (suggestedScope === 'bogo') {
-                    return __('How many items must the customer buy?');
-                }
+                const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
+                const title = suggestedScopeMeta?.screens?.quantity?.title || <TextPreSuFixed direction={'prefix'} primary={__('Select a Quantity')} secondary={`${__('Optional')}:`} />
 
-                return <TextPreSuFixed direction={'prefix'} primary={__('Select a Quantity')} secondary={`${__('Optional')}:`} />;
+                return title
             },
             description() {
-                return QuantityMeta?.description?.({suggestedScope: suggestedScope || ''})
+
+                const suggestedScopeMeta = getSuggestedScopeById(suggestedScope)
+                const description = suggestedScopeMeta?.screens?.quantity?.description
+
+                return description
             },
             contentWidth: () => fieldsContentWidth,
             content: ({width}) => {
                 const addQuantityFilter = () => addComponentByMeta(QuantityMeta, false);
                 let selectedQuantityFilter = filters.find(({type}) => type === QuantityMeta.id);
+                const mustHaveQuantity = !!getSuggestedScopeById(suggestedScope)?.screens?.quantity?.mustHaveQuantity
 
-                if (suggestedScope === 'bogo' && !selectedQuantityFilter) {
+                if (mustHaveQuantity && !selectedQuantityFilter) {
                     // auto select the quantity filter because its required for bogo's
                     addQuantityFilter()
                 }
 
-                const canShowOptionalTabs = suggestedScope !== 'bogo'
+                const canShowOptionalTabs = !mustHaveQuantity
 
                 return <ContentWithSidebars width={width!}>
                     <div className="space-y-2 w-full">
@@ -2287,6 +2339,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                     }
                 }
             },
+            tabs: configureScreenContentTabs,
             icon: iconFromSelectedFilter,
             content: configureScreenContent,
             contentWidth: () => fieldsContentWidth,
@@ -2303,7 +2356,10 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 return filters.length > 1 ? startOverScreen : null
             },
             showBottomNavigation: canShowBottomNavigation,
-            primaryBottom: () => {
+            primaryBottom: ({selectedTab}) => {
+                if (selectedTab === 'examples') {
+                    return
+                }
                 // here lets render a gray disabled button if there are issues with the compat of the filters
                 const allSelectedFiltersMeta = filters.map((filter) => getComponentMetaFromType(filter.type))
                 for (let filterMeta of allSelectedFiltersMeta) {

@@ -140,7 +140,7 @@ Class Products extends Filter implements PreloadableData
         return new ItemsSet($itemsSet->getItems()->filter(function(CartItem $cartItem) : bool {
             if ($cartItem->getProduct()->get_type() === 'variation') {
                 (bool) $productWasFound = (bool) $this->getProductIdsData()->find(function(array $idData) use ($cartItem) /*: ?int*/ {
-                    $parentId = $cartItem->getProduct()->get_parent_id($context = 'edit');
+                    $parentId = $cartItem->getProduct()->get_parent_id();
 
                     if ($this->options->mode->is('short')) {
                         return $idData['id'] === $parentId || $cartItem->getProduct()->get_id() === $idData['id'] ;

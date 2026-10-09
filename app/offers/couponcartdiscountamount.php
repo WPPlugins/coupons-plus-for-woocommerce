@@ -92,7 +92,7 @@ Class CouponCartDiscountAmount extends CouponDiscountAmount
 
     public function getDiscountedAmount(float $sumOfAllDiscounts, float $discountingAmount, /*array|null*/ $cartItemArray, bool $single, \WC_Coupon $coupon) /* : float*/
     {
-        (bool) $itsTheCouponWeWant = $coupon->get_code($context = 'edit') == $this->classicCoupon->get_code($context = 'edit');
+        (bool) $itsTheCouponWeWant = $coupon->get_code() == $this->classicCoupon->get_code();
 
         if ($itsTheCouponWeWant) {
             $lineSubtotal = $this->extractLineSubtotal($cartItemArray);

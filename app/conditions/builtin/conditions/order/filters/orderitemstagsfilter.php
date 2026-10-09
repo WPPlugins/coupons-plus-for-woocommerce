@@ -32,7 +32,7 @@ Class OrderItemsTagsFilter extends OrderItemsFilter
 
         return $this->items->filter(function(WC_Order_Item_Product $orderItemProduct) use ($inclusionValueValidator) {
             $inclusionValueValidator->setValueToValidate(
-                $orderItemProduct->get_product()->get_tag_ids($context = 'edit')
+                $orderItemProduct->get_product()->get_tag_ids()
             );
 
             return $inclusionValueValidator->isValid();

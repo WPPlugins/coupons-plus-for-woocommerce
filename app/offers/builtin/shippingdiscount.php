@@ -62,7 +62,7 @@ Class ShippingDiscount extends Offer
 
     public function apply(ItemsSet $itemsSet): void
     {
-        if (in_array($this->coupon->get_code($context = 'edit'), static::$couponsWithThisOfferAlreadyApplied)) {
+        if (in_array($this->coupon->get_code(), static::$couponsWithThisOfferAlreadyApplied)) {
             return;
         }
         //
@@ -78,7 +78,7 @@ Class ShippingDiscount extends Offer
         add_filter('woocommerce_shipping_method_add_rate_args', [$this, 'getShippingWithDiscount']);
         add_action('woocommerce_after_calculate_totals', [$this, 'unregisterEvent']);
 
-        static::$couponsWithThisOfferAlreadyApplied[] = $this->coupon->get_code($context = 'edit');
+        static::$couponsWithThisOfferAlreadyApplied[] = $this->coupon->get_code();
     }
 
     public function getUpdatedShippingWithDiscount($rates)

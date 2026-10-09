@@ -3,7 +3,7 @@ import classNames from "classnames";
 import {EmulatedButton} from "../EmulatedButton";
 
 export type ButtonProps = {
-    onClick?: () => void;
+    onClick?: (event: React.MouseEvent) => void;
     preset?: 'blue' | 'gray' | 'gray-darker' | 'gray-lighter' | 'transparent' | 'white',
     size?: 'large' | 'medium' | 'small' | 'extra-small' | 'ultra-small',
     width?: 'wrap' | 'full-width'
@@ -12,7 +12,8 @@ export type ButtonProps = {
 
 export const Button: FC<ButtonProps & PropsWithChildren<HTMLButtonElement>> = ({ children, onClick, preset = 'gray', size = 'small', width = 'full-width', className, ...props }) => {
     return <EmulatedButton className={classNames('min-w-[max-content] border-[0x]  border-opacity-20 rounded-full  ---rounded-2 transition-all duration-200 focus:scale-[.98] active:scale-[.98] scale-100 flex items-center justify-center disabled:cursor-not-allowed', {
-        'w-full': width === 'full-width',
+        'w-full min-w-[max-content]': width === 'full-width',
+        '--w-[fit-content]': width === 'wrap',
         'px-6 py-2 text-2x font-normal h-10': size === 'large',
         'px-5 py-1 text-base font-normal h-9': size === 'medium',
         'px-4 h-9': size === 'small',

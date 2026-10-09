@@ -282,7 +282,7 @@ export const PrivacyPolicyWindowStateAtom = atom<boolean>(false)
 
 export const CustomPresetSourceAtom = atom<string>('')
 
-export const PermissionToLoadPresetsAtom = atom<boolean>(
+export const PermissionToLoadRemoteAtom = atom<boolean>(
     (window as any).CouponsPlus?.dashboardPreferences?.permissions?.connect || false
 )
 

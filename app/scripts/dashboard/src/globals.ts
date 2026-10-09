@@ -44,6 +44,8 @@ export const CouponsPlus: {
     environment: 'development' | 'production',
     urls: {
         store: string,
+        site: string,
+        rest: Record<string, Record<string, any>>
     },
     domains: {
         api: string

@@ -88,7 +88,7 @@ Class ProductVariationSearchAdminAjaxExtender extends EventHandler
             // Enhance the product data with more information
             $enhanced_products[$id] = [
                 'id' => $id,
-                'name' => $product->get_name('edit'), // replace the ugly name with the base product name
+                'name' => $product->get_name(), // replace the ugly name with the base product name
                 'price' => $product->get_price(),
                 'regular_price' => $product->get_regular_price(),
                 'sale_price' => $product->get_sale_price(),

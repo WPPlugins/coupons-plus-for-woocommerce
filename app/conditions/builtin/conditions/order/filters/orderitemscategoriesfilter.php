@@ -28,7 +28,7 @@ Class OrderItemsCategoriesFilter extends OrderItemsFilter
 
         return $this->items->filter(function(WC_Order_Item_Product $orderItemProduct) use ($inclusionValueValidator) {
             $inclusionValueValidator->setValueToValidate(
-                $orderItemProduct->get_product()->get_category_ids($context = 'edit')
+                $orderItemProduct->get_product()->get_category_ids()
             );
 
             return $inclusionValueValidator->isValid();

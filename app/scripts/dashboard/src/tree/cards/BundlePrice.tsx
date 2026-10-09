@@ -40,6 +40,7 @@ export const BundlePriceMeta: ComponentMeta = {
         </svg>
     }),
     usesFilteredItems: 'as-target',
+    supportsExamples: true,
     fieldsMap: [
         [
             new RowOptions({

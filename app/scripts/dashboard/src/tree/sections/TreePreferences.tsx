@@ -1,15 +1,14 @@
-import React, {FC} from "react";
-import {useAtomValue} from "jotai";
-import {PermissionToLoadPresetsAtom} from "../atoms";
-import {__, domains, urls} from "../../globals";
-import {updatePreference} from "./preferences/preferences";
-import {useIsMobile, useTreeDashboardAvailableDimensions} from "../hooks";
-import {Tabs} from "../fields/tabs";
+import React, { FC } from "react";
+import { useAtomValue } from "jotai";
+import { PermissionToLoadRemoteAtom } from "../atoms";
+import { __, domains } from "../../globals";
+import { updatePreference } from "./preferences/preferences";
+import { useIsMobile, useTreeDashboardAvailableDimensions } from "../hooks";
+import { Tabs } from "../fields/tabs";
 import classNames from "classnames";
-import {motion, AnimatePresence} from "framer-motion";
-import {Superballs} from 'ldrs/react';
+import { motion, AnimatePresence } from "framer-motion";
+import { Superballs } from 'ldrs/react';
 import 'ldrs/react/Superballs.css';
-import {EmulatedCrossBackground, SolidOverlayGradient} from "./EmulatedBackground";
 
 export type TreePreferencesProps = {
 }
@@ -17,7 +16,7 @@ export type TreePreferencesProps = {
 export const TreePreferences: FC<TreePreferencesProps> = ({}) => {
     const {leftOffset, rightOffset, edgeOffset} = useTreeDashboardAvailableDimensions()
     const isMobile = useIsMobile()
-    const connectPermissionEnabled = useAtomValue(PermissionToLoadPresetsAtom)
+    const connectPermissionEnabled = useAtomValue(PermissionToLoadRemoteAtom)
     const [preferenceLoading, setPreferenceLoading] = React.useState<boolean>(false);
 
     // Mobile-friendly padding values

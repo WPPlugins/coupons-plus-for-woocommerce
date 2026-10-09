@@ -9,6 +9,7 @@ import { useIntersection } from 'react-use'
 import { useAtomValue } from "jotai";
 import { DrawerIsOpeningAtom } from "./tree/atoms";
 import { IsScrollingDetectedByRenderedHeightContext } from "./ScrollDetection";
+import { SmoothHeight } from "./tree/cards/SmoothHeight";
 export type ButtonMeta = {
     label: string,
     onClick?: () => void,
@@ -53,12 +54,16 @@ export const BottomButtons: FC<BottomButtonsProps> = ({
         spyRef.current = node
         bumpSpyAttached(v => v + 1) // force a render *after* ref.current is committed
     }, []) */
+    const bottomInset = height ? Math.max(0, height - 24) : 0;
+
     const intersection = useIntersection(spyRef, {
-        rootMargin: `0px 0px -${height ? height - 24 : 0}px 0px`,
-    })
+        rootMargin: `0px 0px -${bottomInset}px 0px`,
+    });
 
     const spyInView = intersection ? intersection?.isIntersecting : true
     const containerOverflows = useContext(IsScrollingDetectedByRenderedHeightContext)
+    const primaryButtonNowShown = !isValidElement(primaryButton) && !primaryButton
+
     return <>
         {true/* !screenIsTransitioning */ && <div ref={spyRef/* setSpyRef */}></div>}
         <div
@@ -70,7 +75,7 @@ export const BottomButtons: FC<BottomButtonsProps> = ({
                 }
             )}
         >
-            {<ProgressiveBlur isTransitioning={screenIsTransitioning} drawerIsOpening={drawerIsAnimating} heightClass="h-25" show={!spyInView} />}
+            {<ProgressiveBlur isTransitioning={screenIsTransitioning} drawerIsOpening={drawerIsAnimating} heightClass={primaryButtonNowShown ? "h-16" : "h-25"} show={!spyInView} />}
             {!spyInView && !drawerIsAnimating && <div className="z-[1000] absolute left-1/2 -translate-x-1/2 -top-7">
                 <div className="bg-gray-150 text-gray-350 border-gray-200/30 border-px min-w-7 max-w-7 min-h-7 max-h-7 flex items-center justify-center rounded-full">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-4 max-w-4 min-h-4 max-h-4">
@@ -83,48 +88,52 @@ export const BottomButtons: FC<BottomButtonsProps> = ({
                 </svg>}
             </div>
             }
-            <div className="relative z-10 flex flex-col-reverse items-center gap-2 w-full">
-                {/* secondary */}
-                {secondaryButton && (
-                    <div className="flex flex-col gap-1 items-center w-full">
-                        {isValidElement(secondaryButton) ? (
-                            secondaryButton
-                        ) : (
-                            <Button
-                                preset={"gray"}
-                                size={"large"}
-                                onClick={() => secondaryButton.onClick?.()}
-                            >
+            <SmoothHeight>
+                <div className="relative z-10 flex flex-col-reverse items-center gap-2 w-full">
+                    {/* secondary */}
+                    {secondaryButton && (
+                        <div className="flex flex-col gap-1 items-center w-full">
+                            {isValidElement(secondaryButton) ? (
+                                secondaryButton
+                            ) : (
+                                <Button
+                                    preset={"gray"}
+                                    size={"large"}
+                                    onClick={() => secondaryButton.onClick?.()}
+                                >
                                     {secondaryButton.label}
-                            </Button>
-                        )}
-                        <p className="text-smaller-1 text-gray-350">
-                            {__(
-                                "Select more specific products by combining this with another filter"
+                                </Button>
                             )}
-                        </p>
-                    </div>
-                )}
-                {/* primary */}
-                {isValidElement(primaryButton) ? (
-                    primaryButton
-                ) : (
-                    <Button
-                        preset="blue"
-                        size="medium"
-                        className="w-full"
-                        onClick={() => {
-                            if (buttons && primaryButton?.onClick) {
-                                primaryButton.onClick();
-                            } else if (!isLast) {
-                                next();
-                            }
-                        }}
-                    >
-                        {buttons ? primaryButton?.label : isLast ? __("Apply") : __("Next")}
-                    </Button>
-                )}
-            </div>
+                            <p className="text-smaller-1 text-gray-350">
+                                {__(
+                                    "Select more specific products by combining this with another filter"
+                                )}
+                            </p>
+                        </div>
+                    )}
+                    {/* primary */}
+                    {isValidElement(primaryButton) ? (
+                        primaryButton
+                    ) : (primaryButton &&
+                        <Button
+                            preset="blue"
+                            size="medium"
+                            className={classNames('w-full', {
+                                'h-0 overflow-hidden !p-0': !primaryButton
+                            })}
+                            onClick={() => {
+                                if (buttons && primaryButton?.onClick) {
+                                    primaryButton.onClick();
+                                } else if (!isLast) {
+                                    next();
+                                }
+                            }}
+                        >
+                            {buttons ? primaryButton?.label : isLast ? __("Apply") : __("Next")}
+                        </Button>
+                    )}
+                </div>
+            </SmoothHeight>
         </div>
     </>;
 };
@@ -157,8 +166,6 @@ function ProgressiveBlur({
                     {
                         'opacity-100': show,
                         'opacity-0': !show,
-                        'bg-gray-100': showSolidFallback,
-                        'bg-gray-100/0': !showSolidFallback,
                     }
                 )}
                 style={
@@ -173,6 +180,17 @@ function ProgressiveBlur({
                         }
                         : {}
                 }
+            />
+
+            {/* Gradient Fallback Layer */}
+            <div
+                className={classNames(
+                    "absolute inset-0 bg-gradient-to-t from-gray-100 to-transparent transition-opacity duration-500",
+                    {
+                        'opacity-100': show && showSolidFallback,
+                        'opacity-0': !show || !showSolidFallback,
+                    }
+                )}
             />
 
             {/* Gradient Overlay Layer */}

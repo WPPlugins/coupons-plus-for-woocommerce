@@ -241,6 +241,7 @@ export type ComponentMeta<Options extends object = any> = {
     titlePrefix?: ReactNode,
     action?: (componentData: ComponentRuntimeData<Options>[]) => ComponentAction,
     isExclude?: (componentData: ComponentRuntimeData<Options>) => boolean
+    supportsExamples?: boolean
     category?: string,
     supportsTiers?: boolean, // whether this component can be used inside a tier or not. Default is false
     tierType?: TierType,
@@ -254,7 +255,7 @@ export type ComponentMeta<Options extends object = any> = {
     export?: (cardData: any, exportTarget: ExportImportTarget) => any, // used when exporting the rules to a specific format (eg: coupon conditions to woocommerce format)
     priority?: number, //10 based, default is 50,
     usesFilteredItems?: 'as-conditional' | 'as-target',
-    pointsAfterListItem?: ReactNode[]
+    pointsAfterListItem?: ReactNode[], 
 }
 
 export const getComponentMeta = (type: ComponentType, id: string): ComponentMeta | undefined => {

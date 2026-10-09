@@ -1,7 +1,7 @@
-import React, { createContext, FC, ReactNode, useContext, useRef } from "react";
-import { useNavigationActions, useOnHeight, UseOnHeightCallback } from "./tree/hooks";
+import React, { createContext, FC, ReactNode } from "react";
+import { useOnHeight, UseOnHeightCallback } from "./tree/hooks";
 import { __ } from "./globals";
-import { PopupWindowProps, ScreenNavigation, ScreenProps } from "./PopupWindow";
+import { PopupWindowProps, ScreenNavigation, ScreenProps, type onScreenContentTabChange, type ScreenContentTab } from "./PopupWindow";
 import { render } from "./helpers";
 import classNames from "classnames";
 import { EmulatedButton } from "./tree/EmulatedButton";
@@ -12,7 +12,6 @@ import { Color, ColorWithCustomTint, resolveTint } from "./tree/Color";
 import { colors } from "./tree/Colors";
 import { useIsPresent } from "motion/react";
 import { type ComponentType } from "./tree/ComponentsMeta";
-import { getComponentParentTypeLabelSingular } from "./tree/components";
 import { SmoothHeight } from "./tree/cards/SmoothHeight";
 import { useAtomValue } from "jotai";
 import { DrawerIsOpeningAtom } from "./tree/atoms";
@@ -24,6 +23,9 @@ export type PopupWindowHeaderProps = Omit<ScreenNavigation, 'screenId'> & {
     title: ScreenProps['title'],
     bellowTitle?: ReactNode,
     description?: ScreenProps['description'],
+    tabs?: ScreenContentTab[],
+    selectedTab?: ScreenContentTab['id'],
+    onSelectedTab?: onScreenContentTabChange,
     onHeight?: UseOnHeightCallback,
     popupId: string,
     screenIsTransitioning: boolean
@@ -77,6 +79,9 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
     bellowTitle,
     icon,
     description,
+    tabs,
+    selectedTab,
+    onSelectedTab,
     onHeight,
     screenIsTransitioning,
     onClose,
@@ -109,7 +114,6 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
     const resolvedDescription = typeof description === 'function' ? description() : description
     const normalizedDescription = formatText(getTextFromNode(resolvedDescription).replace(/[ \t]+/g, ' ').trim())
 
-    const selectedTab = 'config'
 
     return <header ref={ref} className="w-full flex flex-col gap-4 items-center --mb-3">
         <div className="w-full space-y-1 --bg-purple-tint-10 --bg-opacity-40 --border-px --border-purple-tint-10 --bg-gray-150 --bg-opacity-50 rounded-t-1 --mt-3 -mx-20-- --w-[calc(100%+56px)] --px-6 --px-2 --border-b-px border-gray-150">
@@ -138,7 +142,10 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                     </EmulatedButton>
                 </div>
             </div>}
-            {(renderedTitle || resolvedDescription) && <div className={"flex flex-col gap-6 --bg-gray-150 bg-opacity-50 rounded-2 --px-7 pb-5 --pt-3 -mx-5-- "}>
+            {(renderedTitle || resolvedDescription) && <div className={classNames("flex flex-col gap-6 --bg-gray-150 bg-opacity-50 rounded-2 --px-7 --pt-3 -mx-5-- ", {
+                'pb-5': !tabs?.length,
+                'pb-3': tabs?.length,
+            })}>
                 {true &&
                     <Tippy
                         zIndex={10_001} // overlay has 10k
@@ -211,7 +218,10 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                             </>
                         )}
                     >
-                        <div className="flex flex-col items-start gap-4 text-start">
+                        <div className={classNames('flex flex-col items-start text-start', {
+                            'gap-4': icon,
+                            'gap-2': !icon
+                        })}>
                             <div className="space-y-3">
                                 {false && <p className="text-base text-gray-800/30">Configure offer</p>}
                                 <div className="relative flex flex-row items-center gap-3 w-full">
@@ -234,7 +244,7 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                                         <h2 className={classNames('--max-w-100 text-4x font-normal leading-5 --text-gray-900', resolveTint(themeColor, 'popupwindow.title', 'text-gray-800', 'get', 'text.dark.primary'))} style={{ textWrap: 'auto' }}>
                                             {renderedTitle}
                                         </h2>
-                                        {bellowTitle && <span className="text-smaller-1 text-gray-900/40 font-normal leading-2">
+                                        {bellowTitle && <span className="text-smaller-1 text-gray-800/30 font-normal leading-2">
                                             {bellowTitle}
                                         </span>}
                                     </div>
@@ -247,7 +257,7 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                                         lines={2}
                                         more={__('More')}
                                         less={__('Less')}
-                                        className="--w-120 block text-base text-gray-800/50 leading-[18px] text-left --leading-[20px] whitespace-pre-line"
+                                        className="--w-120 block text-base text-gray-800/40 leading-[18px] text-left --leading-[20px] whitespace-pre-line"
                                         anchorClass={classNames("ml-1 inline cursor-pointer font-regular", resolveTint(themeColor, 'popupwindow.link', 'text-purple-normal', 'get', 'text.dark.primary'))}
                                     >
                                         {normalizedDescription}
@@ -262,22 +272,18 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                     </Tippy>
 
                 }
-                {false && <div className="flex items-center justify-start gap-2">
-                    {[{
-                        id: 'config',
-                        label: 'Configuration',
-                    }, {
-                        id: 'examples',
-                        label: 'Examples',
-                    },].map((tab) => (
+                {tabs?.length && <div className="flex items-center justify-start gap-1 --border-b-px --pb-1 border-gray-400/10 --p-[2px] rounded-full --bg-gray-300/10 w-[fit-content]">
+                    {tabs.map((tab) => (
                         <button
                             key={tab.id}
-                            className={classNames('relative rounded-full px-2 h-6  border-transparent flex items-center text-smaller-1 font-medium after:block after:h-[2px] after:w-full after:absolute after:-bottom-4 after:-left-0', {
-                                'bg-purple-tint-10 after:bg-purple-tint-60 text-purple-tint-80': selectedTab === tab.id,
-                                'text-gray-400': selectedTab !== tab.id,
+                            className={classNames('relative rounded-full px-4 h-6  border-transparent flex items-center gap-1 text-smaller-1 font-medium --after:block --after:h-[2px] after:w-full after:absolute after:bottom-[-9px] after:-left-0', {
+                                //[`${request(themeColor).background(10)} ${request(themeColor).text(90)} bg-opacity-40`]: selectedTab === tab.id,
+                                [`text-gray-800/50 --bg-white bg-gray-300/10 after:bg-gray-200`]: selectedTab === tab.id,
+                                'text-gray-800/30': selectedTab !== tab.id,
                             })}
-                            onClick={() => setSelectedTab(tab.id)}
+                            onClick={onSelectedTab?.bind(this, tab.id)}
                         >
+                            {tab.icon}
                             {tab.label}
                         </button>))}
                 </div>

@@ -22,13 +22,14 @@ export interface ScreenProps {
     bellowTitle?: () => ReactNode
     icon?: () => ReactNode;
     description?: string | ReactNode | (() => ReactNode);
+    tabs?: () => ScreenContentTab[];
     content: PopupWindowContentProps['content'];
     contentWidth?: () => number;
     fullHeight?: boolean;
     sidebar?: () => { width: number, content: ReactNode };
     showBottomNavigation?: boolean | (() => boolean);
     //When going back to THIS screen
-    primaryBottom?: () => NonNullable<BottomButtonsProps['buttons']>[number];
+    primaryBottom?: (state: { selectedTab?: string }) => NonNullable<BottomButtonsProps['buttons']>[number];
     secondaryBottom?: () => NonNullable<BottomButtonsProps['buttons']>[number] | undefined;
     onBackToThisScreen?: () => void;
     backTo?: () => null | {
@@ -39,6 +40,14 @@ export interface ScreenProps {
     /** @deprecated disableScreenTransition was for old and buggy implementation that no longer applied **/
     disableScreenTransition?: boolean,
 }
+
+export type ScreenContentTab = {
+    id: string,
+    label: string,
+    icon?: ReactNode
+}
+
+export type onScreenContentTabChange = (newTab: ScreenContentTab['id']) => void
 
 export type ScreenNavigation = {
     screenId: number,
@@ -383,6 +392,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
         title,
         description,
         icon,
+        tabs,
         content,
         sidebar,
         showBottomNavigation = true,
@@ -449,6 +459,12 @@ export const PopupWindow: FC<PopupWindowProps> = ({
     const drawerBoxShadow = isDrawerOpen ? '0 14px 220px rgba(0, 0, 0, 0.08)' : '0 10px 140px rgba(0, 0, 0, 0.07)'
     const { screenRef, measuredHeight } = useActiveScreenHeight(renderedScreen?.id);
     const [settledScreenId, setSettledScreenId] = useState(renderedScreen?.id);
+    const [
+        selectedTab, // [NOTE]: do not use directly! use currentTab instead
+        onSelectedTab
+    ] = useState<ScreenContentTab['id'] | undefined>()
+
+    const currentTab = selectedTab ?? tabs?.()?.[0]?.id
 
     const isScreenTransitioning_ = renderedScreen?.id !== settledScreenId;
 
@@ -634,11 +650,14 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                                                 title={title}
                                                 bellowTitle={renderedScreen?.bellowTitle?.()}
                                                 description={description}
+                                                    selectedTab={currentTab}
+                                                    onSelectedTab={onSelectedTab}
                                                 icon={icon?.()}
                                                 screensLength={screensArray.length}
                                                 onClose={() => closeWithAnimation('fail')}
                                                 canGoBack={canGoBack}
                                                 backLabel={customBackLabel}
+                                                    tabs={tabs?.()}
                                                 onBack={(fromScreenId, toScreenId) => {
                                                     /*
                                                                         const targetScreen = screensArray.find(screen => screen.id === toScreenId) || {}
@@ -664,6 +683,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                                                     content={content}
                                                     width={renderedMainContentWidth - containerHorizontalPadding/* contentWidth && contentWidth() */}
                                                     screenId={renderedScreen?.id}
+                                                        selectedTab={currentTab}
                                                     setCurrentScreenId={navigateToScreen}
                                                     onClose={closeWithAnimation}
                                                 />
@@ -671,7 +691,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                                             {canShowBottomNavigation &&
                                                 <BottomButtons currentScreenId={renderedScreen?.id}
                                                     setCurrentScreenId={navigateToScreen}
-                                                    buttons={!primaryBottom ? undefined : [primaryBottom?.(), secondaryBottom?.()].filter(Boolean) as ButtonMeta[]}
+                                                    buttons={!primaryBottom ? undefined : [primaryBottom?.({ selectedTab }), secondaryBottom?.()].filter(Boolean) as ButtonMeta[]}
                                                     popupId={id}
                                                     screensLength={screensArray.length} onHeight={(height) => {
                                                         if (footerHeight === height) return
@@ -701,7 +721,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                                             nodeRef={sidebarContentNodeRef}
                                         >
                                             {() => (
-                                                <div ref={sidebarContentNodeRef} className="h-full">
+                                                    <div ref={sidebarContentNodeRef} className="h-full">
                                                     {sidebarContent}
                                                 </div>
                                             )}

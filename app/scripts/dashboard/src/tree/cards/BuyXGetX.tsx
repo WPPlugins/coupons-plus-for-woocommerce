@@ -15,6 +15,7 @@ import {RepeatingLabel} from "./Recusrive";
 import {RowOptions} from "./Fields/RowOptions";
 import {getBOGOOfferNumberInputProps} from "../fields/NumberFieldUtils";
 import { InlineWarning } from "./InlineWarning";
+import { AutoAddedListItem } from "./AutoAddedListItem";
 
 export type qtyType = 'simple' | 'advanced'
 export type Qty = {
@@ -175,7 +176,7 @@ export const BuyXGetXRenderer: CardRenderer = {
                     <div className="--flex --items-center space-y-1">
                         <div className={'flex space-x-1 text-3x  text-white'}>
                             <div className={'text-opacity-60 text-white'}>{__('Get')}</div>
-                            {options.quantityType === 'fixed' ? <div className={'font-semibold'}>{quantity}</div> : <div className={'font-semibold'}>{__('x2')}</div>}
+                            {options.quantityType === 'fixed' ? <div className={'font-semibold'}>+{quantity}</div> : <div className={'font-semibold'}>{__('x2')}</div>}
                         </div>
                         {false && <span className={'opacity-60 px-1'}>-</span>}
                         {false && <CardItemSecondaryValue color={{
@@ -198,8 +199,8 @@ export const BuyXGetXRenderer: CardRenderer = {
 
     }),
     OutsideComputedValue: usingOfferOptions<BuyXGetXOptions>(({quantityType, quantity, discount, missingItemsInCart, __BASE__: {isRecursive}}, {color,}) => {
-        return <ul className={`max-w-[140px] text-smaller-1 leading-3 text-gray-600
-         px-2 py-1`}>
+        return <ul className={`max-w-[140px] text-smaller-1 leading-3 text-gray-600/80
+         px-2 py-1 space-y-1`}>
             {quantityType === 'fixed' && <ListItem>
                 {(quantity === 1 ? __('* extra item of the same product type') : __('* extra items of the same product type')).replace('*', quantity)}
                 <span className="opacity-60 bg-white">{__(' (Cheapest)')}</span>
@@ -207,9 +208,8 @@ export const BuyXGetXRenderer: CardRenderer = {
             {quantityType === 'duplicate' && <ListItem>
                 {__('Matches quantity of eligible items.')}
             </ListItem>}
-            <ListItem>
-                {missingItemsInCart.mode === 'auto-add' || quantityType === 'duplicate'? __('Automatically added') : __('Manually added')}
-            </ListItem>
+            <AutoAddedListItem autoAdded={missingItemsInCart.mode === 'auto-add' || quantityType === 'duplicate'} />
+
             {isRecursive && <RepeatingLabel /> }
         </ul>
     }),

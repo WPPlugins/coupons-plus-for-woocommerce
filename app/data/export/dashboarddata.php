@@ -64,6 +64,7 @@ Class DashboardData
                 'api' => wp_parse_url(Env::envData()['urls']['api'])['host'], # this is not meant to be used directly but from within a wp rest api endpoint. It's only here for requesting permissions to the user in the ui.
             ],
             'urls' => [
+                'site' => esc_url(get_option('siteurl')),
                 'store' => esc_url(get_permalink( wc_get_page_id( 'shop' ) )),
                 'adminAPI' => esc_url(admin_url('admin-post.php')),
                 'adminAJAX' => esc_url(admin_url('admin-ajax.php')),
@@ -85,6 +86,10 @@ Class DashboardData
                     'presets' => [
                         'steps' => rest_url( '/coupons-plus/v1/presets/steps' ),
                         'byId' => rest_url( '/coupons-plus/v1/presets/' ),
+                    ],
+                    'docs' => [
+                        'examples' => rest_url( '/coupons-plus/v1/docs/$1/examples' ),
+                        'examples_images' => Env::envData()['urls']['api']."/docs/:type/examples/:image"
                     ],
                 ],
                 'storage' => esc_url(Env::directoryURI().'storage'),

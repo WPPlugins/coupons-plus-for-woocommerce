@@ -120,7 +120,7 @@ class DiscountState
         /** @var CouponItemDiscountAmount $discount */
         foreach ($this->discounts->asArray() as $discount) {
             $discountsData[$discount->getCartItemKey()] = [
-                'coupon_code' => $discount->getClassicCoupon()->get_code($context = 'edit'),
+                'coupon_code' => $discount->getClassicCoupon()->get_code(),
                 'amount' => $discount->getSumOfDiscountsForThisCartItem(),
                 /*'quantity' => $discount->getNumberOfItemsAppliedTo(), // seems unreliable right now*/
             ];
@@ -182,7 +182,7 @@ class DiscountState
         $discountsData = $WCSession->get(static::getSessionDiscountKey(), []);
 
         foreach ($discountsData as $cartItemKey => $data) {
-            if ($data['coupon_code'] === $coupon->get_code($context = 'edit')) {
+            if ($data['coupon_code'] === $coupon->get_code()) {
                 unset($discountsData[$cartItemKey]);
             }
         }

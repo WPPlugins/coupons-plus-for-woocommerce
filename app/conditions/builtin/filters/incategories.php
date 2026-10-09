@@ -145,11 +145,13 @@ Class InCategories extends Filter implements PreloadableData
                     'extraLabels' => [
                         'allowed' => [
                             'placeholder' => __('Search categories to include...', 'coupons-plus-for-woocommerce'),
-                            'aboveList' => __('Will pick items in any of these categories:', 'coupons-plus-for-woocommerce')
+                            'aboveList' => __('Will pick items in any of these categories:', 'coupons-plus-for-woocommerce'),
+                            'empty' => __('Search to add eligible categories', 'coupons-plus-for-woocommerce')
                         ],
                         'forbidden' => [
                             'placeholder' => __('Search categories to exclude...', 'coupons-plus-for-woocommerce'),
-                            'aboveList' => __('Will pick items in any categories except these:', 'coupons-plus-for-woocommerce')
+                            'aboveList' => __('Will pick items in any categories except these:', 'coupons-plus-for-woocommerce'),
+                            'empty' => __('Search to add categories to exclude', 'coupons-plus-for-woocommerce')
                         ]
                     ],
                     'notes' => [
@@ -187,9 +189,14 @@ Class InCategories extends Filter implements PreloadableData
                 'meta' => [
                     'supportsExcludingSubset' => true,
                     'extraLabels' => [
+                        'excludeItems' => [
+                            'enable' => __('Add subcategories to exclude', 'coupons-plus-for-woocommerce'),
+                            'disable' => __('Disable excluding subcategories', 'coupons-plus-for-woocommerce')
+                        ],
                         'allowed' => [
                             'placeholder' => __('Search subcategories to exclude...', 'coupons-plus-for-woocommerce'),
-                            'aboveList' => __('Will exclude any of these subcategories:', 'coupons-plus-for-woocommerce')
+                            'aboveList' => __('Will exclude any of these subcategories:', 'coupons-plus-for-woocommerce'),
+                            'empty' => __('Add subcategories to exclude', 'coupons-plus-for-woocommerce')
                         ],
                     ]
                 ],

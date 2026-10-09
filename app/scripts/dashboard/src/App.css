@@ -1,7 +1,11 @@
- @tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Vaul (the drawer) adds this to the body on open which prevents wp-admin menu clicks so let's ignore it.*/
+body[style*="pointer-events: none"] {
+    pointer-events: auto !important;
+}
 @keyframes fadeIn {
     from {
         opacity: 0;

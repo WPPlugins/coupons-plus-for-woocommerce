@@ -156,7 +156,7 @@ Class CouponsManager
              */
 
             if (!$couponToAutoApply->isInvalid() || ($couponToAutoApply->canBeAutoApplied() && !$couponToAutoApply->hasConfigurationContent())) {
-                WC()->cart && WC()->cart->apply_coupon($couponToAutoApply->getClassic()->get_code($context = 'edit'));
+                WC()->cart && WC()->cart->apply_coupon($couponToAutoApply->getClassic()->get_code());
             }
         }
     }
@@ -211,7 +211,7 @@ Class CouponsManager
             })->filter(function(Coupon $coupon) : bool {
                 return $coupon->code()->isNotEmpty()
                     &&
-                    !array_key_exists($coupon->getClassic()->get_code($context = 'edit'), WC()->cart? WC()->cart->get_coupons() : []);
+                    !array_key_exists($coupon->getClassic()->get_code(), WC()->cart? WC()->cart->get_coupons() : []);
             })->filter(function(Coupon $coupon) : bool {
                 // do not auto-apply if its saved in the cart state as incompatible
                 return !IncompatibleCartItemState::hasForCoupon($coupon->getClassic());

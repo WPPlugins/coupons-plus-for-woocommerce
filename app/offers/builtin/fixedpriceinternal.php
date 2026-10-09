@@ -56,7 +56,7 @@ Class FixedPriceInternal extends Offer
         $itemsSet->getItems()->filter([$this, 'canApplyDiscountTo'])
             ->forEvery(function (CartItem $cartItem) {
                 (int) $quantity = $cartItem->getState('quantity');
-                (float) $individualPrice = $cartItem->getProduct()->get_price($context = 'edit');
+                (float) $individualPrice = $cartItem->getProduct()->get_price();
                 (float) $discountPerItem = $individualPrice - $this->options->amount;
 
                 if ($quantity) {
@@ -92,8 +92,8 @@ Class FixedPriceInternal extends Offer
             ],
         ]);
 
-        $equalsAmountValidator->setAmount($item->getProduct()->get_price('edit'));
-        $minAmountValidator->setAmount($item->getProduct()->get_price('edit'));
+        $equalsAmountValidator->setAmount($item->getProduct()->get_price());
+        $minAmountValidator->setAmount($item->getProduct()->get_price());
 
         // only those that cost more than the price per item
         return $minAmountValidator->isValid() && !$equalsAmountValidator->isValid();

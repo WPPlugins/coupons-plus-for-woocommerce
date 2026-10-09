@@ -183,12 +183,12 @@ Abstract Class CartItem implements Comparable
        
         return $this->getState()
                     ->except(['data'])
-                    ->set('productId', $this->getProduct()->get_id($context = 'edit'))
+                    ->set('productId', $this->getProduct()->get_id())
                     ->asArray() == $cartItem->getState()
                                             ->except(['data'])
                                             ->set('productId', $cartItem->getProduct()
                                                                         ->get_id(
-                                                                            $context = 'edit')
+                                                                            )
                                                                         )
                                             ->asArray();   
     }

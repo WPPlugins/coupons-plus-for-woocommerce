@@ -32,7 +32,7 @@ Class CouponOffersTracker
 
     public function track(Coupon $coupon, Offers $offers)
     {
-        $this->couponsWithAppliedOffers[] = $coupon->getClassic()->get_code($context = 'edit');
+        $this->couponsWithAppliedOffers[] = $coupon->getClassic()->get_code();
         $this->couponsWithAppliedOffers = array_unique($this->couponsWithAppliedOffers);
 
         $this->offerIds->concat($offers->getIds());
@@ -40,7 +40,7 @@ Class CouponOffersTracker
 
     public function haveBeenApplied(Coupon $coupon) : bool
     {
-        return in_array($coupon->getClassic()->get_code($context = 'edit'), $this->couponsWithAppliedOffers);  
+        return in_array($coupon->getClassic()->get_code(), $this->couponsWithAppliedOffers);
     }
 
     public function reset()

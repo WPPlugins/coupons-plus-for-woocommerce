@@ -153,7 +153,7 @@ Abstract Class Offer implements DashboardCard
     public function couponIsActive()
     {
         return in_array(
-            $this->coupon->get_code($context = 'edit'), 
+            $this->coupon->get_code(),
             $this->cart->get_applied_coupons()
         );
     }

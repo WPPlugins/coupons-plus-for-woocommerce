@@ -1,16 +1,16 @@
 import {getCardComponentData} from "../cards";
 import {CardRenderer, CardRendererContext} from "../CardRenderers";
-import {ComponentMeta} from "../ComponentsMeta";
-import {__, CouponsPlus} from "../../globals";
-import {useTreeNodeTestable} from "../TreeHooks";
+import { ComponentMeta } from "../ComponentsMeta";
+import { __, CouponsPlus } from "../../globals";
+import { useTreeNodeTestable } from "../TreeHooks";
 import {AmountValidatorOptions} from "./filterinterfaces";
-import {FieldType} from "../fields";
-import {usingTestableOptions} from "./CardHelpers";
-import {amountValidatorTierFields, equals, TierType} from "../tiers";
-import {number} from "motion";
+import { FieldType } from "../fields";
+import { usingTestableOptions } from "./CardHelpers";
+import { amountValidatorTierFields, equals, TierType } from "../tiers";
+import { number } from "motion";
 import classNames from "classnames";
-import {RowOptions} from "./Fields/RowOptions";
-import {NumberProps} from "../fields/Number";
+import { RowOptions } from "./Fields/RowOptions";
+import { NumberProps } from "../fields/Number";
 import React from "react";
 import { findFilter } from "../testables";
 
@@ -32,11 +32,6 @@ export const QuantityMeta: ComponentMeta = {
     tierType: TierType.Numeric,
     configurable: context => context !== 'tier-base',
     supportsCustomTitleForSuggestedScopes: (suggestedScope) => true,
-    description: ({suggestedScope}) => {
-        if (suggestedScope === 'bogo') {
-            return __('These are the number of items the customer must buy for the bogo offer to apply.');
-        }
-    },
     icon({className}) {
         return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
             <path
@@ -74,25 +69,25 @@ export const QuantityMeta: ComponentMeta = {
             }
         ]
     ],
-    fieldsNotes: ({options}, scope) => [
+    fieldsNotes: ({ options }, scope) => [
         scope.startsWith('tier') && __('Tier: The cheapest items will be selected from the filtered items.')
     ].filter(note => !!note),
 }
 export const QuantityRenderer: CardRenderer<QuantityOptions> = {
     type,
-    icon({className}) {
+    icon({ className }) {
         return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
             <path
-                d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z"/>
+                d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" />
             <path
-                d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z"/>
+                d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
             <path
-                d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z"/>
+                d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
         </svg>
     },
     prefix: false,
     example: scope => scope === 'tier-base' ? __('2 -> 10% OFF, 3 -> 13% OFF, etc.') : __('Buy 1, Get 1 Free, 10% off Max. 5 items, etc.'),
-    AboveComputedValue: usingTestableOptions<QuantityOptions>(({quantity: {type} = {}} = {}, {context}) => {
+    AboveComputedValue: usingTestableOptions<QuantityOptions>(({ quantity: { type } = {} } = {}, { context }) => {
         if ((['tier-base', 'tier-subchild'] as CardRendererContext[]).includes(context)) {
             return false
         }

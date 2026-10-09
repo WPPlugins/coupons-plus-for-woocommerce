@@ -14,6 +14,7 @@ use CouponsPlusDependencies\Symfony\Component\Config\Resource\FileResource;
 use CouponsPlusDependencies\Symfony\Component\Config\Util\XmlUtils;
 use CouponsPlusDependencies\Symfony\Component\Translation\Exception\InvalidResourceException;
 use CouponsPlusDependencies\Symfony\Component\Translation\Exception\NotFoundResourceException;
+use CouponsPlusDependencies\Symfony\Component\Translation\Exception\RuntimeException;
 use CouponsPlusDependencies\Symfony\Component\Translation\MessageCatalogue;
 /**
  * QtFileLoader loads translations from QT Translations XML files.
@@ -25,8 +26,11 @@ class QtFileLoader implements LoaderInterface
     /**
      * {@inheritdoc}
      */
-    public function load($resource, $locale, $domain = 'messages')
+    public function load($resource, string $locale, string $domain = 'messages')
     {
+        if (!class_exists(XmlUtils::class)) {
+            throw new RuntimeException('Loading translations from the QT format requires the Symfony Config component.');
+        }
         if (!stream_is_local($resource)) {
             throw new InvalidResourceException(sprintf('This is not a local file "%s".', $resource));
         }

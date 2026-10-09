@@ -111,7 +111,7 @@ Abstract Class CouponDiscountAmount
 
     protected function isOurCoupon(WC_Coupon $coupon): bool
     {
-        return $this->coupon->getClassic()->get_code('edit') === $coupon->get_code('edit');
+        return $this->coupon->getClassic()->get_code() === $coupon->get_code();
     }
 
 }

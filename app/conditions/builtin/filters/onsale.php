@@ -47,7 +47,7 @@ Class OnSale extends Filter
     public function filterSet(ItemsSet $itemsSet) : ItemsSet
     {
         return new ItemsSet($itemsSet->getItems()->filter(function(CartItem $cartItem) : bool {
-            (bool) $isOnSale = $cartItem->getProduct()->is_on_sale($context = 'edit');
+            (bool) $isOnSale = $cartItem->getProduct()->is_on_sale();
 
             if ($this->options->type->is('include')) {
                 return $isOnSale;
