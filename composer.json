@@ -68,8 +68,12 @@
       "cd tools/phpunit && composer install",
       "bin/install-wp-tests.sh coupons_plus_test root '' 127.0.0.1 latest false"
     ],
+    "pre-test": [
+      "chmod +x tests/setup-ci.sh && ./tests/setup-ci.sh",
+      "@pre-build"
+    ],
     "test": "@php -d xdebug.start_with_request=yes tools/phpunit/vendor/bin/phpunit --stop-on-error --stop-on-failure",
-    "test.ci": "@php tools/phpunit/vendor/bin/phpunit --stop-on-error --stop-on-failure",
+    "test:ci": "@php tools/phpunit/vendor/bin/phpunit",
     "dash": "cd app/scripts/dashboard && npm",
     "start": "cd app/scripts/dashboard && npm run dev",
     "start-env": "wp-env start --update",

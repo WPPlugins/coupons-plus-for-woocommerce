@@ -8,13 +8,13 @@ import input from "../../fields/Input";
 import {renderCurrencyValue} from "./helpers";
 
 export type NumberInputProps = {
-    id?: string, // this needs to be unique if you have several instances at once, for focusing the input on change
-    numberId: string, // this may be repeated from a group
-    fieldType: NumberFieldType, // even this, but this is enough for single ranges (no extra instances)
-    value: number,
-    onChange: (value: number) => void,
+    id?: string,
+    numberId: string,
+    fieldType: NumberFieldType,
+    value: number | string,
+    onChange: (value: any) => void,
     type?: 'currency' | 'percentage' | 'free' | 'custom',
-    customRenderer?: ReactNode, // for 'custom' === type (unexpected yoda)
+    customRenderer?: ReactNode,
     labels?: {
         inputRightOutside: string | ReactNode;
         inputLeftOutside: string | ReactNode;
@@ -38,7 +38,15 @@ export type NumberInputProps = {
 type ButtonAction = 'increase' | 'decrease';
 
 function convert(value: string | number) {
-    return typeof value === 'string'? value.includes('.') ? parseFloat(value) : parseInt(value) : value
+    if (value === '' || value === null || typeof value === 'undefined') {
+        return '';
+    }
+    if (typeof value === 'string') {
+        // Strip leading zeros (e.g. "05" -> "5", "050" -> "50")
+        const clean = value.replace(/^0+(?=\d)/, '');
+        return clean.includes('.') ? parseFloat(clean) : parseInt(clean, 10);
+    }
+    return value;
 }
 
 export const NumberInput: FC<NumberInputProps> = ({
@@ -57,41 +65,18 @@ export const NumberInput: FC<NumberInputProps> = ({
     const [focused, setFocused] = useState<boolean>(false);
     const inputRef = useRef<HTMLInputElement | null>(null)
 
-
-    // @ts-ignore
-    useEffect(() => {
-        if (value == 0) {
-            return
-        }
-        if (!value) {
-            onChange(0)
-        }
-    }, [value])
-    const increaseOrDecrease = (action: ButtonAction) => () => onChange(action === 'increase' ? value + 1 : value - 1);
+    const increaseOrDecrease = (action: ButtonAction) => () => {
+        const current = typeof value === 'number' ? value : (parseFloat(value) || 0);
+        onChange(action === 'increase' ? current + 1 : current - 1);
+    };
 
     if (pressed !== null) {
         debounce(increaseOrDecrease(pressed), 80)()
     }
 
-    /**
-     * Because the re-rendering seems to be too slow (that's my guess)
-     * Everytime the user enters 2 or more digits at once, the input gets blurred and the second number never gets captured
-     * so let's focus this everytime the value changes so that the user may add several numbers at once (eg: type the number "20")
-     */
     useEffect(() => {
-        /**
-         * Unfortunately, due to re-renders we have to use this hack. otherwise, the range field would always focus the second input since
-         * for some reason this component is unmounting and mounting on every update.
-         * I know i should probably fox the root, but that could probably take DAYS which I don't have rn.
-         */
         if (lastChanged.fieldType === 'text') {
             return
-        }
-        if (false && typeof lastChanged.id !== 'undefined') {
-            // only there's an id, halt execution if its not this one
-            if (lastChanged.id !== id) {
-                return
-            }
         }
         if (lastChanged.numberId === numberId && lastChanged.fieldType === fieldType) {
             inputRef.current?.focus()
@@ -109,7 +94,7 @@ export const NumberInput: FC<NumberInputProps> = ({
         {labels?.beforeSymbol}
         {input?.top && <input.top/>}
         <div
-            className={classNames('flex flex-col items-center bg-white/[.40]  rounded-1 --border-gray-150 --border-[2px] text-5x text-gray-750 font-semibold', {
+            className={classNames('flex flex-col items-center bg-white/[.40] rounded-1 text-5x text-gray-750 font-semibold', {
                 [`py-2 px-4 ${fontSizes[size]}`]: size === 'normal',
                 [`py-0 px-1 ${fontSizes[size]}`]: size === 'small',
             })}>
@@ -121,17 +106,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                                              'min-w-4 min-h-4 max-w-4 max-h-4': size === 'normal',
                                              'min-w-[14px] min-h-[14px] max-w-[14px] max-h-[14px]': size === 'small',
                                          })}
-                                         onMouseDownCapture={() => {
-                                             // we need to overhaul it here.
-                                             // so first
-                                             /**
-                                              * 1 - add a settimeout listener, to only trigger this after about 150ms
-                                              * 2- then check if after that its still pressed, if so, start the autp-icnrease
-                                              * 3- if not, that means it was a simple clieck, so abandon it.
-                                              *
-                                              */
-                                             // lets ignore it for now as it is clashing with regular clicks
-                                             //setPressed('increase')
+                    onMouseDownCapture={() => {
                                              increaseOrDecrease('decrease')()
                                          }}
                                          onMouseUpCapture={() => setPressed(null)}>
@@ -146,28 +121,26 @@ export const NumberInput: FC<NumberInputProps> = ({
                         {type === 'custom' && customRenderer}
                         {!isCustomRender && <input key={numberId} ref={inputRef}
                                                    type="number"
+                            step="any"
                                                    className={classNames("px-0 h-8 !min-h-[auto] border-none text-gray-750 font-bold bg-transparent focus:border-transparent focus:shadow-none no-spin-button", {
                                                        [`${fontSizes[size]}`]: size === 'normal',
                                                        [`${fontSizes[size]}`]: size === 'small',
                                                    })}
-                                                   value={(value || 0)}
-                                                   onChange={({target: {value}}) => {
-                                                       onChange(convert(value))
+                            value={value ?? ''}
+                            onChange={({ target: { value: rawValue } }) => {
+                                onChange(convert(rawValue))
                                                    }}
                                                    onClick={() => {
                                                        inputRef.current?.select()
                                                    }}
-                                                   onFocus={({target}) => {
-                                                       const input = target as HTMLInputElement
-
-                                                       //input.select()
+                            onFocus={() => {
                                                        setFocused(true)
                                                    }}
-                                                   onBlur={({target}) => {
+                            onBlur={() => {
                                                        setFocused(false)
                                                    }}
                                                    style={{
-                                                       width: 16 * (value == 0 ? 1 : (`${value}`.trim().length || 1))
+                                                       width: 16 * (value === 0 || value === '0' || value === '' ? 1 : (`${value}`.trim().length || 1))
                                                    }}
                         />}
                     </>)}
@@ -180,17 +153,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                              'min-w-4 min-h-4 max-w-4 max-h-4': size === 'normal',
                              'min-w-[14px] min-h-[14px] max-w-[14px] max-h-[14px]': size === 'small',
                          })}
-                         onMouseDownCapture={() => {
-                             // we need to overhaul it here.
-                             // so first
-                             /**
-                              * 1 - add a settimeout listener, to only trigger this after about 150ms
-                              * 2- then check if after that its still pressed, if so, start the autp-icnrease
-                              * 3- if not, that means it was a simple clieck, so abandon it.
-                              *
-                              */
-                             // lets ignore it for now as it is clashing with regular clicks
-                             //setPressed('increase')
+                        onMouseDownCapture={() => {
                              increaseOrDecrease('increase')()
                          }}
                          onMouseUpCapture={() => setPressed(null)}>

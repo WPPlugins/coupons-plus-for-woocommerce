@@ -1177,7 +1177,7 @@ const ProductFiltersFlow = () => {
                 edgeTypes={edgeTypes}
                 onNodeClick={handleNodeClick}
                 onNodesChange={handleNodesChange}
-
+                zoomOnDoubleClick={false} // very annoying good riddance
                 nodesDraggable={false}
                 elementsSelectable={false} // Optional: prevents the blue selection outline
 

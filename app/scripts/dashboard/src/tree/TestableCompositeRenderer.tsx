@@ -5,7 +5,7 @@ import {NodeProps, Position} from '@xyflow/react';
 import {TestableCompositeData} from "./store";
 import {NodeWithAnchors} from "../NodeWithAnchors";
 import {motion} from 'motion/react';
-import {FC} from "react";
+import { FC, useState } from "react";
 import {TestableCompositeNode} from "./TestableCompositeNode";
 import {__} from "../globals";
 import {useTreeNodeTestable} from "./TreeHooks";
@@ -17,6 +17,7 @@ export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
     //const isARootNode: boolean = useParentId(id) === undefined
     //const {renderedNodeType, isDefaultAND} = renderedNodeData
     const testablecompositeNode = useTreeNodeTestable(id)
+    const [expanded, setExpanded] = useState(false)
 
     if (!testablecompositeNode) {
         console.error('TestableCompositeRenderer: testablecompositeNode not found', id)
@@ -26,8 +27,7 @@ export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
     const isDefaultAND = testablecompositeNode.getTestable().isDefault()
     const data = testablecompositeNode.getTestable().getData() as TestableCompositeData
     //const data = useNodeData(id) as TestableCompositeData
-//    const updateNodeInternals = useUpdateNodeInternals();
-
+    //    const updateNodeInternals = useUpdateNodeInternals();
     if (!data) {
         return null;
     }
@@ -37,7 +37,7 @@ export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
         conditionPalette: data.conditionColorPalette,
     })
 
-    const testableComposite = <TestableComposite id={id} color={color} isRoot={isARootNode} removable={true}/>;
+    const testableComposite = <TestableComposite id={id} color={color} isRoot={isARootNode} removable={true} forceExpanded={expanded} onGroupEdit={(isOpen) => { setExpanded(!isOpen) }} />;
 
     if (isARootNode) {
         return <div className={'relative testable-composite-group'}>
@@ -49,7 +49,7 @@ export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
             }} />
             {testableComposite}
             <Handle type={'source'} position={Position.Bottom} id={'bottom'}
-                    color={color}/>
+                color={color} />
             <div className={"translate-x-1/2 pl-3 py-2 flex flex-col items-start gap-[2px] text-purple-tint-70 pointer-events-none"}>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="min-w-3 min-h-3 max-w-3 max-h-3">
                     <path d="M7.628 1.099a.75.75 0 0 1 .744 0l5.25 3a.75.75 0 0 1 0 1.302l-5.25 3a.75.75 0 0 1-.744 0l-5.25-3a.75.75 0 0 1 0-1.302l5.25-3Z" />

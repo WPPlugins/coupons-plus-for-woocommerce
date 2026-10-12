@@ -431,17 +431,13 @@ export const PopupWindow: FC<PopupWindowProps> = ({
         ? stackIndex
         : (openedAtPopupCountRef.current !== null ? openedAtPopupCountRef.current - 1 : activePopupsCount)
 
-    // How many cards are stacked ON TOP of this current card
     const cardsInFront = Math.max(0, activePopupsCount - 1 - currentStackDepth)
 
-    // 1. Drop down for new cards in the foreground
     const stackedDrop = Math.max(0, currentStackDepth) * STACKED_POPUP_DROP_PX
 
-    // 2. Subtle nudge upwards when pushed into the background
     const subtlePushUp = cardsInFront * BACK_POPUP_PUSH_UP_PX
+    const isTopMost = stackIndex === activePopupWindowIds.length - 1;
 
-
-    // 3. Front cards get slightly wider (e.g. Card 1 = 600px, Card 2 = 620px)
     const stackedWidthBonus = Math.max(0, currentStackDepth) * STACKED_POPUP_WIDTH_STEP_PX
     const baseWidth = customWidth?.(defaultWidth) ?? defaultWidth
     const renderedMainContentWidth = baseWidth + stackedWidthBonus
@@ -673,7 +669,7 @@ export const PopupWindow: FC<PopupWindowProps> = ({
                                                     if (headerHeight === height) return
                                                     setHeaderHeight(height)
                                                 }}
-                                                showNavigationButtons={showBackNavigation}
+                                                    showNavigationButtons={isTopMost && showBackNavigation}
                                                 centeredContent={headerCenteredContent}
                                             />
                                             <SmoothHeight>

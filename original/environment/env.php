@@ -140,9 +140,14 @@ Class Env
         $localEnv = [];
 
         $localEnvFile = static::directory() . '/env.local.php';
+        $CIEnvFile = static::directory() . '/env.ci.php';
 
+        if (getenv('CI') && file_exists($CIEnvFile)) {
+            // load the ci-specific env to be merged with the main env
+            $localEnv = require "$CIEnvFile";
+        }
         if (file_exists($localEnvFile)) {
-            $localEnv = require $localEnvFile;
+            $localEnv = require "$localEnvFile";
         }
 
         return array_merge_recursive($mainEnv, $localEnv);

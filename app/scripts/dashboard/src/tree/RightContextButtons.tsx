@@ -101,8 +101,6 @@ export const RightContextButtons: FC<RightContextButtonsProps> = ({
                                  color={color}
                                 label={() => showLabel && <div className="flex items-center gap-1">
                                     <span>{__('AND')}</span>
-                                    <div className="min-w-[6px] min-h-[6px] max-w-[6px] max-h-[6px] bg-purple-tint- rounded-full"></div>
-                                    <span>{__('OR')}</span>
                                 </div>}
                                 onClick={onClick ? () => onClick(TestableGroupTypeId.AND) : openGroupModePopup}
                                 onRightButtonHoverStart={onRightButtonHoverStart}

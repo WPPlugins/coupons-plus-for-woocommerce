@@ -25,6 +25,11 @@ export const TestableGroupSeparator: FC<TestableGroupSeparatorProps & PropsWithC
     const updateTestables = useNodesStore(state => state.updateTestables);
     const normalizedType = normalizeTestableGroupMode(type) || type
 
+    return <div ref={refs.setReference} className={classNames({
+        'text-4x  font-semibold text-purple-tint-90 leading-[18px]': style === 'icon',
+        'text-smaller-2 text-purple-tint-80 font-medium': style === 'text',
+        [className]: !!className,
+    })}>{children}</div>
     return <>
         <Popover>
             <Popover.Button ref={refs.setReference} className={classNames({

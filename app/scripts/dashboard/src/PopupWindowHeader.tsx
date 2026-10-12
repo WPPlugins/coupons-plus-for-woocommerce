@@ -149,7 +149,7 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                 {true &&
                     <Tippy
                         zIndex={10_001} // overlay has 10k
-                        visible={screenIsUp && !drawerIsOpening}
+                        visible={showBackButton && screenIsUp && !drawerIsOpening}
                         placement="left-start"
                         delay={[0, 0]}
                         appendTo={document.body}

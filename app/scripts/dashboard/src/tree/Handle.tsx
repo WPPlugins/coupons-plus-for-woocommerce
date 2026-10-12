@@ -20,7 +20,7 @@ export const Handle: FC<HandleProps> = ({id, type, position, color, className, x
     return <ReactFlowHandle id={id} type={type} position={position}
                             className={classNames(`relative bg-transparent border-none ${request(color).text(90)} flex items-center`, {
                                 'min-w-[0px] max-w-[0px] min-h-[0px] max-h-[0px]': true,
-                                'z-10': bringToFront,
+                                'z-[100]': true || bringToFront, // the root testable needs this
                                 [className || 'default-classname']: !!className
                             })} style={{
         left: typeof x === 'number' ? x : undefined,

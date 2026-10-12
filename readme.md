@@ -5,7 +5,7 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.7.1
+Stable tag: 1.8.0
 Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
@@ -14,11 +14,11 @@ Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coup
 
 **NEW**: Bundle Discounts! Create complex bundles and combo discounts using Coupons+ Core. *Applied as coupon discounts.
 
-Coupons+ supercharges your store by giving you the power to create highly effective, targeted discounts with a nice visual builder.
+✔ Actively Maintained & Supported: Averaging 1 update per week for the past 2 months! Always backwards compatible. Consistently updated with new features, bug fixes and new WooCommerce and PHP versions.
 
-= A Visual Way to Create Discounts =
+## Designed exclusively for offers and discounts
 
-We've developed a gorgeous, tree-based engine that allows you to see your coupon logic flow from products to offers, making even complex promotions easy to build and understand.
+Coupons+ was designed from the ground up for very complex offers and discounts. The result is a beautiful and intuitive, tree-based dashboard powered by a custom-built engine that allows you to create almost any type of offer, *visually*. With Coupons+ you don't have to hunt through settings tabs just to find what you need. This plugin is an original concept designed and developed from scratch. 
 
 = Key Features =
 
@@ -29,7 +29,7 @@ We've developed a gorgeous, tree-based engine that allows you to see your coupon
     *   **Get Y (Different Product):** Set up promotions like, "Buy Product A and get Product B for free," perfect for clearing inventory or promoting new items. You can target specific products, categories, brands, or tags for the "Buy" part of the BOGO offer.
     *   **Apply recursively: Apply your BOGO offers to as many eligible items as possible**
     *
-    **Multple offers per set of items**
+    **Multiple offers per set of items**
     Apply multiple offers for the same items, for example:
     *   ** (buy) Category A: get 10% off + 50% discount on Product A
     *   ** (buy) Product A: get Product B FREE + $20 OFF Shipping
@@ -50,11 +50,35 @@ We've developed a gorgeous, tree-based engine that allows you to see your coupon
 *   **One-Click Importable Presets**
     Choose from dozens of premade presets covering the most common types of offers. Browse our extensive presets catalog and import the one you need right away from the Coupons+ dashboard! No need to sign up for an account or copy and paste code. 
 
+## Cart Discounts
+
+Examples:
+
+### Apply a discount to the cart subtotal when buying specific product combinations
+
+- Apply a $10 discount to the cart when:
+    - buying Product A + Product B
+    - buying 2 in Category A + 1 Product B
+    - buying 2 in Category A and Brand B + 1 Product C
+    - etc...
+
+### Apply a discount to the cart subtotal when buying a minimum quantity for any type of products (Min. qty bulk cart discounts)
+ 
+- Apply a $20 discount to the cart subtotal when:
+    - buying 5 or more of a specific Product
+    - buying any 2 or more of Product A, B, and/or C
+    - buying or more of Products in a specific Category and from specific Brands (eg: from 2 or more Nike Shoes)
+
 == Frequently Asked Questions ==
 
-= Are all those features really free? =
+= Are there any restrictions? =
 
-Yes! everything listed in the description is available to use in Coupons+ for WooCommerce upon installation. Install it and start creating complex coupons right away!
+Absolutely not! All features listed here are 100% ready to use after installation. While you can do even more with Coupons+ Pro, any features listed here have no artificial limitations or restrictions unless otherwise noted. You can create as many coupons, add as many filters, offers and conditions as you need. Anything listed here is and will always be free.
+
+= How are one-click presets imported? =
+
+We offer a free service that allows you to import ready-to-use presets. These are loaded from our servers at api.neblabs.com. This service is optional to use (opt-in by default), always free and ***does NOT*** collect any personally identifiable information from you, the user.
+
 
 == Screenshots ==
 
@@ -64,6 +88,16 @@ Yes! everything listed in the description is available to use in Coupons+ for Wo
 4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
 
 == Changelog ==
+
+= 1.8.0 - October 12, 2026 =
+
+**Features**
+
+* You can now create product filter groups like 1 of Product A + 1 of Product B!
+
+**Bug Fixes**
+
+* Fixed dashboard bug that prevent users from deleting values from numeric inputs because of always defaulting to 1 on empty values.
 
 = 1.7.1 - October 09, 2026 =
 

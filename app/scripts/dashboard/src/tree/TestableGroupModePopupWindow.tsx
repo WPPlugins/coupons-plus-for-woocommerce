@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useRef, useState} from "react";
+import React, { FC, useEffect, useRef, useState, type ReactNode } from "react";
 import {useAtom} from "jotai";
 import classNames from "classnames";
 import {POPUP_CLOSE_ANIMATION_MS, PopupWindow} from "../PopupWindow";
@@ -37,6 +37,7 @@ type GroupModeOption = {
     badge?: string,
     description: string,
     example: string,
+    illustration?: ReactNode,
     cases: IllustrationCase[],
 }
 
@@ -53,12 +54,17 @@ const groupModeOptions: GroupModeOption[] = [
     {
         id: TestableGroupTypeId.AND,
         label: __('AND'),
-        description: __('All product groups must match. All matcing products will be passed to the next node (usually offers)'),
+        description: __('All filter groups must match'),
         example: __('Good for product combos, bundles and pairs.'),
+        illustration: <>
+            <div className="rounded-2 p-3 bg-gray-300/20"><div className="rounded-full flex items-center justify-center min-w-6 max-w-6 min-h-6 max-h-6 bg-purple-normal/80 --bg-gray-700/10 text-white/80">A</div></div>
+            +
+            <div className="rounded-2 p-3 bg-gray-300/20"><div className="rounded-full flex items-center justify-center min-w-6 max-w-6 min-h-6 max-h-6 bg-purple-normal/80 --bg-gray-700/10 text-white/80">B</div></div>
+        </>,
         cases: [
             {
                 id: 'success',
-                label: __('Pass'),
+                label: __('Passes'),
                 connector: '+',
                 input: [
                     {label: 'A', state: 'success'},
@@ -71,7 +77,7 @@ const groupModeOptions: GroupModeOption[] = [
             },
             {
                 id: 'failure',
-                label: __('Fail'),
+                label: __('Fails'),
                 connector: '+',
                 input: [
                     {label: 'A', state: 'success'},
@@ -320,25 +326,29 @@ const IllustrationCaseCard: FC<{modeCase: IllustrationCase, mode: TestableGroupM
     })}>
         <div className="overflow-x-auto overflow-y-hidden pb-1 pr-1">
             <div className="flex min-w-max items-center gap-2">
-                <span className={classNames('shrink-0 text-[10px] font-semibold uppercase leading-none tracking-[0.18em]', {
+                {false && <span className={classNames('shrink-0 text-[10px] font-semibold uppercase leading-none tracking-[0.18em]', {
                 'text-purple-tint-75': modeCase.id === 'success',
                 'text-gray-450': modeCase.id === 'failure',
                 })}>
                     {modeCase.label}
-                </span>
-                <div className={classNames('flex items-center', size.sequenceGapClassName)}>
-                    {modeCase.input.map((token, index) => (
-                        <React.Fragment key={`${modeCase.label}-input-${index}`}>
-                            {index > 0 && <IllustrationConnector mode={mode}>{modeCase.connector}</IllustrationConnector>}
-                            <IllustrationChip token={token} mode={mode}/>
-                        </React.Fragment>
-                    ))}
-                    <ResultMarker mode={mode}/>
-                    {modeCase.result.length > 0
-                        ? modeCase.result.map((token, index) => (
-                            <IllustrationChip key={`${modeCase.label}-result-${index}`} token={token} mode={mode}/>
-                        ))
-                        : <EmptyResultChip label={modeCase.emptyResultLabel || __('Empty group')}/>}
+                </span>}
+                <div className={classNames('grid grid-cols-1', size.sequenceGapClassName)}>
+                    <div className="flex items-center">
+                        {modeCase.input.map((token, index) => (
+                            <React.Fragment key={`${modeCase.label}-input-${index}`}>
+                                {index > 0 && <IllustrationConnector mode={mode}>{modeCase.connector}</IllustrationConnector>}
+                                <IllustrationChip token={token} mode={mode} />
+                            </React.Fragment>
+                        ))}
+                    </div>
+                    {false && <ResultMarker mode={mode} />}
+                    {false && <div className="flex items-center">
+                        {modeCase.result.length > 0
+                            ? modeCase.result.map((token, index) => (
+                                <IllustrationChip key={`${modeCase.label}-result-${index}`} token={token} mode={mode} />
+                            ))
+                            : <EmptyResultChip label={modeCase.emptyResultLabel || __('Empty group')} />}
+                    </div>}
                 </div>
             </div>
         </div>
@@ -460,19 +470,19 @@ export const TestableGroupModePopupWindow: FC = () => {
                 title: __('Choose group mode'),
                 icon: () => <GroupModeIcon/>,
                 description: isConditionsFlow
-                    ? __('Choose how the new set of conditions should combine with the current group. You\'ll pick the conditions in the next popup.')
-                    : __('Choose how the new set of products should combine with the current group. You\'ll pick the products in the next popup.'),
+                    ? __('Choose how the new set of conditions should combine with the current group.')
+                    : __('Choose how the new set of product filters should combine with the current group.'),
                 content: ({height}) => {
                     return <div className="w-full overflow-y-auto overflow-x-hidden pr-2" style={{maxHeight: height}}>
                         <div className="flex flex-col gap-4 pb-6">
                             {groupModeOptions.map((option) => (
                                 <EmulatedButton
                                     key={option.id}
-                                    className="group w-full rounded-[28px] border-px border-gray-200 bg-white bg-opacity-60 px-5 py-5 text-left transition-all duration-200 hover:border-purple-tint-60 hover:bg-purple-tint-10 hover:bg-opacity-70 active:scale-[.97] transition-all ease"
+                                    className="group w-full rounded-[28px] --border-px border-gray-200 bg-gray-200/20 bg-opacity-60 px-5 py-5 text-left transition-all duration-200 hover:border-purple-tint-60 --hover:bg-purple-tint-10 hover:bg-opacity-70 active:scale-[.97] transition-all ease"
                                     onClick={() => openTestablesPopupForMode(option.id)}
                                 >
                                     <div className="flex flex-col gap-4">
-                                        <div className="flex items-start justify-between gap-3">
+                                        <div className="flex items-center justify-between gap-3">
                                             <div className="space-y-2">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <span className="text-2x font-medium text-gray-700 group-hover:text-purple-tint-90">{option.label}</span>
@@ -482,24 +492,19 @@ export const TestableGroupModePopupWindow: FC = () => {
                                                     </span>}
                                                 </div>
                                                 <p className="text-base text-gray-500">{option.description}</p>
+                                                <p className="text-smaller-on text-gray-500/70">{option.example}</p>
                                             </div>
-                                            <div className="rounded-[18px] border border-gray-200 bg-white bg-opacity-60 px-3 py-2 text-smaller-1 text-gray-400 max-w-[50%]">
-                                                {option.example}
-                                            </div>
+                                            <div className="flex items-center gap-3">{option.illustration}</div>
                                         </div>
-                                        <div className="flex flex-col gap-3">
+                                        {false && <div className="grid grid-cols-2 gap-3">
                                             {option.cases.map((modeCase) => (
                                                 <IllustrationCaseCard key={`${option.id}-${modeCase.id}`} modeCase={modeCase} mode={option.id}/>
                                             ))}
-                                        </div>
+                                        </div>}
                                     </div>
                                 </EmulatedButton>
                             ))}
-                            <p className="px-2 text-smaller-1 text-gray-350">
-                                {isConditionsFlow
-                                    ? __('Once you choose a mode, the next popup will open so you can select the new set of conditions.')
-                                    : __('Once you choose a mode, the next popup will open so you can select the new set of products.')}
-                            </p>
+
                         </div>
                     </div>
                 },
