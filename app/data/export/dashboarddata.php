@@ -68,6 +68,7 @@ Class DashboardData
                 'store' => esc_url(get_permalink( wc_get_page_id( 'shop' ) )),
                 'adminAPI' => esc_url(admin_url('admin-post.php')),
                 'adminAJAX' => esc_url(admin_url('admin-ajax.php')),
+                'docs' => Env::envData()['urls']['docs'],
                 'rest' => [
                     'WooCommerce' => rest_url( '/wc/v3/' ),
                     'couponsPlus' => rest_url( '/coupons-plus/v1/' ),

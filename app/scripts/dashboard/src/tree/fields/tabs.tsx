@@ -2,6 +2,7 @@ import {RadioGroup, TabProps} from "@headlessui/react";
 import React, {FC, isValidElement, ReactElement, ReactNode} from "react";
 import classNames from "classnames";
 import {__} from "../../globals";
+import { InlineLinkText } from "./InlineLinks";
 
 export type Tab = {
     id: string,
@@ -69,7 +70,7 @@ function TabDescription(props: { description: string, label?: string }) {
     return <p
         className="text-smaller-1 text-gray-450 mb-2">
         {props.label && <span className="font-semibold text-gray-550 mr-2">{props.label}:</span>}
-        {props.description}
+        <InlineLinkText text={props.description} />
     </p>;
 }
 

@@ -96,9 +96,9 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
              * This is also used by BuyXGetY (in the dashboard from the popup panel of the 'Products' mode. do not delete it unless you've refactored that.)
              */
             'missingItemsInCart' => [
-                'mode' => Types::STRING()->withDefault('auto-add')->allowed([
-                    __('Automatically add them to the cart', 'coupons-plus-for-woocommerce') => 'auto-add',
+                'mode' => Types::STRING()->withDefault('manual-add')->allowed([
                     __('Let the customer add them manually', 'coupons-plus-for-woocommerce') => 'manual-add',
+                    __('Automatically add them to the cart', 'coupons-plus-for-woocommerce') => 'auto-add',
                 ]),
             ]
         ]);
@@ -236,7 +236,7 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
                 /**
                  * Run the same origin filters but without the NumberOfItems filter
                  */
-                $cheapestEligibleInTheCart = excludingTestableTypes([NumberOfItems::TYPE],
+                [$cheapestEligibleInTheCart] = excludingTestableTypes([NumberOfItems::TYPE],
                     function () use ($itemsSetPassedToThisOffer): ItemsSet {
                         // so probably here we may want to exclude other items in the set, like discounted items
                         // so ItemsSet::createFromAllCartItems() may probably have to look like ItemsSet::createFromAllAvailableCartItems() or smth like that

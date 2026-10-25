@@ -1,8 +1,8 @@
-import React, {FC, ReactNode} from "react";
-import {renderCurrencyValue} from "../fields/helpers";
-import {ProductDiscountOptions} from "./BuyXGetX";
+import { FC, ReactNode } from "react";
+import { renderCurrencyValue } from "../fields/helpers";
+import { ProductDiscountOptions } from "./BuyXGetX.card";
 import classNames from "classnames";
-import {__} from "../../globals";
+import { __ } from "../../globals";
 
 export type DiscountValueProps = {
     productDiscountOptions: ProductDiscountOptions,

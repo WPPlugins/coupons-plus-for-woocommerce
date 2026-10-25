@@ -88,6 +88,12 @@ export class Testable<Options extends (object | false) = {}> implements Testable
         return testable?.type !== 'context' && this.testables.getChildren(testable?.id || '').length === 1;
     }
 
+    checkIsRoot(): boolean {
+        const root = this.testables.getRootNode(this.id)
+
+        return root?.id === this.id
+    }
+
     getMode(): TestableCompositeData['mode'] {
         // get me the parent testable composite and then get me the mode from that
         // IF THIS IS a partial though, just get the mode based on the testable type (eg: filter for filters, test for conditions)

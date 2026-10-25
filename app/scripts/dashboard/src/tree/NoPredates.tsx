@@ -6,8 +6,8 @@ import {convertTestableData, useNodesStore} from "./store";
 import {PopupWindowStateContext, TreeContextData} from "./atoms";
 import {wrapTestablesInDefaultGroup} from "./NodeHelpers";
 import {TestableFormat} from "./testables";
-import {WeeklyScheduleMeta} from "./cards/conditions/WeeklySchedule";
-import {HolidaysMeta} from "./cards/conditions/Holidays";
+import { WeeklyScheduleMeta } from "./cards/conditions/WeeklySchedule.card";
+import { HolidaysMeta } from "./cards/conditions/Holidays.card";
 import {predatesConditionPalette} from "./predatesPalette";
 
 export type noPredatesProps = {}

@@ -8,7 +8,7 @@ import React from "react";
 import {__, CouponsPlus} from "../../../globals";
 import {WeeklyScheduleFields} from "../WeeklyScheduleFields";
 import {getCarbonWeekdayLabel, getHour12Format, TimeSlot} from "../TimeSlotField";
-import {isAllDay, renderHoursAndMinutes} from "../time";
+import { isAllDay, renderHoursAndMinutes } from "../time.card";
 
 export type WeeklyScheduleOptions = {
     /*

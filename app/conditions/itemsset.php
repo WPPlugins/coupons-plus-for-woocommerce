@@ -158,6 +158,7 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
     public function getInitialItemsCollection(array $items) : Collection
     {
+        // NOTE: see sortItems() if you  need to update the implementation because that will need to be updated as well
         return new Collection($items);
 
         return (new Collection($items))->map(function(/*array|CartItem*/$cartItem) {
@@ -377,6 +378,16 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
             return $firstProductPrice <=> $secondProductPrice;
         });   */
+    }
+
+    /*
+     *
+     * Mutates $this. Used when you need the items sorted but need to keep its other state like the sort type, its source path, etc
+     */
+    public function sortItems() : void
+    {
+        // possible bug if we change the getInitialItemsCollection() or the storing of the items.
+        $this->items = $this->getSortedItems();
     }
 
     /**

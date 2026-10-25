@@ -48,7 +48,7 @@ Class Collection implements ArrayRepresentation, JsonSerializable
 
     public function asArray()
     {
-        return $this->elements;
+        return (array) $this->elements;
     }
 
     public function asJson()

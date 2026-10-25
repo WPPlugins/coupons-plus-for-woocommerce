@@ -45,7 +45,8 @@ export const CouponsPlus: {
     urls: {
         store: string,
         site: string,
-        rest: Record<string, Record<string, any>>
+        rest: Record<string, Record<string, any>>,
+        docs: string
     },
     domains: {
         api: string

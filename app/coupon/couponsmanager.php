@@ -22,6 +22,8 @@ Class CouponsManager
     protected $cache;
     protected $couponFactory;
     protected bool $removingInvalidCoupons = false;
+    protected bool $isRecalculating = false;
+    protected bool $needsRecalculation = false;
 
     //const MANAGE_HOOK = 'woocommerce_coupon_get_items_to_validate';
     const MANAGE_HOOK = 'woocommerce_coupon_get_items_to_validate';
@@ -38,13 +40,13 @@ Class CouponsManager
     }
     public function __construct()
     {
-        $this->cache = new MemoryCache;   
+        $this->cache = new MemoryCache;
         $this->couponOffersTracker = CouponOffersTracker::getInstance();
         $this->offersScheduler = new OffersScheduler;
         $this->couponFactory = new CouponFromClassicCouponFactory($this->couponOffersTracker);
         //$this->couponURLManager = new CouponURLsManager;
     }
-    
+
     public function registerEvents()
     {
         add_filter(static::MANAGE_HOOK, [$this, 'manage'], 10, 2);
@@ -52,15 +54,18 @@ Class CouponsManager
         add_action('woocommerce_before_calculate_totals', [$this, 'resetGlobalState'], 10);
         add_action('woocommerce_after_calculate_totals', [$this, 'autoApplyCoupons'], 10);
         add_action('woocommerce_after_calculate_totals', [$this, 'removeInvalidCoupons'], 11);
+        add_action('woocommerce_after_calculate_totals', [$this, 'recalculateIfDirty'], 9999);
+
         // add a post save action that resets the autoapply couons
         add_action('save_post', [$this, 'resetAutoAppliedCouponsCache'], 10, 3);
         add_action('woocommerce_coupon_is_valid', [$this, 'checkCouponIsValid'], 10, 3);
         add_filter('woocommerce_apply_individual_use_coupon', [$this, 'keepAutoAppliedCouponWhenIndividualCouponHasBeenApplied'], 10, 3);
 
         $this->offersScheduler->registerEvents();
-     //   $this->couponURLManager->manage();
+        //   $this->couponURLManager->manage();
     }
-    
+
+
     public function keepAutoAppliedCouponWhenIndividualCouponHasBeenApplied(array $couponsToKeep, $appliedCoupon, array $allAppliedCouponCodes) : array
     {
         return Collection::create($allAppliedCouponCodes)->filter(function(string $couponCode) : bool {
@@ -87,12 +92,12 @@ Class CouponsManager
         }
 
 
-        return !$coupon->isInvalid();   
+        return !$coupon->isInvalid();
     }
 
     public function onCartReset()
     {
-        $this->couponOffersTracker->reset();   
+        $this->couponOffersTracker->reset();
     }
 
     public function manage($items, ?\WC_Discounts $wcDiscounts = null)
@@ -126,18 +131,38 @@ Class CouponsManager
         }
     }
 
+
     public function dispatchToCoupons()
     {
         /** @var Coupon $coupon */
         foreach ($this->getAppliedCouponsPlusCoupons()->asArray() as $coupon) {
             $coupon->applyOffers($this->offersScheduler);
         }
+
+        // Flag that offers were applied and totals need a sync
+        if (!$this->isRecalculating) {
+            $this->needsRecalculation = true;
+        }
+    }
+
+    public function recalculateIfDirty()
+    {
+        if ($this->needsRecalculation && !$this->isRecalculating) {
+            $this->isRecalculating = true;
+            $this->needsRecalculation = false;
+
+            if (WC()->cart) {
+                WC()->cart->calculate_totals();
+            }
+
+            $this->isRecalculating = false;
+        }
     }
 
     public function autoApplyCoupons()
     {
         (bool) $withinIncompatibleActions = (doing_action('woocommerce_removed_coupon') ||
-                                                doing_action('woocommerce_applied_coupon'));
+                                             doing_action('woocommerce_applied_coupon'));
 
         if ($withinIncompatibleActions) {
             return;
@@ -152,7 +177,7 @@ Class CouponsManager
              * woocommerce will yell very annoyingly
              * that this coupon is not valid.
              *
-             * We don't wann' be showin' no error messages when autoapplying, thanks. 
+             * We don't wann' be showin' no error messages when autoapplying, thanks.
              */
 
             if (!$couponToAutoApply->isInvalid() || ($couponToAutoApply->canBeAutoApplied() && !$couponToAutoApply->hasConfigurationContent())) {
@@ -170,7 +195,7 @@ Class CouponsManager
         $this->removingInvalidCoupons = true;
 
         (object) $invalidCoupons = function(Coupon $coupon) {
-            return $coupon->isInvalid();  
+            return $coupon->isInvalid();
         };
 
         foreach ($this->getAppliedCouponsPlusCoupons()->filter($invalidCoupons)->asArray() as $invalidCoupon) {
@@ -179,7 +204,7 @@ Class CouponsManager
 
         $this->removingInvalidCoupons = false;
     }
-    
+
     protected function getAppliedCouponsPlusCoupons() : Collection
     {
         return $this->couponFactory->createCouponsPlusCouponsOnly(
@@ -187,7 +212,7 @@ Class CouponsManager
         );
     }
 
-    public function createCouponsPlusCoupon(WC_Coupon $WCCoupon) : Coupon 
+    public function createCouponsPlusCoupon(WC_Coupon $WCCoupon) : Coupon
     {
         return CouponRegistry::getInstance()->get($WCCoupon);
     }
@@ -210,8 +235,8 @@ Class CouponsManager
                 return $this->createCouponsPlusCoupon(new WC_Coupon($coupon->ID));
             })->filter(function(Coupon $coupon) : bool {
                 return $coupon->code()->isNotEmpty()
-                    &&
-                    !array_key_exists($coupon->getClassic()->get_code(), WC()->cart? WC()->cart->get_coupons() : []);
+                       &&
+                       !array_key_exists($coupon->getClassic()->get_code(), WC()->cart? WC()->cart->get_coupons() : []);
             })->filter(function(Coupon $coupon) : bool {
                 // do not auto-apply if its saved in the cart state as incompatible
                 return !IncompatibleCartItemState::hasForCoupon($coupon->getClassic());

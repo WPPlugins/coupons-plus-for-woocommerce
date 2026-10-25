@@ -24,7 +24,7 @@ import {
     normalizeTestableGroupMode,
     TestableGroupTypeId
 } from "./testableGroupTypes";
-import { QuantityMeta } from "./cards/Quantity";
+import { QuantityMeta } from "./cards/Quantity.card";
 import { isObject } from "./utils";
 
 export const useChildrenIds: (parentId: TestableCompositeData['id'] | TestableCompositeDataWithChildren) => (TestableCompositeData['id'] | TestableCompositeData)[] = parentID => {
@@ -196,7 +196,7 @@ export class Testables {
     /**
      * Returns copies of the nodes
      */
-    getNodeWithChildren(id: string) {
+    getNodeWithChildren(id: string): TestableCompositeDataWithChildren | NodeData | undefined {
         const node = this.getNode(id)
         const nodeRelations = this.store.testableRelations.find(node => node.id === id);
 
@@ -245,10 +245,55 @@ export class Testables {
         }
     }
 
+
     hasParent(id: string): boolean {
         return !!this.getParent(id)
     }
 
+    // gets the closest group (eg: not testable and not context, but groups like AND, OR, etc)
+    // starts counting from self.
+    getClosestTestableCompositeGroup(id: string): NodeData | undefined {
+        return this.getClosestAncestor(id, ({ id }) => this.isTestableCompositeGroup(id))
+    }
+
+    getClosestContext(id: string): NodeData | undefined {
+        return this.getClosestAncestor(id, ({ id }) => this.isContext(id))
+    }
+
+    getClosestAncestor(id: string, picker: (node: NodeData) => boolean) {
+        // check the current one
+        const current = this.getNode(id)
+
+        if (!current) {
+            return
+        }
+        if (picker(current)) {
+            return current
+        }
+
+        // nope, let's see the parent then
+        const parent = this.getParent(id)
+
+        if (!parent) {
+            return
+        }
+
+        return this.getClosestAncestor(parent.id, picker)
+    }
+
+    // finds the index of the given id relative to **the closest testable group**
+    // if a testable, then the index of its parent context, or the index of the context itself if that's what the id belongs to
+    findIndexInTestablesGroup(id: string): number {
+        const context = this.getClosestContext(id)
+        const ancestorGroup = this.getClosestTestableCompositeGroup(id)
+        if (!context || !ancestorGroup) {
+            return 0
+        }
+
+        const groupChildren = this.getChildren(ancestorGroup.id)
+
+        return Math.max(groupChildren.findIndex(contextData => contextData.id === context.id), 0)
+    }
     getWithParentType(testable: TestableData, parentType?: ComponentRuntimeDataWithParentType['parentType']): ComponentRuntimeDataWithParentType {
         return {
             ...testable,

@@ -12,7 +12,7 @@ import { ReactNode } from "react";
 
 // Dynamic import of all meta components from the cards directory using Vite
 // @ts-ignore
-const modules = import.meta.glob(['./cards/*.tsx', './cards/conditions/*.tsx', "./cards/stubs/*.tsx"], {eager: true});
+const modules = import.meta.glob(['./cards/*.card.tsx', './cards/conditions/*.card.tsx', "./cards/stubs/*.tsx"], { eager: true });
 
 export type PartialCombination<Options extends object = any> = {
     list?: {
@@ -256,6 +256,7 @@ export type ComponentMeta<Options extends object = any> = {
     priority?: number, //10 based, default is 50,
     usesFilteredItems?: 'as-conditional' | 'as-target',
     pointsAfterListItem?: ReactNode[], 
+    errors?: (self: ComponentRuntimeData<Options>, filters: ComponentRuntimeData[]) => ReactNode[] | undefined
 }
 
 export const getComponentMeta = (type: ComponentType, id: string): ComponentMeta | undefined => {

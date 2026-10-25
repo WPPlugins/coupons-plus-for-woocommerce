@@ -1,11 +1,11 @@
-=== Coupons+ ===
+=== Coupons+ | Smart BOGO, Bundles, Gifts, Automatically Apply + more Advanced WooCommerce Coupons & Discounts ===
 Contributors: neblabs
 Tags: woocommerce, coupons, bogo, discounts, pricing
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
@@ -14,11 +14,17 @@ Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coup
 
 **NEW**: Bundle Discounts! Create complex bundles and combo discounts using Coupons+ Core. *Applied as coupon discounts.
 
+✔ Fully supports the lastest PHP version: 8.5.12
 ✔ Actively Maintained & Supported: Averaging 1 update per week for the past 2 months! Always backwards compatible. Consistently updated with new features, bug fixes and new WooCommerce and PHP versions.
 
 ## Designed exclusively for offers and discounts
 
 Coupons+ was designed from the ground up for very complex offers and discounts. The result is a beautiful and intuitive, tree-based dashboard powered by a custom-built engine that allows you to create almost any type of offer, *visually*. With Coupons+ you don't have to hunt through settings tabs just to find what you need. This plugin is an original concept designed and developed from scratch. 
+
+## Over a ***billion*** ways to configure an offer
+
+Yes, a billion. With a *b*. When we say Coupons+ is extremely powerful we really mean it: our custom *Grove* engine allows you to configure a coupon in not hundreds of millions, but billions of ways. Backed by an extensive suite of automated tests for many scenarios to ensure Coupons+ works reliably to protect your margins and increase your revenue! Such power could only be possible with a purpose-built engine like the one we engineered for Coupons+.
+
 
 = Key Features =
 
@@ -46,9 +52,27 @@ Coupons+ was designed from the ground up for very complex offers and discounts. 
 *   **Advanced Conditions & Scheduling**
     *   **Granular Control:** Restrict coupons by user role, payment methods, or shipping methods.
     *   **Advanced Scheduling:** Unlike default WooCommerce coupons, you can set both a start and end date for your coupons, allowing you to schedule promotions in advance. You can even select the start and end hours.
+  
+* **Limit by Quantities**
+    * Apply a discount only when buying a min. qty, like apply an offer when buying 3 or more
+    * Limit the discount to specific quantities (10% to 2 items)
 
 *   **One-Click Importable Presets**
     Choose from dozens of premade presets covering the most common types of offers. Browse our extensive presets catalog and import the one you need right away from the Coupons+ dashboard! No need to sign up for an account or copy and paste code. 
+
+
+## Easily create automatic category discounts in WooCommerce
+
+...And not just categories, you can target pretty much anything for your global, automated discounts, like brands, tags, or a bag of products. You can even get super specific by discounting categories only from a specific brand (like 10% off **Shoes**, but only from **Nike**). These *can* apply automatically without customers having to enter a coupon code!
+
+## Bundles
+Offer bundles and combos discounts in your store. You can target any type of products and quantities eligible for the bundle.
+
+Examples: 
+
+- Buy 2 in the Clothing category for $99.
+- Buy 1 Red T-shirt + 1 Blue T-shirt for $67
+- Buy 1 from the Hoodies category + 2 White T-shirts for $85.
 
 ## Cart Discounts
 
@@ -57,9 +81,11 @@ Examples:
 ### Apply a discount to the cart subtotal when buying specific product combinations
 
 - Apply a $10 discount to the cart when:
-    - buying Product A + Product B
-    - buying 2 in Category A + 1 Product B
-    - buying 2 in Category A and Brand B + 1 Product C
+    - buying 1 of Product A. Eg.: Buy 1 T-shirt and get a $10 discount on your cart.
+    - buying 1 in Category A and from Brand B. Eg.: Buy 1 pair of Nike (Brand) Shoes (Category) and get a $10 discount on your cart.
+    - buying Product A + Product B. Eg.: Buy 1 T-shirt + 1 Blue Hoodie and get a $10 discount on your cart.
+    - buying 2 in Category A + 1 Product B. Eg.: Buy 1 T-shirt + 1 pair of jeans and get a $10 discount on your cart.
+    - buying 2 in Category A and Brand B + 1 Product C. Eg.: 
     - etc...
 
 ### Apply a discount to the cart subtotal when buying a minimum quantity for any type of products (Min. qty bulk cart discounts)
@@ -68,6 +94,15 @@ Examples:
     - buying 5 or more of a specific Product
     - buying any 2 or more of Product A, B, and/or C
     - buying or more of Products in a specific Category and from specific Brands (eg: from 2 or more Nike Shoes)
+
+## Help & Support
+
+### Documentation
+If you're new to Coupons+, check out our [Getting Started with Coupons+](https://developer.couponsplus.app/getting-started/welcome) guide to help you get familiar with the plugin.
+
+### Community & Support
+Need help or running into issues? You can open a support ticket in the [Official Coupons+ Support Forums](https://wordpress.org/support/plugin/coupons-plus-for-woocommerce/).
+
 
 == Frequently Asked Questions ==
 
@@ -79,6 +114,25 @@ Absolutely not! All features listed here are 100% ready to use after installatio
 
 We offer a free service that allows you to import ready-to-use presets. These are loaded from our servers at api.neblabs.com. This service is optional to use (opt-in by default), always free and ***does NOT*** collect any personally identifiable information from you, the user.
 
+= Wait, a *billion* ways? This is only a marketing label, right? =
+
+Nope. It's 100% true. And believe it or not it's actually a conservative estimate. 
+
+The real number is mathematically impossible to calculate.
+Coupons+ has been designed as a modular builder. This estimate is the result of the multiplication of the number of possible choices of every component (including, but not limited to: filters, offers, preconditions and groups). The total *configuration space* scales exponentially into the *trillions* from all the possible ways they can be combined.
+
+This figure means Coupons+ has the dynamic range to make almost any offer you can imagine possible without having to write custom code.
+
+= How do I create automatic category discounts in WooCommerce? =
+
+With Coupons+, you can set up an automatic category discount in 4 simple steps:
+
+1. Create a new coupon.
+1. Add a Categories filter with your desired categories. You can add another filter here (like a Brands filter) if you want to narrow down the selection.
+1. Add a Discount offer and make sure it is set to: *Apply to*: **Filtered Items**
+1. Below the **Save** button, click *Manually Applied* so that it changes to **Automatically Applied** and save it.
+
+The discount will apply automatically to all items in those categories in the cart & checkout. The customer will not need to enter a coupon code.
 
 == Screenshots ==
 
@@ -88,6 +142,24 @@ We offer a free service that allows you to import ready-to-use presets. These ar
 4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
 
 == Changelog ==
+
+= 1.9.0 - October 25, 2026 =
+
+**Features**
+
+* Added help tab in the dashboard.
+
+* Added Bundle-related Suggested Scopes to the dashboard.
+
+**Bug Fixes**
+
+* Dashboard: automatically centering a tree in the dashboard canvas now considers the dimensions of the sidebar.
+
+* Enhanced real-time cart state synchronization: the cart totals now reactively recalculate on the fly when incrementing quantities across multi-pass and auto-added BOGO offers.
+
+* We’ve upgraded the **AND** filter group algorithm to a **Min-Cost Max-Flow** network model for maximum reliability. This eliminates "greedy" selection issues where one group might starve another of necessary items. Coupons+ now evaluates filter groups globally as a flow network, guaranteeing optimal item allocation no matter how groups are ordered or how items were added to the cart. This means you can have filters that overlap in different groups and each group will select the most optimal items regardless of the order of the groups or the order of the items in the cart.
+
+* In both BOGO offers, the default option for *When items eligible for discount aren't in the cart* is now **Let the customer add them manually**. This only applies to new offers added in the dashboard and of course the option can be changed when configuring the offer. **Existing offers continue to work the way they were saved before**, no change manual change needed.
 
 = 1.8.0 - October 12, 2026 =
 
@@ -172,7 +244,7 @@ We offer a free service that allows you to import ready-to-use presets. These ar
 = 1.1.3 = 
 + More dashboard improvements and bug fixes. Hopefully the dashboard should be super smooth to use now.
 = 1.1.2 =
-*UPDATE*: updated dashboard ui with more improvements and bug fixes
+*UPDATE*: updated dashboard ui with more improvements and bug fixes.
 *FIX*: Fixed a bug when the preconditions failed.
 
 = 1.1.1 =

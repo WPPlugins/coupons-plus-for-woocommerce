@@ -1,16 +1,12 @@
-import React, {FC, ReactNode} from "react";
-import {ComponentAction, ComponentRuntimeDataWithParentType, getDefaultRuntimeComponentData} from "./tree/components";
-import {Tabs} from "./tree/fields/tabs";
-import {__} from "./globals";
-import {ComponentsMeta, getComponentMeta, getComponentMetaData} from "./tree/ComponentsMeta";
-import {QuantityRenderer, QuantityMeta} from "./tree/cards/Quantity";
+import { FC, ReactNode } from "react";
+import { ComponentAction, ComponentRuntimeDataWithParentType, getDefaultRuntimeComponentData } from "./tree/components";
+import { __ } from "./globals";
+import { ComponentsMeta, getComponentMeta, getComponentMetaData } from "./tree/ComponentsMeta";
+import { QuantityRenderer } from "./tree/cards/Quantity.card";
 import classNames from "classnames";
-import {ProductsRenderer} from "./tree/cards/ProductsRenderer";
-import {NULL} from "sass";
-import {QuantityDecision} from "./TestablesPopupWindow";
-import {getCardRendererFromType} from "./tree/cards";
-import {TestableData} from "./tree/store";
-import {withDecodedEntities} from "./helpers";
+import { getCardRendererFromType } from "./tree/cards";
+import { TestableData } from "./tree/store";
+import { withDecodedEntities } from "./helpers";
 
 export type ExtraTestableFieldsProps = {
     componentRuntimeData: ComponentRuntimeDataWithParentType[],

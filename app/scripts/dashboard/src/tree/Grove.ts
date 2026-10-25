@@ -8,9 +8,9 @@ import {TestableNode} from "./TestableNode";
 import {Flow, FlowState} from "./Flow";
 import {NestedTestableNodeData} from "./InMemoryTestableNode";
 import {MemoryBranchNode, NestedBranchData} from "./MemoryBranchNode";
-import {TreeNodeFactory} from "./TreeNodeFactory";
-import {generateIdForType} from "./NodeHelpers";
-import {TierType} from "./tiers";
+import { TreeNodeFactory } from "./TreeNodeFactory";
+import { generateIdForType } from "./NodeHelpers";
+import { TierType } from "./tiers";
 
 export type TreeNodeData = {
     id: string,

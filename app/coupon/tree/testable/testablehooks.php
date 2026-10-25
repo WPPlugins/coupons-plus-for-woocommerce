@@ -2,6 +2,7 @@
 
 namespace CouponsPlus\App\Coupon\Tree\TestableHooks;
 
+use CouponsPlus\App\Coupon\Abilities\DashboardCard;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\App\Coupon\Tree\Abilities\Branch;
 use CouponsPlus\App\Coupon\Tree\Testable\ProtectedGlobalState;
@@ -86,20 +87,35 @@ function useBranch() : ?Branch
  * @param callable(): T $callback
  * @return T
  */
-function excludingTestableTypes(array $testableTypesToExclude, callable $callback)
+function excludingTestableTypes(array $testableTypesToExclude, callable $callback): array
 {
-    $key = ProtectedGlobalState::getInstance()->addData('excluded_testables', new Collection($testableTypesToExclude));
+    $keys = [
+        // these are the types to exclude
+        ProtectedGlobalState::getInstance()->addData('testables_to_exclude', new Collection($testableTypesToExclude)),
+        // and these are the objects that were excluded at runtime (with options loaded etc.)
+        ProtectedGlobalState::getInstance()->addData('excluded_testables', new Collection([])),
+    ];
 
     $result = $callback();
+    $excludedAtRuntime = ProtectedGlobalState::getInstance()->getData('excluded_testables') ?? new Collection([]);
 
-    ProtectedGlobalState::getInstance()->removeData($key);
+    array_map(fn($key) => ProtectedGlobalState::getInstance()->removeData($key), $keys);
 
-    return $result;
+    return [$result, $excludedAtRuntime];
 }
 
-function useExcludedTestableTypes() : Collection
+function useExcludedTestableTypes() : array
 {
-    return ProtectedGlobalState::getInstance()->getData('excluded_testables') ?? new Collection([]);
+    return [
+        ProtectedGlobalState::getInstance()->getData('testables_to_exclude') ?? new Collection([]),
+        function(DashboardCard $testable) {
+            $excluded = ProtectedGlobalState::getInstance()->getData('excluded_testables');
+
+            if ($excluded instanceof Collection) {
+                $excluded->push($testable);
+            }
+        }
+    ];
 }
 
 /**

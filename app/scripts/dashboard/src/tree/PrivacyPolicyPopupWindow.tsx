@@ -1,14 +1,8 @@
-import React, { FC, useMemo, useRef, useState } from "react";
+import { FC, useMemo } from "react";
 import { PopupWindow, ScreenProps } from "../PopupWindow";
 import { useAtom } from "jotai/index";
 import { __, CouponsPlus } from "../globals";
-import { NewTreeActions } from "./NewTreeActions";
-import { MultiSelect } from "./fields/MultiSelect";
-import { BuyXGetYSpecificProductConfigFields } from "./BuyXGetYSpecificProductConfigFields";
-import { merge } from "lodash";
-import { BuyXGetYNotInCartNotificationWindowStateAtom, PrivacyPolicyWindowStateAtom } from "./atoms";
-import { BuyXGetYNotInCartNotificationConfigFields } from "./BuyXGetYNotInCartNotificationConfigFields";
-import { NotInCartNotification } from "./cards/BuyXGetY";
+import { PrivacyPolicyWindowStateAtom } from "./atoms";
 import { getPopupStackDimensionCalculators } from "./ulitilies";
 import { useOpenPopupsCount } from "./hooks";
 

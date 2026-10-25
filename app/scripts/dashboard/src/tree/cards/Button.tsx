@@ -25,7 +25,7 @@ export const Button: FC<ButtonProps & PropsWithChildren<HTMLButtonElement>> = ({
         'bg-gray-450 hover:bg-gray-150 hover:bg-opacity-70 bg-opacity-30 border-gray-300 text-gray-650': preset === 'gray-darker',
         'bg-blue-normal bg-opacity-90 border-blue-200 text-blue-10 hover:bg-blue-tint-200': preset === 'blue',
         'bg-transparent hover:bg-gray-150 hover:bg-opacity-10 bg-opacity-0 border-transparent text-gray-700': preset === 'transparent',
-    }, className)} 
+    }, className)}
         onClick={onClick} {...props}>
         {children}
     </EmulatedButton>

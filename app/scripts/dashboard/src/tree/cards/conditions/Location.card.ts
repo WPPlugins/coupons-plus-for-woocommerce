@@ -1,19 +1,18 @@
-import {__, CouponsPlus} from "../../../globals"
-import {ComponentMeta} from "../../ComponentsMeta"
-import {iconWithClassName} from "../../IconWithClassName"
-import {CardRenderer, CardRendererContext} from "../../CardRenderers";
-import {usingTestableOptions} from "../CardHelpers"
-import {ComponentCategory} from "../../components";
-import {inclusionValueValidatorFieldsMap} from "../InclusionValueValidator";
-import {FieldType} from "../../fields";
-import {SelectOption} from "../../fields/MultiSelectSearch";
-import {fieldsCacheContainer} from "../../FieldsCache";
-import {colors} from "../../Colors";
-import React from "react";
-import {CustomProductOptionValue} from "../Products";
-import {TierType} from "../../tiers";
-import {getCardComponentData} from "../../cards";
-import {request} from "../../Color";
+import { __, CouponsPlus } from "../../../globals";
+import { ComponentMeta } from "../../ComponentsMeta";
+import { iconWithClassName } from "../../IconWithClassName";
+import { CardRenderer, CardRendererContext } from "../../CardRenderers";
+import { usingTestableOptions } from "../CardHelpers";
+import { ComponentCategory } from "../../components";
+import { inclusionValueValidatorFieldsMap } from "../InclusionValueValidator";
+import { FieldType } from "../../fields";
+import { SelectOption } from "../../fields/MultiSelectSearch";
+import { fieldsCacheContainer } from "../../FieldsCache";
+import { colors } from "../../Colors";
+import { CustomProductOptionValue } from "../Products.card";
+import { TierType } from "../../tiers";
+import { getCardComponentData } from "../../cards";
+import { request } from "../../Color";
 
 const _checkOnLabel = {
     billingAdress: __('Billing Address'),

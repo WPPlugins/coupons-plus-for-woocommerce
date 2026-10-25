@@ -6,7 +6,7 @@ import { TreeDashboardSection } from "./TreeDashboardSections";
 import { ReactFlowInstance } from "@xyflow/react";
 import mitt from "mitt";
 import { PreloadedDynamicValues } from "./export/ComponentExporterImporter";
-import { NotInCartNotification, ProductData } from "./cards/BuyXGetY";
+import { NotInCartNotification, ProductData } from "./cards/BuyXGetY.card";
 import { PopupWindowProps } from "../PopupWindow";
 import { SelectOption } from "./fields/MultiSelectSearch";
 import { ReactNode } from "react";

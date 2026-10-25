@@ -13,10 +13,18 @@ class IgnorableCardsTestableGroup extends FilterableGroupDecorator implements Fi
 {
     public function filter(Collection $testables, ItemsSet $passedItems): ItemsSet
     {
-        $testableTypesToIgnore = useExcludedTestableTypes();
+        [$testableTypesToIgnore, $setIgnoredTestables] = useExcludedTestableTypes();
 
-        $allowedTestables = $testables->filter(function (DashboardCard $testable) use ($testableTypesToIgnore) {
-            return !$testableTypesToIgnore->have($testable->getType());
+        $allowedTestables = $testables->filter(function (DashboardCard $testable) use ( $setIgnoredTestables, $testableTypesToIgnore) {
+            $isToBeExcluded = $testableTypesToIgnore->have($testable->getType());
+
+            if ($isToBeExcluded) {
+                $setIgnoredTestables($testable);
+
+                return false;
+            }
+
+            return true;
         });
 
         return $this->filterableGroup->filter($allowedTestables, $passedItems);

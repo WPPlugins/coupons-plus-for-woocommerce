@@ -1,4 +1,5 @@
 import React, {FC, useEffect, useRef, useState} from "react";
+import { renderToStaticMarkup } from 'react-dom/server';
 import {TreePreconditions} from "./TreePreconditions";
 import {useAtom, useAtomValue, useSetAtom} from "jotai/index";
 import {
@@ -26,6 +27,8 @@ import classNames from "classnames";
 import {nanoid} from "nanoid";
 import AutosizeInput from 'react-input-autosize';
 import { CouponField } from "./CouponField";
+import { mapValues, pick } from "lodash";
+import { getComponentMetaFromType } from "./ComponentsMeta";
 
 export type TreeSidebarRightProps = {}
 
@@ -97,12 +100,15 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
             <CouponField />
         </div>
         <div className="grid grid-cols-1 gap-1">
-            {CouponsPlus.environment === 'development' && <div className="grid gap-2" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            {CouponsPlus.environment === 'development' && <div className="grid gap-2" style={{ gridTemplateColumns: '0.375fr 0.375fr 0.25fr' }}>
                 <Button width="wrap" size="small" preset={'gray'} onClick={(e) => exportGroveToConsole('preset', e)} >
                     Exp. preset
                 </Button>
                 <Button width="wrap" size="small" preset={'gray'} onClick={(e) => exportGroveToConsole('server', e)}>
                     Exp. Server
+                </Button>
+                <Button width="wrap" size="small" preset={'gray'} onClick={(e) => exportComponentsMetaToConsole(e)}>
+                    C
                 </Button>
             </div>}
             <p className="text-smaller-3 text-gray-800/30">cmd = copy. shift = grove only. option = pieces</p>
@@ -149,6 +155,34 @@ function exportGroveToConsole(target: ExportImportTarget = 'preset', event: Reac
                 console.error('Failed to copy to clipboard:', err)
                 toast.error('Failed to copy to clipboard')
             })
+        }
+    }
+}
+
+async function exportComponentsMetaToConsole(event: React.MouseEvent) {
+    const copy = event.metaKey
+    let serverComponentsData = pick(CouponsPlus.components, ['filters', 'conditions', 'offers'])
+    // we need to map each: type(id), name, icon, aliases
+    const components = mapValues(serverComponentsData, componentsForType => {
+        return mapValues(componentsForType, ({ type, name }) => ({
+            type,
+            name,
+            icon: renderToStaticMarkup(getComponentMetaFromType(type)?.icon?.('popup') || <></>)
+        }))
+    })
+    const componentsJSON = JSON.stringify(components)
+
+    console.log('Exported Components Meta Data:')
+    console.log(componentsJSON)
+
+    // Copy to clipboard
+    if (copy) {
+        try {
+            await navigator.clipboard.writeText(componentsJSON)
+            toast.success(`Exported components meta to clipboard!`)
+        } catch (err) {
+            console.error('Failed to copy to clipboard:', err)
+            toast.error('Failed to copy to clipboard')
         }
     }
 }

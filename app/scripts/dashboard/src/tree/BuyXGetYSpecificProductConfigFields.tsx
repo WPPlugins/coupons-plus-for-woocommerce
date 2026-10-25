@@ -1,15 +1,15 @@
-import React, {FC, useEffect, useState} from "react";
-import {MultiSelect} from "./fields/MultiSelect";
-import {ProductsFieldProps} from "./cards/Products";
-import {__, CouponsPlus} from "../globals";
-import {MultiSelectSearch} from "./fields/MultiSelectSearch";
-import {mapLocalMetaFieldOptions} from "./cards/FieldHelpers";
-import {NumberInput, NumberInputProps} from "./fields/NumberInput";
-import {getBOGOOfferNumberInputProps, getNumberContainerClasses} from "./fields/NumberFieldUtils";
-import {Tabs} from "./fields/tabs";
-import {mapFromMeta} from "./fields/TabHelpers";
-import {BuyXGetXOptions, Qty, qtyType} from "./cards/BuyXGetX";
-import {BuyXGetYSpecificProductWindowContextData} from "./atoms";
+import { FC, useEffect, useState } from "react";
+import { MultiSelect } from "./fields/MultiSelect";
+import { ProductsFieldProps } from "./cards/Products.card";
+import { __, CouponsPlus } from "../globals";
+import { MultiSelectSearch } from "./fields/MultiSelectSearch";
+import { mapLocalMetaFieldOptions } from "./cards/FieldHelpers";
+import { NumberInput, NumberInputProps } from "./fields/NumberInput";
+import { getBOGOOfferNumberInputProps, getNumberContainerClasses } from "./fields/NumberFieldUtils";
+import { Tabs } from "./fields/tabs";
+import { mapFromMeta } from "./fields/TabHelpers";
+import { BuyXGetXOptions, Qty, qtyType } from "./cards/BuyXGetX.card";
+import { BuyXGetYSpecificProductWindowContextData } from "./atoms";
 
 export type BuyXGetYSpecificProductConfigFieldsProps = {
     context?: BuyXGetYSpecificProductWindowContextData | null
@@ -37,7 +37,7 @@ export const BuyXGetYSpecificProductConfigFields: FC<BuyXGetYSpecificProductConf
     const [qty, setQty] = useState<Qty>(context?.data?.qty ?? {type: 'any', amount: 1});
     const [discountType, setDiscountType] = useState<BuyXGetXOptions['discount']['type']>(context?.data?.discount?.type ?? 'free');
     const [discountAmount, setDiscountAmount] = useState<number>(context?.data?.discount?.amount ?? 100);
-    const [notInCartMode, setNotInCartMode] = useState<BuyXGetXOptions['missingItemsInCart']['mode']>(context?.data?.missingItemsInCart.mode ?? 'auto-add');
+    const [notInCartMode, setNotInCartMode] = useState<BuyXGetXOptions['missingItemsInCart']['mode']>(context?.data?.missingItemsInCart.mode ?? 'manual-add');
 
     useEffect(() => {
         // when type changes to advanced, change apply mode to manual

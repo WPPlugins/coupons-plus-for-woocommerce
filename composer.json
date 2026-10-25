@@ -65,8 +65,10 @@
       "cd app/scripts/welcome && npm run build"
     ],
     "test:install": [
-      "cd tools/phpunit && composer install",
-      "bin/install-wp-tests.sh coupons_plus_test root '' 127.0.0.1 latest false"
+      "composer install -d tools/phpunit",
+      "[ -f \"${TMPDIR:-/tmp}/wordpress/wp-settings.php\" ] || rm -rf \"${TMPDIR:-/tmp}/wordpress\"",
+      "[ -f \"${TMPDIR:-/tmp}/wordpress-tests-lib/includes/functions.php\" ] || rm -rf \"${TMPDIR:-/tmp}/wordpress-tests-lib\"",
+      "echo y | bin/install-wp-tests.sh coupons_plus_test root '' 127.0.0.1 latest false"
     ],
     "pre-test": [
       "chmod +x tests/setup-ci.sh && ./tests/setup-ci.sh",

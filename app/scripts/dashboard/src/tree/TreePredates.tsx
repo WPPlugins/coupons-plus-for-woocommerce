@@ -8,8 +8,8 @@ import {Context} from "./Context";
 import {__, CouponsPlus} from "../globals";
 import {RightContextButton} from "./RightContextButton";
 import {NoPredates} from "./NoPredates";
-import {WeeklyScheduleMeta} from "./cards/conditions/WeeklySchedule";
-import {HolidaysMeta} from "./cards/conditions/Holidays";
+import { WeeklyScheduleMeta } from "./cards/conditions/WeeklySchedule.card";
+import { HolidaysMeta } from "./cards/conditions/Holidays.card";
 import {predatesConditionPalette} from "./predatesPalette";
 import {VerticalOrConnector} from "./VerticalOrConnector";
 

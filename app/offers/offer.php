@@ -9,10 +9,12 @@ use CouponsPlus\App\Coupon\ComponentOptionsRegistry;
 use CouponsPlus\App\Offers\Abilities\SchedulableOffer;
 use CouponsPlus\App\Offers\OffersRegistrator;
 use CouponsPlus\Original\Cache\MemoryCache;
+use CouponsPlus\Original\Characters\StringManager;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\JSONMapper;
 use CouponsPlus\Original\Collections\MappedObject;
 use CouponsPlus\Original\Collections\Mapper\Types;
+use CouponsPlus\Original\Environment\Env;
 use WC_Cart;
 use WC_Coupon;
 use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
@@ -55,17 +57,19 @@ Abstract Class Offer implements DashboardCard
 
     public static function getAllOptionsMap(): Collection
     {
+        $learMoreLink = StringManager::create(__('[Learn More](*1)', 'coupons-plus-for-woocommerce'))->replace('*1', Env::envData()['urls']['docs'].'/offers/applying-an-offer-repeatedly');
+
         return static::getOptions()->concat([
             '__BASE__' => [
                 'isRecursive' => Types::BOOLEAN()->withDefault(false)->meta([
                     'booleanLabels' => [
                         'false' => [
                             'name' => __('Once per order', 'coupons-plus-for-woocommerce'),
-                            'description' => __('Apply the offer only once per order.', 'coupons-plus-for-woocommerce'),
+                            'description' => __('Apply the offer only once per order.', 'coupons-plus-for-woocommerce') . ' ' . $learMoreLink,
                         ],
                         'true' => [
                             'name' => __('Repeatedly', 'coupons-plus-for-woocommerce'),
-                            'description' => __('Apply the offer to as many eligible items as possible per order', 'coupons-plus-for-woocommerce'),
+                            'description' => __('Apply the offer to as many eligible items as possible per order.', 'coupons-plus-for-woocommerce') . ' ' . $learMoreLink,
                         ],
                     ]
                 ]),

@@ -11,8 +11,9 @@ import { number } from "motion";
 import classNames from "classnames";
 import { RowOptions } from "./Fields/RowOptions";
 import { NumberProps } from "../fields/Number";
-import React from "react";
+import React, { type ReactNode } from "react";
 import { findFilter } from "../testables";
+import { InlineWarning } from "./InlineWarning";
 
 export enum QuantityType {
     Any = 'any',
@@ -24,7 +25,7 @@ export type QuantityOptions = AmountValidatorOptions & {
 }
 
 const type = CouponsPlus?.components?.filters?.NumberOfItems?.type || 'NumberOfItems'
-export const QuantityMeta: ComponentMeta = {
+export const QuantityMeta: ComponentMeta<QuantityOptions> = {
     id: type,
     type: 'filters',
     supportsTiers: true,
@@ -72,6 +73,47 @@ export const QuantityMeta: ComponentMeta = {
     fieldsNotes: ({ options }, scope) => [
         scope.startsWith('tier') && __('Tier: The cheapest items will be selected from the filtered items.')
     ].filter(note => !!note),
+    errors: ({ options: { quantity } }, filters) => {
+        const errors: ReactNode[] = []
+        const zeroError = <InlineWarning>
+            {__('Please add valid quantities (higher than 1).')}
+        </InlineWarning>
+        const isValidAmount = (amount: number | string) => {
+            const cleanedAmount: number = typeof amount === 'string' ?
+                // this would be ideal to tell the browser to give us the separator for the locale but currently i have no internet access so i don't have access to docs or packages.
+                ((amount.includes('.') || amount.includes(',')) ? parseFloat(amount) : parseInt(amount)) :
+                amount
+            // needs to be 1 or higher
+            return (cleanedAmount * 100) >= (1 * 100)
+        }
+        if (quantity.type === 'range') {
+            const minimum = quantity.range.minimum;
+            // [NOTE]!: i know its misspelled this is a legacy error do not try to be clever and change this.
+            const maximum = quantity.range.maxmimum;
+            // make sure we have a valid range
+            if ([minimum, maximum].some(amount => !isValidAmount(amount))) {
+                errors.push(zeroError)
+            }
+            // if min is higher then max
+            if (minimum > maximum) {
+                errors.push(
+                    <InlineWarning>
+                        {__('Minimum must be lower than maximum.')}
+                    </InlineWarning>
+
+                )
+            }
+        } else {
+            // just make sure we have 1 or more
+            if (!isValidAmount(quantity.amount)) {
+                errors.push(
+                    zeroError
+                )
+            }
+        }
+
+        return errors
+    }
 }
 export const QuantityRenderer: CardRenderer<QuantityOptions> = {
     type,

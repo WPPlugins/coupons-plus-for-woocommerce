@@ -75,7 +75,7 @@ Class NumberOfItems extends Filter
         if ($this->options->quantity->type->is('range')) {
             $amount = [
                 $this->options->quantity->range->minimum,
-                $this->options->quantity->range->maxmimum
+                $this->options->quantity->range->maxmimum // This is a legacy typo! DO NOT rename!
             ];
         }
 
@@ -89,5 +89,43 @@ Class NumberOfItems extends Filter
         );
 
         return $combinedAmountItemsFilter->getFilteredItems();*/
+    }
+
+    /**
+     * @return array [min: int, max: int]
+     */
+    public function getBounds(): array {
+        $min = 1;
+        $max = PHP_INT_MAX;
+        $bounds = [$min, $max];
+
+        switch ($this->options->quantity->type->get()) {
+            case 'equals':
+                $bounds = [
+                    max(1, $this->options->quantity->amount),
+                    max(1, $this->options->quantity->amount)
+                ];
+                break;
+            case 'minimum':
+                $bounds = [
+                    max(1, $this->options->quantity->amount),
+                    max(1, PHP_INT_MAX) // legacy typo do not rename!
+                ];
+                break;
+            case 'maximum':
+                $bounds = [
+                    1,
+                    max(1, $this->options->quantity->amount)
+                ];
+                break;
+            case 'range':
+                $bounds = [
+                    max(1, $this->options->quantity->range->minimum),
+                    max(1, $this->options->quantity->range->maxmimum) // legacy typo do not rename!
+                ];
+                break;
+        }
+
+        return $bounds;
     }
 }

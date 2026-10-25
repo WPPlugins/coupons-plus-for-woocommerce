@@ -1,12 +1,10 @@
-import React, {FC, useEffect, useState} from "react";
-import {NotInCartNotification} from "./cards/BuyXGetY";
-import {Text} from "./fields/Text";
-import {__, CouponsPlus} from "../globals";
-import field from "../Field";
-import {FieldsGrid, GridField} from "./fields/FieldsGrid";
-import {MultiSelectSearch} from "./fields/MultiSelectSearch";
-import {mapLocalMetaFieldOptions} from "./cards/FieldHelpers";
-import {BuyXGetXOptions} from "./cards/BuyXGetX";
+import { FC, useEffect, useState } from "react";
+import { NotInCartNotification } from "./cards/BuyXGetY.card";
+import { Text } from "./fields/Text";
+import { __, CouponsPlus } from "../globals";
+import { FieldsGrid, GridField } from "./fields/FieldsGrid";
+import { MultiSelectSearch } from "./fields/MultiSelectSearch";
+import { mapLocalMetaFieldOptions } from "./cards/FieldHelpers";
 
 export type BuyXGetYNotInCartNotificationConfigFieldsProps = {
     notification: NotInCartNotification,
