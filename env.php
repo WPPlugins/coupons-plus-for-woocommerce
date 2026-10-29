@@ -24,4 +24,24 @@ return array (
     ),
     'readme' => 'readme.md',
   ),
+  'runtimes' => 
+  array (
+    'php' => 
+    array (
+      'build' => '8.5',
+      'lint_source' => '8.5',
+      'lint_build' => '8.5',
+      'tests_e2e' => 'latest',
+      'tests_php' => '7.4',
+    ),
+    'node' => 
+    array (
+      'build' => '20',
+    ),
+  ),
+  'tests' => 
+  array (
+    'playwright' => true,
+    'php' => true,
+  ),
 );

@@ -152,3 +152,7 @@ input[type='text']:focus {
 #coupons-plus-admin .react-datepicker__day--keyboard-selected {
     @apply bg-transparent;
 }
+
+#coupons-plus-admin #coupon_urls {
+    @apply bg-transparent;
+}

@@ -90,6 +90,7 @@ export class DashboardManager
         });
     }
 
+
     getHeadingRoot()
     {
         return $('.woocommerce-layout__header-heading--coupons-plus')

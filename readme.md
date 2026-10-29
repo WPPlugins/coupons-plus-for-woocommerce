@@ -5,7 +5,7 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
@@ -142,6 +142,14 @@ The discount will apply automatically to all items in those categories in the ca
 4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
 
 == Changelog ==
+
+= 1.9.1 - October 29, 2026 =
+
+**Bug Fixes**
+
+* Added support for Coupon URLs 1.3.4
+
+* Fixed some conditions not showing up in the dashboard.
 
 = 1.9.0 - October 25, 2026 =
 

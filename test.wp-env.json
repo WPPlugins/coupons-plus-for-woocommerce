@@ -1,7 +1,6 @@
 {
   "testsEnvironment": false,
-  "phpVersion": "7.4",
-  "port": 8880,
+  "port": 8888,
   "plugins": [
     "https://downloads.wordpress.org/plugin/woocommerce.zip",
     "."
