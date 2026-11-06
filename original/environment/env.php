@@ -134,20 +134,22 @@ Class Env
     /**
      * @return mixed
      */
-    private static function loadEnvData() : array
+    public static function loadEnvData(?string $dir = null) : array
     {
-        $mainEnv = require static::directory() . '/env.php';
+        $srcDir = $dir ?: static::directory();
+        $mainEnv = require $srcDir . '/env.php';
         $localEnv = [];
 
-        $localEnvFile = static::directory() . '/env.local.php';
-        $CIEnvFile = static::directory() . '/env.ci.php';
+        $localEnvFile = $srcDir . '/env.local.php';
+        $CIEnvFile = $srcDir . '/env.ci.php';
+
+        if (file_exists($localEnvFile)) {
+            $localEnv = require "$localEnvFile";
+        }
 
         if (getenv('CI') && file_exists($CIEnvFile)) {
             // load the ci-specific env to be merged with the main env
             $localEnv = require "$CIEnvFile";
-        }
-        if (file_exists($localEnvFile)) {
-            $localEnv = require "$localEnvFile";
         }
 
         return array_merge_recursive($mainEnv, $localEnv);

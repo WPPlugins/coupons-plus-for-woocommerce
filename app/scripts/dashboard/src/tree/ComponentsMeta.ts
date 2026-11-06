@@ -242,6 +242,7 @@ export type ComponentMeta<Options extends object = any> = {
     action?: (componentData: ComponentRuntimeData<Options>[]) => ComponentAction,
     isExclude?: (componentData: ComponentRuntimeData<Options>) => boolean
     supportsExamples?: boolean
+    docs?: string, // for now a str, but in the future this might be a bool that indicates that an api with a list of relevant docs is available.
     category?: string,
     supportsTiers?: boolean, // whether this component can be used inside a tier or not. Default is false
     tierType?: TierType,

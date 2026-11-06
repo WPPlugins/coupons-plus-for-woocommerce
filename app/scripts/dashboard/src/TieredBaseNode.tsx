@@ -8,11 +8,12 @@ import {useCardRenderer} from "./tree/hooks";
 import {getComponentMetaFromType} from "./tree/ComponentsMeta";
 import {isConfigurable} from "./TestablesPopupWindow";
 import {PopupWindowStateContext, TreeContextData} from "./tree/atoms";
-import {TestablesSaver} from "./tree/TestablesSaver";
+import { TestablesSaver } from "./tree/TestablesSaver";
 import {useOpenTestablesPopupWindow} from "./tree/useOpenTestablesPopupWindow";
 import {CardRendererFromCardComponentDataDecorator} from "./tree/CardRenderer";
 import {ConditionColorPalette} from "./tree/Colors";
 import {useTreeNodeTestable} from "./tree/TreeHooks";
+import { __ } from "./globals";
 
 export type TieredBaseNodeProps = {}
 /**
@@ -86,6 +87,7 @@ export const TieredBaseNode: FC<TieredBaseNodeProps & NodeProps> = ({id, data}) 
                       context={'tier-base'}
                       className={'overflow-hidden rounded-[18px]'}
                       cardRenderer={cardRenderer}
+                ariaLabel={__('Tier base')}
                       onClick={canBeEdited ? openPopup : undefined}
             />
         </Card>

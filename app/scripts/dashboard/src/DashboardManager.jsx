@@ -101,7 +101,7 @@ export class DashboardManager
         const el = anchor.parent().children('.cp-classic-mode-note')
 
         if (!el.length) {
-            anchor.before(`<div class="cp-classic-mode-note text-smaller-1 opacity-40 mb-2">${__('Classic mode: this coupon runs in classic mode. Coupons+ is ignored for this coupon.')}</div>`)
+            anchor.before(`<div class="cp-classic-mode-note pointer-events-none text-smaller-1 opacity-40 mb-2">${__('Classic mode: this coupon runs in classic mode. Coupons+ is ignored for this coupon.')}</div>`)
         }
     }
 
@@ -205,7 +205,9 @@ export class DashboardManager
         if (this.state.model === 'tree') {
             atomsStore.set(ModelAtom, 'tree');
         } else {
+            // it is the legacy rows
             atomsStore.set(ModelAtom, 'rows');
+            this.couponsPlusElement?.css('marginTop', (16 * 4) + 'px')
         }
         dashboardState.isOpened = true
         makeBodyUnscrollabble()
@@ -219,7 +221,7 @@ export class DashboardManager
         if(!this.getCouponsPlusHeadingContentElement().length) {
             heading.append(`
                 <div class="cp-heading flex flex-row items-center self-stretch">
-                    <button class="cp-view-switch-to-classic flex flex-row items-center space-x-2 px-5 ml-[calc(var(--large-gap)*-1)] h-full border-r-px border-gray-200">
+                    <button class="cp-view-switch-to-classic flex flex-row items-center space-x-2 px-5 h-full border-r-px border-gray-200">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>

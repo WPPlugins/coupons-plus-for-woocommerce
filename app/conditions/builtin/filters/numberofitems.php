@@ -12,6 +12,7 @@ use CouponsPlus\App\Quantities\AmountValidator;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use CouponsPlusDependencies\Mistralys\SubsetSum\SubsetSum;
+use function CouponsPlus\App\Coupon\Tree\TestableHooks\useExcludedTestableTypes;
 
 /**
  * The number of items across all products.
@@ -95,6 +96,16 @@ Class NumberOfItems extends Filter
      * @return array [min: int, max: int]
      */
     public function getBounds(): array {
+        // if this is called in a context where no quantity is allowed then return a min of 1.
+        [$excludedFilters] = useExcludedTestableTypes();
+
+        if ($excludedFilters->have(NumberOfItems::TYPE)) {
+            // no qty bounds so no ceiling to the match
+            return [
+                1,
+                PHP_INT_MAX
+            ];
+        }
         $min = 1;
         $max = PHP_INT_MAX;
         $bounds = [$min, $max];

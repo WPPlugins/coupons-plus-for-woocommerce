@@ -2,7 +2,7 @@ import React, {FC} from "react";
 import {Button} from "./Button";
 import {__, CouponsPlus} from "../../globals";
 import {CustomVariationField} from "./CustomVariationField";
-import {AttributesRenderer} from "./Attributes";
+import { AttributesRenderer } from "./Attributes.card";
 import classNames from "classnames";
 
 export type CustomAttribute = {

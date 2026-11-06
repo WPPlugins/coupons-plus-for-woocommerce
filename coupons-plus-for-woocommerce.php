@@ -6,7 +6,7 @@ use CouponsPlus\Original\Installation;
 /*
  * Plugin Name: Coupons+
  * Description: Next-generation coupon offers engine for WooCommerce. Create advanced deals, smart BOGO offers, and more!
- * Version: 1.9.1
+ * Version: 1.9.2-beta.1
  * Author: neblabs
  * Text Domain: coupons-plus-for-woocommerce
  * Domain Path: /international
@@ -67,9 +67,11 @@ if (class_exists('CouponsPlus\\App\\Coupon\\CouponsManager')) {
 
 require_once plugin_dir_path(__FILE__) . 'bootstrap.php';
 
-/**
- * This only registers the installation hooks (e.g. register_activation_hook)
- */
-new Installation\Installator;
+add_action('plugins_loaded', function() {
+    /**
+     * This only registers the installation hooks (e.g. register_activation_hook)
+     */
+    new Installation\Installator;
 
-(new EventsRegistrator)->registerEvents();
+    (new EventsRegistrator)->registerEvents();
+});

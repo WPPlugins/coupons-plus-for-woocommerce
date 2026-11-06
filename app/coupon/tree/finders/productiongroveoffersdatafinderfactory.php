@@ -2,6 +2,7 @@
 
 namespace CouponsPlus\App\Coupon\Tree\Finders;
 
+use CouponsPlus\App\Coupon\Tree\Testable\IgnoringFiltersFromBranchFilterableSet;
 use WC_Coupon;
 use CouponsPlus\Original\Environment\Env;
 use CouponsPlus\App\Factory\FactoryOverloader;
@@ -31,7 +32,9 @@ class ProductionGroveOffersDataFinderFactory
             new PathRecorderFilterableSet(
                 new ItemSetUsingBranchFilterableSet(
                     new ItemsSetSorterFromBranchFilterableSet(
-                        $itemsSetFiltererFromData
+                        new IgnoringFiltersFromBranchFilterableSet(
+                            $itemsSetFiltererFromData
+                        )
                     )
                 )
             ),

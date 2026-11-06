@@ -19,6 +19,15 @@ new DashboardManager(store);
 
 const container = document.getElementById('coupons-plus');
 
+if (typeof window !== 'undefined') {
+    // save the ref for later use
+    (window as any).cprdom = [
+        window.React,
+        window.ReactDOM,
+        (window as any).ReactJSXRuntime,
+    ];
+}
+
 if (container) {
     const root = createRoot(container);
     const queryClient = new QueryClient()

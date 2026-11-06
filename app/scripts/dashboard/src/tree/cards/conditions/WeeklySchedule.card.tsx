@@ -124,7 +124,7 @@ export const WeeklyScheduleRenderer: CardRenderer<WeeklyScheduleOptions> = {
                     {time.type === 'hours' ? (
                         <ul className={'flex gap-1'}>{time.value.map((hour, index, hours) => (
                             <li>
-                                <span className="font-medium">{getHour12Format(parseInt(hour)).hour}</span>
+                                <span className="font-medium">{getHour12Format(parseInt(hour)).hour} {/* do not remove this space here*/}</span>
                                 <span className="opacity-70">
                                     {getHour12Format(parseInt(hour)).label}
                                 </span>

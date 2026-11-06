@@ -44,7 +44,9 @@ export interface ScreenProps {
 export type ScreenContentTab = {
     id: string,
     label: string,
-    icon?: ReactNode
+    icon?: ReactNode,
+    suffix?: ReactNode,
+    onClick?: () => void
 }
 
 export type onScreenContentTabChange = (newTab: ScreenContentTab['id']) => void

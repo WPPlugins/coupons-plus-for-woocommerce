@@ -143,6 +143,20 @@ The discount will apply automatically to all items in those categories in the ca
 
 == Changelog ==
 
+= Unreleased =
+
+**Bug Fixes**
+
+* The bugs on the *duplicate* mode of the **BOGO: Same Products** offer have been fixed. This mode is still in preview as noted in the UI.
+
+* Added docs link to the **BOGO: Same Products** offer.
+
+* Removed development command labels on the dashboard sidebar.
+
+* Added support for Coupons+ Pro 3.0.0
+
+* Added support for ignoring the Quantity filter in any branch that requires it.
+
 = 1.9.1 - October 29, 2026 =
 
 **Bug Fixes**

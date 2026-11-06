@@ -40,7 +40,7 @@ export const TestableCompositeRenderer: FC<NodeProps> = ({id}) => {
     const testableComposite = <TestableComposite id={id} color={color} isRoot={isARootNode} removable={true} forceExpanded={expanded} onGroupEdit={(isOpen) => { setExpanded(!isOpen) }} />;
 
     if (isARootNode) {
-        return <div className={'relative testable-composite-group'}>
+        return <div className={'relative testable-composite-group'} aria-label={__('Node testable composite')}>
             <Handle type={'target'} position={Position.Top} color={{
                 color: colors.gray,
                 tint(color, type, context) {

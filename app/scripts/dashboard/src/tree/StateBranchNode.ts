@@ -209,8 +209,19 @@ export class StateBranchNode<TestableNodeType extends TestableNode = TestableNod
         }).filter(v => v !== undefined)
     }
 
-    getChildIndex(childId: string): number {
-        return this.getChildrenIds().indexOf(childId)
+    getChildIndex<Type extends number | string = number>(childId: string, type: 'number' | 'letter' = 'number'): Type {
+        const indexToLetter = (index: number | undefined): string => {
+            if (index === undefined) return '';
+            return String.fromCharCode(65 + index); // 65 is ASCII for 'A'
+        };
+        const index = this.getChildrenIds().indexOf(childId)
+
+        if (type === 'letter') {
+            /** @ts-ignore */
+            return indexToLetter(index)
+        }
+        /** @ts-ignore */
+        return index
     }
 
     getChildAtIndex<ReturnedChildren extends any = ChildrenType>(index: number, factory?: (child: ChildrenType) => ReturnedChildren): ReturnedChildren | undefined {

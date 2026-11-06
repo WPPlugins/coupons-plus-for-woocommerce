@@ -15,6 +15,7 @@ import { type ComponentType } from "./tree/ComponentsMeta";
 import { SmoothHeight } from "./tree/cards/SmoothHeight";
 import { useAtomValue } from "jotai";
 import { DrawerIsOpeningAtom } from "./tree/atoms";
+import { InlineLinkText } from "./tree/fields/InlineLinks";
 
 export const CurrentComponentType = createContext<ComponentType | null>(null)
 export type PopupWindowHeaderProps = Omit<ScreenNavigation, 'screenId'> & {
@@ -258,7 +259,7 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                                         more={__('More')}
                                         less={__('Less')}
                                         className="--w-120 block text-base text-gray-800/40 leading-[18px] text-left --leading-[20px] whitespace-pre-line"
-                                        anchorClass={classNames("ml-1 inline cursor-pointer font-regular", resolveTint(themeColor, 'popupwindow.link', 'text-purple-normal', 'get', 'text.dark.primary'))}
+                                        anchorClass={classNames("---ml-1 inline cursor-pointer font-regular", resolveTint(themeColor, 'popupwindow.link', 'text-purple-normal', 'get', 'text.dark.primary'))}
                                     >
                                         {normalizedDescription}
                                     </ShowMore></ SmoothHeight>
@@ -281,10 +282,11 @@ export const PopupWindowHeader: FC<PopupWindowHeaderProps> = ({
                                 [`text-gray-800/50 --bg-white bg-gray-300/10 after:bg-gray-200`]: selectedTab === tab.id,
                                 'text-gray-800/30': selectedTab !== tab.id,
                             })}
-                            onClick={onSelectedTab?.bind(this, tab.id)}
+                            onClick={tab.onClick?.bind?.(this) ?? onSelectedTab?.bind(this, tab.id)}
                         >
                             {tab.icon}
                             {tab.label}
+                            {tab.suffix}
                         </button>))}
                 </div>
                 }
@@ -306,10 +308,20 @@ const formatText = (text: string): ReactNode => {
         if (part.startsWith('**') && part.endsWith('**')) {
             return (
                 <strong key={index} className="font-semibold">
-                    {part.slice(2, -2)}
+                    maybeAddLinksToText({part.slice(2, -2)})
                 </strong>
             );
         }
-        return part;
+
+
+        return maybeAddLinksToText(part);
     });
 };
+
+const maybeAddLinksToText = (part: string): ReactNode => {
+    if (typeof part === 'string' && /\[.+\]\(.+\)/i.test(part)) {
+        return <InlineLinkText text={part} />
+    }
+
+    return part
+}

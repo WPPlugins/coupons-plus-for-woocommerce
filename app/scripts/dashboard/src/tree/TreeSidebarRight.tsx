@@ -111,7 +111,7 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
                     C
                 </Button>
             </div>}
-            <p className="text-smaller-3 text-gray-800/30">cmd = copy. shift = grove only. option = pieces</p>
+            {CouponsPlus.environment === 'development' && <p className="text-smaller-3 text-gray-800/30">cmd = copy. shift = grove only. option = pieces</p>}
         </div>
         {false && <p className="text-smaller-1 text-gray-400">Add an action to save</p>}
         <ScrollableSidebarGroups maxHeight={desktopPreconditionsPredatesMaxHeight} className="grid grid-cols-1 gap-4">

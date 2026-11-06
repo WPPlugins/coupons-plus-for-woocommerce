@@ -2,7 +2,7 @@ import {ComponentMeta} from "../ComponentsMeta";
 import React from "react";
 import {iconWithClassName} from "../IconWithClassName";
 import {CardRenderer} from "../CardRenderers";
-import {__} from "../../globals";
+import { __, urls } from "../../globals";
 import {usingOfferOptions, withPrefix} from "./CardHelpers";
 import {FieldType} from "../fields";
 import {NumberProps} from "../fields/Number";
@@ -83,6 +83,7 @@ export const BuyXGetXMeta: ComponentMeta = {
         </svg>
     }),
     usesFilteredItems: 'as-target',
+    docs: `${urls.docs}/offers/BuyXGetX`,
     fieldsMap: ({options}) => {
 
         return ([

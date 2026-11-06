@@ -2,6 +2,7 @@
 
 namespace CouponsPlus\App\Coupon\Tree;
 
+use CouponsPlus\App\Coupon\Tree\Abilities\PartialFiltersSupport;
 use JsonSerializable;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\App\Coupon\CardData;
@@ -88,6 +89,16 @@ class Branch implements Abilities\Branch, JsonSerializable, HasItemsSetSorter
         return get_object_vars($this);
     }
 
+    public function getFilterTypesToIgnore(): Collection {
+        $filterTypesToIgnore = new Collection([]);
+        // for now only the get x on mode duplicate but as said in the calling method, this should be more robust eg the checks should be on each offer class not here
+        if (!$this->supportsQuantityFilter()) {
+            $filterTypesToIgnore->push(NumberOfItems::TYPE);
+        }
+
+        return $filterTypesToIgnore;
+
+    }
     /**
      * This definitely needs to be refactored because:
      * -sorter logic for every branch type
@@ -256,7 +267,7 @@ class Branch implements Abilities\Branch, JsonSerializable, HasItemsSetSorter
     public function filterItemsSetContextQuantityBeforePassingToBranch(ItemsSet $filteredItemsSet, TestableGroup $testableGroup): ItemsSet
     {
         // only works for bogo branches currently
-        if (!$this->isBogoBranch()) {
+        if (!$this->isBogoBranch() || !$this->supportsQuantityFilter()) {
             return $testableGroup->filterSet($filteredItemsSet);
         }
 
@@ -351,5 +362,41 @@ class Branch implements Abilities\Branch, JsonSerializable, HasItemsSetSorter
             function ($offer) : bool {
                 return in_array((string) $offer->getType(), [BuyXGetX::TYPE, BuyXGetY::TYPE], true);
         });
+    }
+
+    public function supportsQuantityFilter(): bool {
+        if ($this->is('tiered')) {
+            // maybe yeah, maybe not.
+            // not for quantity tiers
+            // yeah for everything else
+            // for now though, let's just check for the qty filter.
+            // but this shouldb extended should we add more filters (very possible) or conditions (unlikely not to support qty)
+            if ((string) $this->extraData->baseTestable->testableType === 'filter' && $this->extraData->baseTestable->type === NumberOfItems::TYPE) {
+                // qty not supported on the root node filters
+                return false;
+            }
+
+            // but supported on other tier types
+            return true;
+        }
+
+        if ($this->children->haveNone()) {
+            return true;
+        }
+        /** * @param Offer|Abilities\CardData $offer */
+        $offer = $this->children->first();
+
+        if ($offer->getType()->___is('BuyXGetX')) {
+            // only in modes that are not 'duplicate'
+            return (string) $offer->getOptions()->quantityType !== 'duplicate';
+        }
+
+        // todo: maybe add support for other components when needed. currently this is a generic CardData obj so this requires more thought.
+        if (false && $offer instanceof PartialFiltersSupport) {
+            return $offer->supportsFilter(NumberOfItems::TYPE);
+        }
+
+        // support is implicit
+        return true;
     }
 }

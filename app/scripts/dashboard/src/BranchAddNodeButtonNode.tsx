@@ -5,6 +5,7 @@ import {useStoreAPI} from "./tree/TreeHooks";
 import {getGroveForReading} from "./tree/Grove";
 import {TreeNode} from "./tree/TreeNode";
 import {RenderedNodeData} from "./tree/FlowDataCreator";
+import { __ } from "./globals";
 
 export type BranchAddNodeButtonNodeData = {
     renderedNodeType: 'step-anchor',
@@ -25,7 +26,7 @@ export const BranchAddNodeButtonNodeBranch: FC<NodeProps & RenderedNodeData> = (
             }
 
             cloneTier(treeNode.branchNode.getLastChildId())
-        }}>
+        }} aria-label={__('Add tier')}>
             <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" className="min-w-[14px] min-h-[14px}">
                 <path d="M4 1V7M7 4H1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>

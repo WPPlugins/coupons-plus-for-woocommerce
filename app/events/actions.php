@@ -57,7 +57,7 @@ return [
     'admin_menu' => [
         'CouponsPlus\\App\\Handlers\\WelcomePageRegistrationHandler',
     ],
-    'plugins_loaded' => [
+    'after_setup_theme' => [ # cannot be on plugins_loaded since that is used by index.php to load this file
         'CouponsPlus\\App\\Handlers\\TGMLoader',
     ],
     'before_woocommerce_init' => [

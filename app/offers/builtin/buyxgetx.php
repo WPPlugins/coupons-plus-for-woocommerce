@@ -3,6 +3,8 @@
 
 namespace CouponsPlus\App\Offers\BuiltIn;
 
+use CouponsPlus\Original\Characters\StringManager;
+use CouponsPlus\Original\Environment\Env;
 use WC_Cart;
 use Exception;
 use CouponsPlus\App\Coupon\CardData;
@@ -75,7 +77,7 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
                     'fixed' => __('Classic BOGO mode. Will apply the discount to extra items. If there are extra eligible items in the cart, the discount will be applied to them. Otherwise, extra items will be added to the cart.', 'coupons-plus-for-woocommerce'),
                 ],*/
                 'labelDescriptions' => [
-                    'duplicate' => [__('Will always duplicate the eligible items in the cart. For example, if the customer added 2 eligible items, 2 extra items will be added to the cart. If the customer added 5, another extra 5 items will be automatically added to the cart. It differs from Fixed Quantity in that Fixed Quantity will attempt to  apply the discount to extra existing items in the cart if available, it will only add them if there are no extra eleigible items in the cart. Duplicate Quantity will always duplicate the items regardless of if there are eligible items in the cart that can be discounted.', 'coupons-plus-for-woocommerce')],
+                    'duplicate' => [__('Will always duplicate the eligible items in the cart. For example, if the customer added 2 eligible items, 2 extra items will be added to the cart. If the customer added 5, another extra 5 items will be automatically added to the cart. It differs from Fixed Quantity in that Fixed Quantity will attempt to  apply the discount to extra existing items in the cart if available, it will only add them if there are no extra eleigible items in the cart. Duplicate Quantity will always duplicate the items regardless of if there are eligible items in the cart that can be discounted. Since the matching items are duplicated, product filters are always ignored.', 'coupons-plus-for-woocommerce')],
                     'fixed' => [__('Classic BOGO mode. Will apply the discount to extra items. If there are extra eligible items in the cart, the discount will be applied to them. Otherwise, extra items will be added to the cart.', 'coupons-plus-for-woocommerce')],
                 ],
                 'isPreview' => [
@@ -336,6 +338,7 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
          *  *IMPORTANT*: This WILL ignore those that have been added by us and those that weren't added by us but were used for the
          *  duplication so us so as to prevent an unlimited loop.
          */
+        //xdebug_break();
         $itemsToDuplicateAndRemove = $this->getItemsToDuplicateAndRemoveFromExistingCartItems($itemsSetPassedToThisOffer);
 
         /**
@@ -354,6 +357,8 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
             );
         }
 
+        $itemsToDiscount = ItemsSet::automaticallyAddedByOffer($this->id);
+
         /** @var CartItem $itemToDuplicate */
         /** @noinspection NullPointerExceptionInspection */
         foreach ($itemsToDuplicateAndRemove->get('duplicate')->asArray() as $itemToDuplicate) {
@@ -362,10 +367,11 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
              * A new instance of the engine will run after the cart changes, and this offer will run again until there are no more
              * items to duplicate.
              */
-            $this->cartModifier->addFromCart(
-                $itemToDuplicate,
-                $itemToDuplicate->getState('quantity'),
-                $this->id
+            $itemsToDiscount->addItem(
+                PendingCartItem::create(
+                    $itemToDuplicate,
+                    $itemToDuplicate->getState('quantity')
+                )
             );
         }
 
@@ -373,7 +379,7 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
          * Return the items added by us because this is a duplicate.
          * These are the items that will be discounted.
          */
-        return ItemsSet::automaticallyAddedByOffer($this->id);
+        return $itemsToDiscount;
     }
 
     private function getItemsToDuplicateAndRemoveFromExistingCartItems(ItemsSet $itemsSetPassedToThisOffer): Collection
@@ -411,8 +417,12 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
                     $itemsToDuplicate->push($cartItemPassedToThisOffer->withState([
                         'quantity' => $quantityInTheCart - $quantityAddedByUs
                     ]));
-                } else if ($quantityAddedByUser * 2 !== $quantityInTheCart) {
-                    // the user seems to have removed or changed somehow the quantities in the cart, so let's adjust them becuase we always want double the quantity
+                } else if ($quantityAddedByUs > $quantityAddedByUser) {
+
+                    $itemsToRemove->push($cartItemPassedToThisOffer->withState([
+                        'quantity' => $quantityAddedByUs - $quantityAddedByUser
+                    ]));
+                    /*// the user seems to have removed or changed somehow the quantities in the cart, so let's adjust them becuase we always want double the quantity
                     $this->cartModifier->modify(function (WC_Cart $cart) use (
                         $quantityAddedByUser,
                         $cartItemPassedToThisOffer) {
@@ -424,7 +434,7 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
                             true
                         );
                         $cart->calculate_totals();
-                    });
+                    });*/
                     /*$cartItemPassedToThisOffer->setState('quantity', $quantityAddedByUs - $quantityInTheCart);
                     $itemsToRemove->push($cartItemPassedToThisOffer);*/
                 } /** @noinspection MissingOrEmptyGroupStatementInspection */ else {
