@@ -1,4 +1,4 @@
-import React, {FC, ReactNode, useContext, useMemo, useRef} from "react";
+import React, { FC, ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import {TabField} from "./tree/fields/TabField";
 import {ComponentRuntimeData, ComponentRuntimeDataWithParentType,} from "./tree/components";
 import {type ComponentMeta, getComponentMeta, getComponentMetaData} from "./tree/ComponentsMeta";
@@ -191,11 +191,11 @@ export function useFieldRenderContext(
                             return <div className={classNames('flex flex-col space-y-2', {
                                 'w-full': !autoWidthCols
                             })}>
-                                {field.map(f => renderField(f, renderContext, undefined, true, bottomNoticesPortalRef))}
+                                <React.Fragment key={field.id}>{field.map(f => renderField(f, renderContext, undefined, true, bottomNoticesPortalRef))}</React.Fragment>
                             </div>
                         }
 
-                        return renderField(field, renderContext, undefined, !autoWidthCols, bottomNoticesPortalRef)
+                        return <React.Fragment key={field.id}>{renderField(field, renderContext, undefined, !autoWidthCols, bottomNoticesPortalRef)}</React.Fragment>
                     })}
                 </div>
                 <div ref={bottomNoticesPortalRef} className={'empty:hidden'}></div>
@@ -296,8 +296,8 @@ export const Fields: FC<FieldsProps> = ({componentRuntimeData, onUpdate, notes, 
     }
     const componentMeta = getComponentMeta(parentType, type);
     const cardType = getComponentMetaData(componentMeta)
-    const fieldsMap = ((typeof componentMeta?.fieldsMap === 'function' ? componentMeta.fieldsMap(componentRuntimeData, scope, suggestedScope) : componentMeta?.fieldsMap) || []).filter(Boolean)
-    const fieldsMapLast = ((typeof componentMeta?.fieldsMapLast === 'function' ? componentMeta.fieldsMapLast(componentRuntimeData, scope) : componentMeta?.fieldsMapLast) || []).filter(Boolean)
+    const fieldsMap = ((typeof componentMeta?.fieldsMap === 'function' ? componentMeta.fieldsMap(componentRuntimeData, scope, suggestedScope) : componentMeta?.fieldsMap) || [])
+    const fieldsMapLast = ((typeof componentMeta?.fieldsMapLast === 'function' ? componentMeta.fieldsMapLast(componentRuntimeData, scope) : componentMeta?.fieldsMapLast) || [])
     const internalExtraFieldsMap = getInternalExtraFieldsMap(componentRuntimeData, componentMeta!, cardType)
     const clientNotes = typeof componentMeta?.fieldsNotes === 'function' ? componentMeta.fieldsNotes(componentRuntimeData, scope) : (componentMeta?.fieldsNotes || [])
 
@@ -306,13 +306,25 @@ export const Fields: FC<FieldsProps> = ({componentRuntimeData, onUpdate, notes, 
     // one p-1 to account for the scaled items on hover (they would be clipped otherwise because of the overflow-y-scroll situation)
     // update: i dont know which field and this make it not align with the headers so ill remove it and see a fix when the "scaled items on hover" appear.
     return <div className="flex flex-col gap-6 w-full ----overflow-y-scroll ---p-1 pb-5">
-        {[...fieldsMap, internalExtraFieldsMap, ...fieldsMapLast].filter(i => !!i).map(renderFieldRow)}
+
+        {[
+            ...fieldsMap.map((row, index) => ({ key: `main-${index}`, row })),
+            { key: 'internal', row: internalExtraFieldsMap },
+            ...fieldsMapLast.map((row, index) => ({ key: `last-${index}`, row })),
+        ]
+            .filter(({ row }) => !!row)
+            .map(({ key, row }) => (
+                <React.Fragment key={key}>
+                    {renderFieldRow(row)}
+                </React.Fragment>
+            ))}
         {[...(cardType?.notes || []), ...clientNotes]?.map(note => <ToolTip id={'note'}
-                                                                            title={''}
-                                                                            content={[note]}
-                                                                            style={'light'} width={'full'}
-                                                                            animate={false}
+            title={''}
+            content={[note]}
+            style={'light'} width={'full'}
+            animate={false}
         />)}
+
     </div>
 }
 

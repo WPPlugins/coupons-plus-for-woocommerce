@@ -3,7 +3,7 @@ import { useAtomValue } from "jotai";
 import { PermissionToLoadRemoteAtom } from "../atoms";
 import { __, domains } from "../../globals";
 import { updatePreference } from "./preferences/preferences";
-import { useIsMobile, useTreeDashboardAvailableDimensions } from "../hooks";
+import { useIsMobile, useSidebarWidth, useTreeDashboardAvailableDimensions } from "../hooks";
 import { Tabs } from "../fields/tabs";
 import classNames from "classnames";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,7 +14,8 @@ export type TreePreferencesProps = {
 }
 
 export const TreePreferences: FC<TreePreferencesProps> = ({}) => {
-    const {leftOffset, rightOffset, edgeOffset} = useTreeDashboardAvailableDimensions()
+    const { leftOffset, edgeOffset } = useTreeDashboardAvailableDimensions()
+    const sideBarWidth = useSidebarWidth() 
     const isMobile = useIsMobile()
     const connectPermissionEnabled = useAtomValue(PermissionToLoadRemoteAtom)
     const [preferenceLoading, setPreferenceLoading] = React.useState<boolean>(false);
@@ -27,8 +28,8 @@ export const TreePreferences: FC<TreePreferencesProps> = ({}) => {
     return <div className={classNames('w-full h-full relative overflow-y-scroll flex flex-col items-center', {
         'bg-white': isMobile,
     })} style={{
-        paddingLeft: isMobile ? mobilePaddingLeft : leftOffset,
-        paddingRight: isMobile ? mobilePaddingRight : rightOffset,
+        paddingLeft: isMobile ? mobilePaddingLeft : 64,
+        paddingRight: isMobile ? mobilePaddingRight : sideBarWidth + 64,
         paddingTop: isMobile ? mobilePaddingTop : (edgeOffset + 120),
         paddingBottom: isMobile ? 100 : 0,  // Account for mobile bottom nav
         }}>

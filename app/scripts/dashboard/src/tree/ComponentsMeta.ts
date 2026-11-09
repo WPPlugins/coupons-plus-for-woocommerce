@@ -10,6 +10,7 @@ import { PopupWindowStateContext } from "./atoms";
 import { ExportImportTarget } from "./export/Exporters";
 import { ReactNode } from "react";
 
+
 // Dynamic import of all meta components from the cards directory using Vite
 // @ts-ignore
 const modules = import.meta.glob(['./cards/*.card.tsx', './cards/conditions/*.card.tsx', "./cards/stubs/*.tsx"], { eager: true });

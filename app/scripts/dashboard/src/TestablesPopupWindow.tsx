@@ -1695,7 +1695,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         const desc = getComponentMetaDataField(componentMeta, 'description');
 
         const suggestedScopeDesc =  typeof desc == 'function' ? desc({suggestedScope}) : desc;
-        const excludedNote = isExclude(componentData) && componentType === 'filters' ? `**${__('Note: the user may have these items in the cart. This filter will ignore them.')}**` : ''
+        const excludedNote = isExclude(componentData) && componentType === 'filters' && context.scope !== 'custom-filtered-items-map' ? `**${__('Note: the user may have these items in the cart. This filter will ignore them.')}**` : ''
         let description = ''
         if (suggestedScopeDesc) {
             description = `${suggestedScopeDesc}\n${excludedNote}`
@@ -2119,7 +2119,12 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                     // since this is the screen for the first config, when adding other components such as conditions, the next screens never apply to them
                     canNavigateFurther = false
                 } else {
-                    canNavigateFurther = supportsMultipleComponents && !hasQuantityFilter
+                    if (context.scope === 'custom-filtered-items-map') {
+                        // not on advanced get y
+                        canNavigateFurther = false
+                    } else {
+                        canNavigateFurther = supportsMultipleComponents && !hasQuantityFilter
+                    }
                 }
 
                 const errorsContent = getErrorsContentForFooter('config.initial')

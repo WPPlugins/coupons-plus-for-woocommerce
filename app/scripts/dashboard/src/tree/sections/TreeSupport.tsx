@@ -4,12 +4,14 @@ import classNames from "classnames";
 import { __, urls } from "../../globals";
 import { EmulatedButton } from "../EmulatedButton";
 import { Button } from "../cards/Button";
+import { useSidebarWidth } from "../hooks";
 
 export type TreeSupportProps = {
 }
 
 export const TreeSupport: FC<TreeSupportProps> = ({}) => {
-    return <div className="px-10 py-20 w-full flex justify-center items-center">
+    const sideBarWidth = useSidebarWidth()
+    return <div className="px-10 py-20 w-full flex justify-center items-center" style={{ paddingRight: sideBarWidth }}>
         <div className="grid grid-cols-2 gap-5 justify-center items-start max-w-200">
             <div className="rounded-[26px] bg-gray-200/30 py-6 px-1 border-px border-gray-200/40">
                 <CTA

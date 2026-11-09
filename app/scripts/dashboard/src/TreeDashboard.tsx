@@ -26,6 +26,7 @@ import { TestableGroupModePopupWindow } from "./tree/TestableGroupModePopupWindo
 import { PrivacyPolicyPopupWindow } from "./tree/PrivacyPolicyPopupWindow";
 import { DashboardHeader } from "./DashboardHeader";
 import { TreeSupport } from "./tree/sections/TreeSupport";
+import { TreeCouponURLs } from "./tree/sections/TreeCouponURLs";
 
 export type TreeDashboardProps = {}
 
@@ -41,7 +42,7 @@ export const sections = [
     },
     {
         id: TreeDashboardSection.Url,
-        component: CouponURLsPanel
+        component: TreeCouponURLs
     },
     {
         id: TreeDashboardSection.Advanced,
@@ -59,13 +60,7 @@ const TreeDashboardContent: FC<{}> = () => {
     const verticalOffset = useAtomValue(sidebarEdgeOffsetAtom)
     const currentSectionId = useAtomValue(CurrentDashboardSectionIdAtom)
 
-    const setViewportDimensions = useSetAtom(viewportDimensionsAtom)
-
     //const [ref, {width, height}] = useMeasure<HTMLDivElement>()
-
-    /*useEffect(() => {
-        setViewportDimensions({width, height})
-    }, [width, height]);*/
 
     const SelectedSectionComponent = sections.find(section => section.id !== OffersSection.id && section.id === currentSectionId)?.component
 

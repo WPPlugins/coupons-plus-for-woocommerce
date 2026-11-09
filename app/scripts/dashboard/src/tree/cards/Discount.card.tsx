@@ -13,6 +13,9 @@ import {iconWithClassName} from "../IconWithClassName";
 import {ListItem} from "./ListItem";
 import {RowOptions} from "./Fields/RowOptions";
 import {ComponentCategory} from "../components";
+import { Accordion } from "../Accordion";
+import { Button } from "./Button";
+import { getProUpgradeLabel, openProUpgradePage } from "../actions/NonImplementedMessage";
 
 export enum DiscountScope {
     FilteredItems = 'filtereditems',
@@ -124,7 +127,8 @@ export const DiscountMeta: ComponentMeta = {
                 fieldOptions: {}
             },
         ],
-        scope as DiscountOptions['scope'] === DiscountScope.FilteredItems && CouponsPlus.implementations.offers.Discount.extra && [
+        /** @deprecated. only show it on the coupons that already have this saved. */
+        limit?.isEnabled && scope as DiscountOptions['scope'] === DiscountScope.FilteredItems && CouponsPlus.implementations.offers.Discount.extra && [
             {
                 id: 'limit.isEnabled',
                 renderType: FieldType.BooleanButton,
@@ -207,7 +211,7 @@ export const DiscountMeta: ComponentMeta = {
                 }
             }
         ],
-        CouponsPlus.implementations.offers.Discount.extra && [
+        CouponsPlus.implementations.offers.Discount.extra ? [
             {
                 id: 'hardLimit.isEnabled',
                 renderType: FieldType.BooleanButton,
@@ -219,7 +223,7 @@ export const DiscountMeta: ComponentMeta = {
                             scope as DiscountOptions['scope'] === 'cartsubtotal' ? __('The maximum discount that can be applied to the cart subtotal.') : undefined,
                             scope as DiscountOptions['scope'] !== 'cartsubtotal' ? __('The maximum discount that can be applied to the cart for this offer.') : undefined,
                             scope as DiscountOptions['scope'] !== 'cartsubtotal' ? __('The discount to apply to the cart will not exceed this amount. This is not a per-item limit.') : undefined,
-                            __('This limit applies to this offer only. It is calculated independently of all other offers & discounts from this and other coupons.')
+                            __('This limit applies to this offer type only. It is calculated independently of all other offers & discounts from this and other coupons.')
                             /*__('This limit applies only to this specific Discount offer, and is not affected by other offers from this and other coupons in the cart.')*/
                         ] : [].filter(a => a),
                         // bellow the button
@@ -238,7 +242,43 @@ export const DiscountMeta: ComponentMeta = {
                     }
                 }
             }
-        ],
+        ] : [{
+            id: 'hardLimit.isEnabled',
+            renderType: FieldType.Custom,
+            fieldProps: () => ({
+                component: <Accordion title={<div className="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="min-w-4 max-w-4 min-h-4 max-h-4">
+                        <path fillRule="evenodd" d="M11.622 1.602a.75.75 0 0 1 .756 0l2.25 1.313a.75.75 0 0 1-.756 1.295L12 3.118 10.128 4.21a.75.75 0 1 1-.756-1.295l2.25-1.313ZM5.898 5.81a.75.75 0 0 1-.27 1.025l-1.14.665 1.14.665a.75.75 0 1 1-.756 1.295L3.75 8.806v.944a.75.75 0 0 1-1.5 0V7.5a.75.75 0 0 1 .372-.648l2.25-1.312a.75.75 0 0 1 1.026.27Zm12.204 0a.75.75 0 0 1 1.026-.27l2.25 1.312a.75.75 0 0 1 .372.648v2.25a.75.75 0 0 1-1.5 0v-.944l-1.122.654a.75.75 0 1 1-.756-1.295l1.14-.665-1.14-.665a.75.75 0 0 1-.27-1.025Zm-9 5.25a.75.75 0 0 1 1.026-.27L12 11.882l1.872-1.092a.75.75 0 1 1 .756 1.295l-1.878 1.096V15a.75.75 0 0 1-1.5 0v-1.82l-1.878-1.095a.75.75 0 0 1-.27-1.025ZM3 13.5a.75.75 0 0 1 .75.75v1.82l1.878 1.095a.75.75 0 1 1-.756 1.295l-2.25-1.312a.75.75 0 0 1-.372-.648v-2.25A.75.75 0 0 1 3 13.5Zm18 0a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.372.648l-2.25 1.312a.75.75 0 1 1-.756-1.295l1.878-1.096V14.25a.75.75 0 0 1 .75-.75Zm-9 5.25a.75.75 0 0 1 .75.75v.944l1.122-.654a.75.75 0 1 1 .756 1.295l-2.25 1.313a.75.75 0 0 1-.756 0l-2.25-1.313a.75.75 0 1 1 .756-1.295l1.122.654V19.5a.75.75 0 0 1 .75-.75Z" clipRule="evenodd" />
+                    </svg>
+                    <div>{__('More')}</div>
+                </div>}
+                >
+                    <div className="grid grid-cols-1 gap-3">
+                        <h2 className="text-1x text-gray-800/70">
+                            {__('Do more with Pro')}
+                        </h2>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="min-w-6 max-w-6 min-h-6 max-h-6">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002" />
+                                </svg>
+                                <div className="grid grid-cols-1 gap-0">
+                                    <h3 className="text-smaller-0 text-gray-800/60">
+                                        {__('Add a total amount limit (cap)')}
+                                    </h3>
+                                    <p className="text-smaller-1 text-gray-800/40">
+                                        {__('Set a maximum discount for this Offer, like 10% capped at $50')}
+                                    </p>
+                                </div>
+                                <Button preset="gray" size="extra-small" width="wrap" onClick={openProUpgradePage}>
+                                    {getProUpgradeLabel()}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </Accordion>
+            })
+        }], 
     ]
 }
 

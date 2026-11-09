@@ -16,6 +16,7 @@ import {RowOptions} from "./Fields/RowOptions";
 import {getBOGOOfferNumberInputProps} from "../fields/NumberFieldUtils";
 import { InlineWarning } from "./InlineWarning";
 import { AutoAddedListItem } from "./AutoAddedListItem";
+import { DuplicateFields } from "./DuplicateFields";
 
 export type qtyType = 'simple' | 'advanced'
 export type Qty = {
@@ -58,7 +59,7 @@ export type BuyXGetXOptions = ProductDiscountOptions & {
     },
 }
 export const type = 'BuyXGetX'
-export const BuyXGetXMeta: ComponentMeta = {
+export const BuyXGetXMeta: ComponentMeta<BuyXGetXOptions> = {
     id: type,
     type: 'offers',
     fieldsTitlePrefix: false,
@@ -84,6 +85,7 @@ export const BuyXGetXMeta: ComponentMeta = {
     }),
     usesFilteredItems: 'as-target',
     docs: `${urls.docs}/offers/BuyXGetX`,
+    supportsRecursion: ({ options }) => options.quantityType !== 'duplicate',
     fieldsMap: ({options}) => {
 
         return ([
@@ -100,7 +102,9 @@ export const BuyXGetXMeta: ComponentMeta = {
                         labels: {
                             input: {
                                 inputLeftOutside: <span
-                                    className="inline-flex pl-1 text-gray-300 !font-normal uppercase">{__('Get')}</span>
+                                    className="inline-flex pl-1 text-gray-300 !font-normal uppercase">{__('Get')}</span>,
+                                inputRightOutside: <span
+                                    className="inline-flex --pl-1 text-gray-300/60 !font-light uppercase">{__('Extra')}</span>
                             }
                         },
                         border: false
@@ -129,17 +133,26 @@ export const BuyXGetXMeta: ComponentMeta = {
             [
                 {
                     id: 'quantityType',
-                    title: __('Experimental mode'),
+                    renderType: FieldType.Custom,
+                    fieldProps: (options: BuyXGetXOptions, onUpdate, { componentRuntimeData, field }) => {
+                        return {
+                            component: <DuplicateFields
+                                componentRuntimeData={componentRuntimeData}
+                                onUpdate={onUpdate}
+                            />
+                        }
+                    }
+                    /* //                    title: __('Experimental mode'),
                     renderType: FieldType.Tab,
                     fieldOptions: {
                         direction: 'vertical',
-                    }
+                    } */
 
                 }
             ]
         ]
     ],
-    fieldsNotes: ({options}) => options.quantityType === 'fixed' ? [
+    fieldsNotes: ({ options }) => (options.quantityType === 'fixed') ? [
         __('This offer uses the filtered items as the qualifier for the offer. This means the items matching your filters are what a customer must buy to unlock the offer, and they will not be discounted themselves. The discount will be applied to the cheapest additional items of the same type in the cart.'),
         __('For example: If you create a "Buy 1, Get 1 Free" offer for Category A. If a customer adds just one $25 shirt from this category, the offer will automatically add a second, identical $25 shirt to the cart and make it free. However, if the customer manually adds 2 qualifying shirts before applying the coupon, no extra item will be added and the discount will be applied to the cheapest'),
         /*__('Setting a quantity in your filters is required for this offer')*/

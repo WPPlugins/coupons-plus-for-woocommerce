@@ -1,7 +1,7 @@
-import React, {FC} from "react";
+import React, { FC } from "react";
 import classNames from "classnames";
 import {Color, ColorWithCustomTint, resolveTint} from "./Color";
-import {colors} from "./Colors";
+import { colors } from "./Colors";
 
 export type IconicTabProps = {
     icon: React.ReactNode,

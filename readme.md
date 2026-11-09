@@ -5,7 +5,7 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
@@ -143,7 +143,7 @@ The discount will apply automatically to all items in those categories in the ca
 
 == Changelog ==
 
-= Unreleased =
+= 1.9.2 - November 09, 2026 =
 
 **Bug Fixes**
 
@@ -156,6 +156,12 @@ The discount will apply automatically to all items in those categories in the ca
 * Added support for Coupons+ Pro 3.0.0
 
 * Added support for ignoring the Quantity filter in any branch that requires it.
+
+* The *repeatedly* feature on **BOGO: Same Products** is now disabled when the experimental mode *'duplicate'* is selected since that mode is already applied repeatedly.
+
+* Dashboard: Fixed sidebar position on some sections of the Coupons+ Dashboard.
+
+* Trimmed Composer dependencies. Coupons+ now ships in a leaner package.
 
 = 1.9.1 - October 29, 2026 =
 

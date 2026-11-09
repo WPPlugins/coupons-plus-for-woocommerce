@@ -71,4 +71,11 @@ export const __ = (text: string): string => {
 };
 export const getRegisteredComponentsMeta = (window as any)?.CouponsPlusAPI?.getRegisteredComponents || (() => []);
 export const getRegisteredCardRenderers = (window as any)?.CouponsPlusAPI?.getRegisteredComponents || (() => {});
-export const hasProInstalled = CouponsPlus.implementations['Coupons+ Pro']
+export const hasProInstalled = CouponsPlus.implementations['Coupons+ Pro'];
+
+// save the ref for later use
+(window as any).cprReact = [
+    window.React,
+    window.ReactDOM,
+    (window as any).ReactJSXRuntime,
+];

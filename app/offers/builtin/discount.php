@@ -2,35 +2,20 @@
 
 namespace CouponsPlus\App\Offers\BuiltIn;
 
-use CouponsPlus\App\Offers\HardLimits;
-use CouponsPlus\App\Conditions\BuiltIn\Filters\NoItems;
 use CouponsPlus\App\Conditions\CartItem;
 use CouponsPlus\App\Conditions\ItemsSet;
-use CouponsPlus\App\Coupon\CardData;
-use CouponsPlus\App\Coupon\TestableData;
-use CouponsPlus\App\Coupon\Tree\Abilities;
-use CouponsPlus\App\Coupon\Tree\Abilities\ErrorHandler;
-use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 use CouponsPlus\App\Coupon\Tree\Sets\Factories\PriceSorterFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\ConditionFilterOrOfferFromDataFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\ContextFromTestableGroupDataFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\FilterableGroupFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\OnErrorJSONFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\StandaloneProductionTestableGroupFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\TestableGroupDataFromJSONFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\TestableGroupDataFromStandardObjectFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\TestableGroupFactoryFromData;
-use CouponsPlus\App\Coupon\Tree\TestableGroupData;
 use CouponsPlus\App\Helpers\Currency;
 use CouponsPlus\App\Offers\CouponCartDiscountAmount;
 use CouponsPlus\App\Offers\CouponItemDiscountAmount;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\Original\Collections\Collection;
-use CouponsPlus\Original\Collections\MappedObject;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use CouponsPlus\Original\Environment\Env;
 use CouponsPlusDependencies\Mattiasgeniar\Percentage\Percentage;
 
+use CouponsPlusPro\App\Coupon\Components\Offers\HardLimits;
 use function CouponsPlus\App\Coupon\Tree\TestableHooks\usingSorter;
 
 #[\AllowDynamicProperties]
@@ -206,7 +191,7 @@ Class Discount extends Offer
 
     protected function applyDiscountToEachProduct(ItemsSet $itemsSet, callable $getDiscount)
     {
-        $storerType = $this->hasQuantityLimit()? PriceSorterFactory::CHEAPEST : PriceSorterFactory::NONE;
+        $storerType = $this->hasQuantityLimit() || $this->hasCap()? PriceSorterFactory::CHEAPEST : PriceSorterFactory::NONE;
 
         $flattened = usingSorter((new PriceSorterFactory)->create($storerType), function () use ($itemsSet) {
             return $itemsSet->splitPublicItems()->getSortedItems();
@@ -396,6 +381,11 @@ Class Discount extends Offer
      */
     private function registerHardLimitForThisInstance()
     {
+        // this should really be a hook but this will do for now since this class will not be physically present in core.
+        if (!class_exists(HardLimits::class)) {
+            return;
+        }
+
         if (!$this->options->hardLimit->isEnabled) {
             return;
         }
@@ -418,6 +408,10 @@ Class Discount extends Offer
      */
     protected function canApplyDiscountToCurrentItem(CartItem $cartItem): bool
     {
+        if (!class_exists(HardLimits::class)) {
+            return true;
+        }
+
         $hardLimit = HardLimits::getInstance()->get($this->uniqueKey);
 
         if (!$hardLimit) {
@@ -429,6 +423,10 @@ Class Discount extends Offer
 
     private function getFinalItemDiscount(float $intendedDiscount) : float
     {
+        if (!class_exists(HardLimits::class)) {
+            return $intendedDiscount;
+        }
+
         $hardLimit = HardLimits::getInstance()->get($this->uniqueKey);
 
         if (!$hardLimit) {
@@ -436,5 +434,10 @@ Class Discount extends Offer
         }
 
         return $hardLimit->requestAndUpdateAvailableAmount($intendedDiscount);
+    }
+
+    private function hasCap(): bool
+    {
+        return $this->options->hardLimit->isEnabled;
     }
 }

@@ -514,3 +514,15 @@ export function useActiveScreenHeight(screenId, content, maxDrawerHeight) {
 
     return { screenRef, measuredHeight: effectiveHeight };
 }
+
+export const useSidebarWidth = ({ withGap }: { withGap?: boolean } = { withGap: true }) => {
+    const hasNodes = useNodesStore((state => !!state.renderedNodes.length))
+    const sideBarWidth = useAtomValue(rightSidebarWidthAtom) || 200
+
+    if (!hasNodes) {
+        // grove ain't rendered
+        return 0
+    }
+
+    return sideBarWidth + (withGap ? 32 : 0)
+}
