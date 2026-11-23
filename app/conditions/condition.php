@@ -5,6 +5,7 @@ namespace CouponsPlus\App\Conditions;
 use CouponsPlus\App\Conditions\CardExportableData;
 use CouponsPlus\App\Coupon\Abilities\DashboardCard;
 use CouponsPlus\App\Coupon\ComponentOptionsRegistry;
+use CouponsPlus\Original\Characters\StringManager;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\JSONMapper;
 use CouponsPlus\Original\Collections\MappedObject;
@@ -26,6 +27,9 @@ Abstract Class Condition implements DashboardCard
     #abstract protected function onOptionsLoaded() : void;
     /*abstract*/ public static function getUseCases() : Collection { return new Collection([]); }
     /*abstract*/ public static function getNotes() : array { return []; }
+
+    // getShortDescription: not in interface to provide bc support with older versions. a duck interface.
+    /*abstract*/ public static function getShortDescription() : string { return (''); }
 
     public function getType() : string
     {

@@ -3,6 +3,9 @@
 
 namespace CouponsPlus\App\Offers\BuiltIn;
 
+use CouponsPlus\App\Conditions\BuiltIn\Conditions\PurchaseAmount;
+use CouponsPlus\App\Conditions\Condition;
+use CouponsPlus\App\Offers\OffersSetCollection;
 use CouponsPlus\Original\Characters\StringManager;
 use CouponsPlus\Original\Environment\Env;
 use WC_Cart;
@@ -113,19 +116,50 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
     }
 
 
-    /**
-     * @param ItemsSet $itemsSet
-     * @param OfferItems $offerItems
-     * @throws CartModifiedException
-     * @noinspection PhpDocMissingThrowsInspection
-     */
-    public function apply(ItemsSet $itemsSet): void
+    protected function getDiscounts(ItemsSet $itemsSet, OfferItems $offerItems): Collection
     {
         /**
          * So at this point we have the correct items in the cart, and in the correct quantity.
          * Now we just need to register the discounts to them.
          */
-        $this->registerDiscounts($itemsSet);
+        /**
+         * Let's not register any discounts
+         */
+        if (!$itemsSet->hasItems()) {
+            return new Collection([]);
+        }
+
+        $offerFactory = new ConditionFilterOrOfferFromDataFactory($this->coupon);
+
+        if ($this->options->discount->type->is('fixed-price')) {
+            $offerData = new CardData(
+                FixedPriceInternal::TYPE,
+                new MappedObject([
+                    'amount' => $this->options->discount->amount,
+                ])
+            );
+        } else {
+            // todo: let's refactor the FREE logic to the discount offer so that it is a native option of discount
+            $isFree = $this->options->discount->type->is('free');
+
+            $offerData = new CardData(
+                Discount::TYPE,
+                new MappedObject([
+                        'type' => $isFree ? 'percentage' : $this->options->discount->type,
+                        'amount' => $isFree ? 100 : $this->options->discount->amount,
+                        'scope' => 'filtereditems',
+                    ]
+                )
+            );
+        }
+        $discount = $offerFactory->create(
+            'offer',
+            $offerData
+        );
+
+        $discount->setOriginType($this->getType());
+
+        return $discount->computeDiscounts($itemsSet, $offerItems);
     }
 
     /**
@@ -205,19 +239,16 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
              * So what if we have 0 eligible items in the cart besides the ones eligible from the "buy" side?
              * we get the cheapest one from the 'buy' side (the passed itemsset to this offer), ONLY if we have 0 eligible items in
              * the cart.
+             *
+             * Or maybe re-query the cart using the recorded path as we are doing with get y.
              */
             $itemsToAddToTheCart = $itemsInTheCartToDiscountQuantity === 0? $itemsSetPassedToThisOffer : $itemsToDiscountInCart;
             $remainingQuantity = $this->options->quantity - $itemsInTheCartToDiscountQuantity;
-            /**
-             * Execution of this offer instance will finish after adding the product to the cart
-             * A new instance of the engine will run after the cart changes, and this offer will run again.
-             */
-            /*$this->addMissingQuantityToCart(
-                $itemsToAddToTheCart,
-                $this->options->quantity - $itemsInTheCartToDiscountQuantity
-            );*/
+
             (object) $itemToAddToCart = PendingCartItem::create(
-                $this->getCheapestToAddToCart($itemsToAddToTheCart),
+                $this->getCheapestToAddToCart(
+                    $itemsSetPassedToThisOffer // needs to be the og passed to this since we are re-querying the cart
+                ),
                 $remainingQuantity
             );
 
@@ -245,6 +276,7 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
                         $allCartItemsExcludingThePassedItems = ItemsSet::createFromAllEligibleCartItemsDuringDiscovery()->without(
                             $itemsSetPassedToThisOffer
                         );
+                        //$u8sed = OffersSetCollection::getRegisteredItemSetsToUse();
                         $excluded = $itemsSetPassedToThisOffer->getSourcePath()
                             ->getTestableComposite()
                             ->filterSet($allCartItemsExcludingThePassedItems);
@@ -257,74 +289,13 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
                      */
                     // don't do selectQuantityOrdered() here because we already have the items ordered by cheapest from the code above
                     return $cheapestEligibleInTheCart->selectQuantityOrdered(
-                        'maximum',
-                        // this HAS to be maximum, otherwise if we have an incomplete qty in the cart, the items would be ignored, and we don't want that, we want to get as many as possible bellow the required qty, with no minimum
+                        'equals', // equals because we need the full set in the cart for the discount to apply.
                         $this->options->quantity
                     );
             }
         );
     }
 
-    /**
-     * Ok, so here a product will be added to the cart, which WILL cause
-     * the whole engine to run again (including this offer) because the cart changed,
-     * before control is returned to this offer again.
-     * BUT, doing so will make this offer ran again, potentially several times, and we don't want that.
-     * hmm..., maybe we can use a global flag to prevent execution of the tree if we added to the cart?
-     *But then what if we had more offers that would need to run after the cart changed? (eg: we added a 50% off product and we have another tree node in the grove that would qualify for a specific cart subtotal and bya adding the 50% off product, we'd qualify for the cart subtotal offer as well.). so i think i'll just add the products and halt execution of the current tree in favor of the new one that will run after the cart changes.
-
-     * @throws CartModifiedException|Exception
-     */
-    private function addMissingQuantityToCart(ItemsSet $itemsToDiscountInCart, int $remainingQuantity)
-    {
-        $cheapest = $this->getCheapestToAddToCart($itemsToDiscountInCart);
-
-        /**
-         * todo: so we need to check stock here
-         * todo: need to recover from exceptions here, if an exception THAT IS NOT A CartModifiedException, add the second cheapest, and so on, UNTIL WE HAVE NOTHING TO ADD THEN JUST ADD A NOTIFICATION
-         */
-        $this->cartModifier->addFromCart($cheapest, $remainingQuantity, $this->id);
-    }
-
-    private function registerDiscounts(ItemsSet $itemsToDiscount)
-    {
-        /**
-         * Let's not register any discounts
-         */
-        if (!$itemsToDiscount->hasItems()) {
-            return;
-        }
-
-        $offerFactory = new ConditionFilterOrOfferFromDataFactory($this->coupon);
-
-        if ($this->options->discount->type->is('fixed-price')) {
-            $offerData = new CardData(
-                FixedPriceInternal::TYPE,
-                new MappedObject([
-                    'amount' => $this->options->discount->amount,
-                ])
-            );
-        } else {
-            // todo: let's refactor the FREE logic to the discount offer so that it is a native option of discount
-            $isFree = $this->options->discount->type->is('free');
-
-            $offerData = new CardData(
-                Discount::TYPE,
-                new MappedObject([
-                        'type' => $isFree ? 'percentage' : $this->options->discount->type,
-                        'amount' => $isFree ? 100 : $this->options->discount->amount,
-                        'scope' => 'filtereditems',
-                    ]
-                )
-            );
-        }
-        $discount = $offerFactory->create(
-            'offer',
-            $offerData
-        );
-
-        $discount->apply($itemsToDiscount);
-    }
 
     private function resolveDuplicate(ItemsSet $itemsSetPassedToThisOffer): ItemsSet
     {
@@ -461,11 +432,40 @@ Class BuyXGetX extends Offer implements OffersItemsSetResolvable
      * @param ItemsSet $itemsToDiscountInCart
      * @return Collection|mixed|null
      */
-    private function getCheapestToAddToCart(ItemsSet $itemsToDiscountInCart)
+    private function getCheapestToAddToCart(ItemsSet $itemsSetPassedToThisOffer): CartItem
     {
         /**
          * WE NEED TO ORDER THEM BY CHEAPEST HERE BECAUSE The itemsset **MIGHT** be the original itemsset passed to this offer, which is ordered by most expensive
          */
+
+        $setWithCheapest = usingSorter(
+            $this->priceSorterFactory->create(PriceSorterFactory::CHEAPEST),
+            function () use ($itemsSetPassedToThisOffer): ItemsSet {
+                /**
+                 * Run the same origin filters but without the NumberOfItems filter
+                 */
+                [$cheapestEligibleInTheCart] = excludingTestableTypes([NumberOfItems::TYPE],
+                    function () use ($itemsSetPassedToThisOffer): ItemsSet {
+                        return $itemsSetPassedToThisOffer->getSourcePath()
+                            ->getTestableComposite()
+                            ->filterSet(
+                                ItemsSet::createFromAllEligibleCartItems() // we do not care about "discovery" here since we want the absolute cheapest that matches regardless of if if is used for discounts already i think.
+                            );
+                    });
+                /**
+                 * Ok so we got the items to discount from existing items in the cart,
+                 * fill the qty required as much as possible
+                 */
+                // don't do selectQuantityOrdered() here because we already have the items ordered by cheapest from the code above
+                return $cheapestEligibleInTheCart->selectQuantityOrdered(
+                    'equals', // equals because we need the full set in the cart for the discount to apply.
+                    $this->options->quantity
+                );
+            }
+        );
+
+        return $setWithCheapest->getItems()->first();
+
         $itemsToDiscountInCart->setItemsSorter($this->priceSorterFactory->create(PriceSorterFactory::CHEAPEST));
 
         $cheapest = $itemsToDiscountInCart->selectQuantityOrdered('maximum', 1)->getItems()->first();

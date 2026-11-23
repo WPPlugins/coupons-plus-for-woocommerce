@@ -4,6 +4,7 @@ namespace CouponsPlus\App\Offers\BuiltIn;
 
 use CouponsPlus\App\Conditions\CartItem;
 use CouponsPlus\App\Conditions\ItemsSet;
+use CouponsPlus\App\Coupon\Tree\Offers\CartItemToDiscount;
 use CouponsPlus\App\Offers\CouponItemDiscountAmount;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\Original\Collections\Collection;
@@ -20,7 +21,7 @@ Class BundlePrice extends Offer implements OffersItemsSetResolvable
 
     public static function getName() : string
     {
-        return __('Bundle Price & Multi-buy', 'coupons-plus-for-woocommerce');
+        return __('Bundle / Combo Price', 'coupons-plus-for-woocommerce');
     }
 
     public static function getDescription() : string
@@ -40,28 +41,45 @@ Class BundlePrice extends Offer implements OffersItemsSetResolvable
         ]);
     }
 
+    public function __construct($options)
+    {
+        parent::__construct($options);
+
+        $this->uniqueKey = uniqid(wp_rand(), true);
+    }
+
+
+
     public function resolveItemsToUse(ItemsSet $filteredItems): OfferItems
     {
         // pass-through, literally the only thing needed for this to support recursion
         return new OfferItems($filteredItems);
     }
 
-    public function apply(ItemsSet $itemsSet)
+    protected function getDiscounts(ItemsSet $itemsSet): Collection
     {
         $this->amountToDiscount = max(0, $itemsSet->getTotalCost() - $this->options->amount);
         $this->uniqueKey = uniqid(wp_rand(), true);
 
+        $discounts = new Collection([]);
         foreach ($itemsSet->getItems()->asArray() as $cartItem) {
             (object) $discount = $this->findMaximumDiscount($cartItem);
 
             if ($discount->get('totalDiscount')) {
-                (object) $itemDiscountAmount = new CouponItemDiscountAmount($this->coupon);
+                //(object) $itemDiscountAmount = new CouponItemDiscountAmount($this->coupon);
+                [$amount, $qty] = $discount->getValues()->asArray();
 
-                $itemDiscountAmount->setUniqueKey($this->uniqueKey);
-                $itemDiscountAmount->addCartItemKey($cartItem->getState('key'));
-                $itemDiscountAmount->addAmount(...$discount->getValues()->asArray());
+                $itemToDiscount = new CartItemToDiscount($this->coupon, $this->getOriginType(), $this->uniqueKey, $cartItem->getState('key'), $amount);
+                $itemToDiscount->calculatedQty = $qty;
+
+                $discounts->push($itemToDiscount);
+                //$itemDiscountAmount->setUniqueKey($this->uniqueKey);
+                //$itemDiscountAmount->addCartItemKey($cartItem->getState('key'));
+                //$itemDiscountAmount->addAmount(...$discount->getValues()->asArray());
             }
         }
+
+        return $discounts;
     }
 
     protected function findMaximumDiscount(CartItem $cartItem) : Collection

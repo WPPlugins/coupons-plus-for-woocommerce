@@ -5,7 +5,7 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.9.2
+Stable tag: 1.10.0
 Tested up to: 7.1
 
 Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
@@ -25,6 +25,7 @@ Coupons+ was designed from the ground up for very complex offers and discounts. 
 
 Yes, a billion. With a *b*. When we say Coupons+ is extremely powerful we really mean it: our custom *Grove* engine allows you to configure a coupon in not hundreds of millions, but billions of ways. Backed by an extensive suite of automated tests for many scenarios to ensure Coupons+ works reliably to protect your margins and increase your revenue! Such power could only be possible with a purpose-built engine like the one we engineered for Coupons+.
 
+- 5 offer types!
 
 = Key Features =
 
@@ -142,6 +143,18 @@ The discount will apply automatically to all items in those categories in the ca
 4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
 
 == Changelog ==
+
+= 1.10.0 - November 23, 2026 =
+
+**Features**
+
+* The Grove engine has a new *lookahead* feature that runs a fast and lightweight simulation that allows the new **Purchase Amount** condition to exclude BOGO items from its calculations. As a result, **Cart Subtotal** and **Cart Total** (from Coupons+ Pro) are now deprecated in favor of the new **Purchase Amount** condition. Your existing coupons that use Cart Subtotal will continue to work as they have before this change.
+
+**Bug Fixes**
+
+* The **BOGO: Same Products** offer now requires the full set of items to discount to be in the cart for the discount to apply, when on manual mode. Previously, if you had a Buy 2 Get 2 deal, when the customer had 3 eligible items on the cart, the discount would be applied to 1 in the cart. Now the offer requires the cart to have all 2 items to discount, not just 1 or 2 (partial).
+
+* Dashboard: Fixed screen flows for some contexts, mainly what third party plugins use (Coupons+ Pro for tiers).
 
 = 1.9.2 - November 09, 2026 =
 

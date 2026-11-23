@@ -87,7 +87,7 @@ export const TreeMenus: FC<TreeMenusProps> = ({ }) => {
                         <EmulatedButton
                             className={classNames("relative w-full flex items-center gap-1 rounded-3 py-1 px-2 cursor-pointer font-regular text-base !m-0 transition-all ease", {
                                 'text-gray-500 hover:bg-gray-300/10': item.id !== currentSectionId,
-                                'bg-gray-300/20 text-gray-650': item.id === currentSectionId
+                                'bg-gray-300/20 text-gray-850': item.id === currentSectionId
                             })} onClick={() => handleMenuItemClick(item.id)}>
                             {false && item.id === currentSectionId && <div className="absolute w-full h-[1px] bg-gray-200 bottom-[-10px] translate-x-1/2 -left-1/2"></div>}
                             {item.icon}

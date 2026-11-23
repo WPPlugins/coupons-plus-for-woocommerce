@@ -45,64 +45,9 @@ class ContextFromTestableGroupDataFactory
             );
         }
 
-        return new TestableGroup(
-            new SequentialTestableGroup,
-            [
-                /**
-                 * First the intersection filters (pretty much all filters fall in this category)
-                 */
-                new TestableGroup(
-                    new IgnorableCardsTestableGroup(
-                        new IntersectionTestableGroup
-                    ),
-                    $this->getIntersectionFilters($testables)
-                ),
-                /**
-                 * Then the subset filters (NumberOfItems)
-                 */
-                new BranchSubsetSumTestableGroup(
-                    new TestableGroup(
-                        new IgnorableCardsTestableGroup(
-                            new SequentialTestableGroup
-                        ),
-                        $this->getSubsetFilters($testables)
-                    )
-                )
-            ]
-        );
+        $contextFactory = new ContextFromTestablesFactory;
 
-        return new Context(
-            new $TestableComposite(
-            /**
-             * so instead of the CompositeFilter (from $TestableComposite)),
-             * here we'll refactr this sht to use an itemssetfiter composite:
-             * new ItemsSetFilterComposite([
-             *      new IntersectionFilter($this->filters->filter(function(Filter $filter) {
-                      return $filter->isIntersected();
-                    })),
-             *      new SubsetFilter($this->filters->filter(function(Filter $filter) {
-                       return $filter->isSubsetSum();
-                    })),
-             * ])
-             *
-             * of better yet, a KeepsSameSorterItemsSetFiltererComposite:
-             * new KeepsSameSorterItemsSetFiltererComposite([
-             *      new IntersectionFilter,
-             *      new SubsetFilter,
-             * ])
-             *
-             */
-                $testableGroupData->getChildren()->map(
-                    function(TestableData $testableData) use ($childrenAreConditions) : DashboardCard {
-                        return $this->ConditionFilterOrOfferFromDataFactory->create(
-                            $type = $childrenAreConditions? 'condition' : 'filter',
-                            $testableData
-                        );
-                    } 
-                )->asArray()
-            ), 
-            new OffersSet([])
-        );
+        return $contextFactory->create($testables);
     }
 
     protected function testablesAreConditionComponents(Collection $testableDatas) : bool
@@ -112,21 +57,5 @@ class ContextFromTestableGroupDataFactory
         return (bool) $testableDatas->find(function(TestableData $testableData) : bool {
             return $testableData->getTestableType()->___is('condition');
         });
-    }
-
-    private function getIntersectionFilters(Collection $testables): Collection
-    {
-        return $testables->filter(function(Filter $testable) {
-            return $testable->isIntersected();
-        });
-    }
-
-    private function getSubsetFilters(Collection $testables): Collection
-    {
-        $subsets = $testables->filter(function(Filter $testable) {
-            return $testable->isSubset();
-        });
-
-        return $subsets;
     }
 }

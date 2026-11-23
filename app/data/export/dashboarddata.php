@@ -166,6 +166,7 @@ Class DashboardData
                         'type' => esc_html($Condition::TYPE),
                         'name' => esc_html($Condition::getName()),
                         'description' => esc_html($Condition::getDescription()),
+                        'shortDescription' => esc_html($Condition::getShortDescription()),
                         'useCases' => $Condition::getUseCases(),
                         'notes' => $Condition::getNotes(),
                         // escaped individually

@@ -6,6 +6,7 @@ use CouponsPlus\App\Conditions\CardExportableData;
 use CouponsPlus\App\Conditions\ItemsSet;
 use CouponsPlus\App\Coupon\Abilities\DashboardCard;
 use CouponsPlus\App\Coupon\ComponentOptionsRegistry;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OffersDataSet;
 use CouponsPlus\App\Offers\Abilities\SchedulableOffer;
 use CouponsPlus\App\Offers\OffersRegistrator;
 use CouponsPlus\Original\Cache\MemoryCache;
@@ -33,21 +34,39 @@ Abstract Class Offer implements DashboardCard
     protected /*WC_Coupon*/ $coupon;
     protected /*MappedObject*/ $options;
     protected string $id;
+    private Collection $computedDiscounts;
+    /**
+     * When an offer originated from within another offer, set this to return its type
+     */
+    private ?string $originType = null;
 
     abstract public static function getOptions() : Collection;
 
     /**
      * @param OfferItems $offerItems this one is for the ones that implement OffersItemsSetResolvable, I know I should have refactored the offers but i need to be pragmatic so redesigning and breaking stuff is not an option right now
      */
-    abstract public function apply(ItemsSet $itemsSet);
+    # getDiscounts(): This one is the new interface but cannot be defined to provide compat with older versions of Pro. Will be added as an interface by 2028.
+    # abstract protected function getDiscounts(ItemsSet $itemsSet): Collection;
     abstract static public function getIconUrl() : string;
     public static function getNotes() : array { return []; }
     public static function getUseCases() : Collection { return new Collection([]); }
     /*abstract*/ public function onOptionsLoaded() {} #overridable iff needed
 
-    public function getType() : string
+    public function getType(): string
     {
         return static::TYPE;
+    }
+
+    // when using nested offers, set this to get the type of the offer that originated this offer
+    public function setOriginType(string $originType)
+    {
+        $this->originType = $originType;
+    }
+
+
+    public function getOriginType(): string
+    {
+        return $this->originType ?? $this->getType();
     }
 
     public static function supportsRecursion() : bool
@@ -128,6 +147,20 @@ Abstract Class Offer implements DashboardCard
     {
         $this->id = $id;
     }
+
+    public function computeDiscounts(ItemsSet $itemsSet, OfferItems $offerItems): Collection
+    {
+        $this->computedDiscounts = $this->getDiscounts($itemsSet, $offerItems);
+
+        // do not inline as we need to set this prop for later use
+        return $this->computedDiscounts;
+    }
+
+    public function getComputedDiscounts(): Collection
+    {
+        return $this->computedDiscounts ?? new Collection([]);
+    }
+
 
     /**
      * Only on 3.0 and up.

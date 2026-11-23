@@ -80,7 +80,7 @@
       "chmod +x tests/setup-ci.sh && ./tests/setup-ci.sh",
       "@pre-build"
     ],
-    "test": "@php -d xdebug.start_with_request=yes tools/phpunit/vendor/bin/phpunit --stop-on-error --stop-on-failure",
+    "test": "@php -d xdebug.start_with_request=yes tools/phpunit/vendor/bin/phpunit",
     "test:ci": "@php tools/phpunit/vendor/bin/phpunit",
     "edp": "chmod +x edp && ./edp build --target \"$RUNNER_TEMP/build\" --silent",
     "dash": "cd app/scripts/dashboard && npm",

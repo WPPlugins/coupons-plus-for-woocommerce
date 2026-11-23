@@ -3,6 +3,7 @@
 namespace CouponsPlus\App\Coupon\Tree;
 
 use CouponsPlus\App\Coupon\Tree\Abilities\PartialFiltersSupport;
+use CouponsPlus\App\Coupon\Tree\Abilities\PreFilterableItems;
 use JsonSerializable;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\App\Coupon\CardData;
@@ -357,12 +358,21 @@ class Branch implements Abilities\Branch, JsonSerializable, HasItemsSetSorter
             return false;
         }
 
-        return (bool) $this->children->find(
-            /** * @param Offer|Abilities\CardData $offer */
-            function ($offer) : bool {
-                return in_array((string) $offer->getType(), [BuyXGetX::TYPE, BuyXGetY::TYPE], true);
-        });
+        return (bool) $this->findOffer(BuyXGetX::TYPE) || $this->findOffer(BuyXGetY::TYPE);
     }
+
+
+    /**
+     * @return Offer|Abilities\CardData|null
+     */
+    public function findOffer(string $type)
+    {
+        return $this->children->find(
+            /** * @param Offer|Abilities\CardData $offer */
+            fn($offer) : bool => $offer->getType()->___is($type)
+        );
+    }
+
 
     public function supportsQuantityFilter(): bool {
         if ($this->is('tiered')) {
@@ -398,5 +408,27 @@ class Branch implements Abilities\Branch, JsonSerializable, HasItemsSetSorter
 
         // support is implicit
         return true;
+    }
+
+    /**
+     * Currently only used by BOGOs. Will ask the bogos to ignore some items that are used as gifts.
+     */
+    public function preFilterSet(ItemsSet $itemsSet): ItemsSet
+    {
+        // not dealing with non-offers branches
+        if (!$this->is('offers')) {
+            return $itemsSet;
+        }
+
+        return $this->getChildren()->reduce(function (ItemsSet $itemsSet, Abilities\CardData $offer): ItemsSet  {
+            /** @var string&PreFilterableItems $OfferClass */
+            $OfferClass = OffersRegistrator::get()->all()->find(fn(string $Offer) => $Offer::TYPE === ((string) $offer->getType()));
+
+            if (!is_a($OfferClass, PreFilterableItems::class, true)) {
+                return $itemsSet;
+            }
+
+            return $OfferClass::preFilterSet($itemsSet, $this, $offer->getOptions());
+        }, $itemsSet);
     }
 }

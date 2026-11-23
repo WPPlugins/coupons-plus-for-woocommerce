@@ -143,7 +143,8 @@ export const InclusionValueValidatorFields: FC<InclusionValueValidatorFieldsProp
                                         return merge({
                                             SelectSearchProps: {
                                                 placeholder: () => {
-                                                    if (options.inclusionType === 'allowed') {
+                                                    // quick patch: for tiers this is not passed. It is a property of the parent/base testable so for now let's just pass it if not set. This is not the best way to deal with this though but should work for a quick & dirty patch for now
+                                                    if (typeof options.inclusionType === 'undefined' || options.inclusionType === 'allowed') {
                                                         return inclusionTypeField?.allowed?.placeholder || __('Search items to include...')
                                                     }
                                                     return inclusionTypeField?.forbidden?.placeholder || __('Search items to exclude...')

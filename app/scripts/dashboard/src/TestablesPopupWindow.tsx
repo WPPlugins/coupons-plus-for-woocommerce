@@ -59,6 +59,8 @@ import { getComponentTypesThatCanBeCombined, getComponentsThatCanNeverBeCombined
 import { SmoothHeight } from "./tree/cards/SmoothHeight";
 import type { PopupWindowContentProps } from "./PopupWindowContent";
 import { ExamplesSection } from "./Examples";
+import { isDict } from "./tree/utils";
+import { MinimumCombinedCostOfItemsMeta } from "./tree/cards/MinimumCombinedCostOfItems.card";
 
 export type TestablesPopupWindowProps = {
     context: PopupWindowsState['context'],
@@ -359,7 +361,7 @@ const tabs: TabsProps['tabs'] & { title: string | ((suggestedScope: string, cont
         />,
     },
 ]
-export const isConfigurable = (filterMeta: ComponentMeta | undefined, context: PopupWindowStateContext<any>['scope'] | string = ''): boolean => {
+export const isConfigurable = (filterMeta: ComponentMeta | undefined, context: PopupWindowStateContext<any>['scope'] | string = ''): ComponentMeta['configurable'] => {
     if (!filterMeta) {
         return false
     }
@@ -370,7 +372,9 @@ export const isConfigurable = (filterMeta: ComponentMeta | undefined, context: P
         configurable = configurable(context)
     }
 
-    return configurable !== false;
+    console.log('is condifureable', configurable)
+
+    return configurable;
 }
 
 export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, onClose}) => {
@@ -764,6 +768,16 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         return filters
     }
     const applyFilters = (extraFiltersToAdd: ComponentRuntimeDataWithParentType[] = []) => {
+        console.log('applying', {
+            componentType: testableType,
+            status: 'success',
+            components: cleanFiltersBeforeApplying(filters),
+            // only send the scope when its a root node, ignore for everything else
+            ...(suggestedScope && context.data.targetType === 'root' ? {
+                extraData: { suggestedScope }
+            } : {
+            })
+        })
         close({
             componentType: testableType,
             status: 'success',
@@ -936,7 +950,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
 
         const componentRuntimeData = {
             parentType: testableType + 's' as ComponentRuntimeDataWithParentType['parentType'],
-            ...getDefaultRuntimeComponentData(componentMeta, filters),
+            ...getDefaultRuntimeComponentData(componentMeta, filters, context),
         };
         const defaultOptionsForScope = getSuggestedScopeById(suggestedScope)?.defaultOptions?.(componentRuntimeData)
 
@@ -2086,8 +2100,17 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                 if (!filterMeta) {
                     return false;
                 }
+                console.log('can navigate', isConfigurable(filterMeta, context.scope))
                 // check if the selected filter can be configured,
-                return isConfigurable(filterMeta, context.scope)
+                const configurable = isConfigurable(filterMeta, context.scope)
+
+                // now listen, why not just return false and let the TestablesPopupWindow commit and close on false? because there are scenarios in which 
+                // the component cannot be configured but we do want to move forward to a next screen, like the AnyProducts filter, we want to move to the qty screen on the new tree popup window.
+                if (isDict<{ action: string }>(configurable) && configurable.action === 'apply') {
+                    return applyFilters.bind(this)
+                }
+
+                return configurable
             },
             title: configScreenTitle('initial-config'),
             bellowTitle,
@@ -2114,6 +2137,8 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
 
 
                 const hasQuantityFilter = filters.find(filter => filter.type === QuantityMeta.id)
+                const hasCombinedSubtotal = filters.find(filter => filter.type === MinimumCombinedCostOfItemsMeta.id)
+
                 let canNavigateFurther: boolean
                 if (componentType !== 'filters') {
                     // since this is the screen for the first config, when adding other components such as conditions, the next screens never apply to them
@@ -2123,7 +2148,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
                         // not on advanced get y
                         canNavigateFurther = false
                     } else {
-                        canNavigateFurther = supportsMultipleComponents && !hasQuantityFilter
+                        canNavigateFurther = supportsMultipleComponents && !hasQuantityFilter && !hasCombinedSubtotal
                     }
                 }
 
@@ -2363,6 +2388,7 @@ export const TestablesPopupWindow: FC<TestablesPopupWindowProps> = ({context, on
         {
             id: editScreenId,
             canNavigateToThisScreen: () => {
+                console.log('edit baby')
                 if (isEditMode()) {
                     const selectedFilter = getSelectedFilter()
                     const selectedFilterMeta = selectedFilter ? getComponentMeta((testableType + 's' as unknown as ComponentType), selectedFilter?.type || '') : undefined

@@ -67,7 +67,7 @@ const getDefaultOptionsForFirstTierSubchild = (meta: ComponentMeta): Record<any,
     let options: Record<any, any> = cloneDeep(getComponentMetaData(meta).defaultOptions) || {}
 
     if (meta?.tierDefaultOptions?.first) {
-        options = meta.tierDefaultOptions.first()
+        options = meta.tierDefaultOptions.first(options)
     } else if (tiertype === TierType.Numeric) {
         // as a self-invoking anonymous function to create a new instance each time
         options = (() => ({

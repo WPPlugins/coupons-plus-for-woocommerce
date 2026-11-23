@@ -46,6 +46,7 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
                 3
             );
 
+            // todo: i dont think this is used for coupons+ 3 and up since we use a custom coupon type and we set our own usage limits.
             add_filter(
                 'woocommerce_coupon_get_apply_quantity',
                 [$this, 'addValidQuantityToWCDiscounts'],
@@ -84,11 +85,12 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
         remove_filter(
             'woocommerce_coupon_get_discount_amount',
             [$this, 'getDiscountedAmount'],
-            $priority = 10
+            $priority = 10,
+            5
         );
     }
 
-    public function addValidQuantityToWCDiscounts(int $apply_quantity, $item, WC_Coupon $coupon, WC_Discounts $WCDiscounts)
+    public function addValidQuantityToWCDiscounts( $apply_quantity, $item, WC_Coupon $coupon, WC_Discounts $WCDiscounts)
     {
         if (!$this->isOurCoupon($coupon)) {
             return $apply_quantity;
@@ -102,6 +104,11 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
     public function addValidItemsToWCDiscounts(array $itemsToDiscountUsuallyEmpty, WC_Coupon $coupon, WC_Discounts $wcDiscounts) : array
     {
         if (!$this->isOurCoupon($coupon)) {
+            return $itemsToDiscountUsuallyEmpty;
+        }
+
+        if (!$this->cartItemKey) {
+            // not set for some reason
             return $itemsToDiscountUsuallyEmpty;
         }
 
@@ -120,6 +127,9 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
 
     public function getDiscountedAmount(float $sumOfAllDiscounts, float $discountingAmount, /*array|null*/ $cartItemArray, bool $single, \WC_Coupon $coupon) /* : float*/
     {
+        if (!$this->uniqueKey) {
+            return $sumOfAllDiscounts;
+        }
         if (DiscountState::getInstance()->hasHardLimitBeenReached($this->uniqueKey)) {
             return $sumOfAllDiscounts;
         }
@@ -152,8 +162,14 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
                 $discountState->addToSumOfDiscounts($this->uniqueKey, $this->amount);
             }
 
+            // make sure the amount to discount is not over the item's price
+            $amountToDiscountOnThisCall = min($amountToDiscountOnThisCall, $discountingAmount);
+
             // here register the amount we've discounted for this item by KEY
             DiscountState::getInstance()->addToSumOfCartItemDiscounts($this->cartItemKey, $amountToDiscountOnThisCall);
+            DiscountState::getInstance()->addAppliedDiscount(
+                new AppliedDiscount($this->cartItemKey, $this->uniqueKey, $this->getOfferType(), $amountToDiscountOnThisCall)
+            );
         }
 
         // here register the total discount amount we've given so far

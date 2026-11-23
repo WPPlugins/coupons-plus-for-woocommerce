@@ -22,8 +22,9 @@ export const UserRoleMeta: ComponentMeta = {
     supportsTiers: true,
     tierFields: ['roles'],
     tierType: TierType.Fixed,
-    configurable: context => context !== 'tier-base', // only 'allowed' is allowed in base tier
-    icon: iconWithClassName(({className, context}) => {
+    configurable: context => {
+        return context === 'tier-base' ? { action: 'apply' } : true
+    }, icon: iconWithClassName(({ className, context }) => {
         if (context === 'card') {
             // solid
             return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-6">

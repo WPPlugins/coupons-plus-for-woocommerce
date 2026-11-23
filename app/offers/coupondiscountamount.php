@@ -2,12 +2,13 @@
 
 namespace CouponsPlus\App\Offers;
 
+use CouponsPlus\App\Coupon\Tree\Offers\Abilities\OfferType;
 USE WC_Coupon;
 use CouponsPlus\App\Coupon\Coupon;
 use CouponsPlus\App\Coupon\CouponRegistry;
 
 #[\AllowDynamicProperties]
-Abstract Class CouponDiscountAmount
+Abstract Class CouponDiscountAmount implements OfferType
 {
     protected /*float*/ $amount = 0.0;
     protected /*WC_Coupon*/ $classicCoupon;
@@ -15,6 +16,8 @@ Abstract Class CouponDiscountAmount
     protected static /*boolean*/ $discountHasBeenSent = [];
     protected $maximumAmount = 0;
     protected Coupon $coupon;
+    // the offer type that originated this coupon. Eg: 'Discount', 'BuyXGetX', etc. Not saving the whole $offer object since its not needed beyond this so as to prevent or minimize mem leaks
+    protected string $offerType;
 
     abstract public function getDiscountedAmount(float $sumOfAllDiscounts, float $discountingAmount, /*array|null*/ $cartItemArray, bool $single, \WC_Coupon $coupon) /* : float*/;
 
@@ -114,4 +117,13 @@ Abstract Class CouponDiscountAmount
         return $this->coupon->getClassic()->get_code() === $coupon->get_code();
     }
 
+    public function getOfferType(): string
+    {
+        return $this->offerType;
+    }
+
+    public function setOfferType(string $offerType): void
+    {
+        $this->offerType = $offerType;
+    }
 }

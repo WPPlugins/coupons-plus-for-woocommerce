@@ -2,6 +2,7 @@ import {ComponentMeta, ComponentType} from "./ComponentsMeta";
 import {__, CouponsPlus} from "../globals";
 import {cloneDeep} from "lodash";
 import { getPartialCombinationSupportData } from "./testables";
+import type { PopupWindowStateContext, TreeContextData } from "./atoms";
 
 
 export type ComponentRuntimeData<Options extends Record<string, any> = any> = {
@@ -89,12 +90,12 @@ export type ParentType = {
 
 export type ComponentRuntimeDataWithParentType<Options extends Record<string, any> = any> = ParentType & ComponentRuntimeData<Options>
 
-export const getDefaultRuntimeComponentData = (componentMeta: ComponentMeta, filters?: ComponentRuntimeDataWithParentType[]): ComponentRuntimeData => {
+export const getDefaultRuntimeComponentData = (componentMeta: ComponentMeta, filters?: ComponentRuntimeDataWithParentType[], context?: PopupWindowStateContext<TreeContextData>): ComponentRuntimeData => {
     const defaultOptions = CouponsPlus.components?.[componentMeta.type]?.[componentMeta.id]?.defaultOptions;
     const partialCombinationSupportData = getPartialCombinationSupportData(componentMeta, filters || [])
     const defaultOptionsHook = typeof partialCombinationSupportData.defaultOptions === 'function' ? partialCombinationSupportData.defaultOptions : componentMeta?.onAddDefaultOptions;
 
-    let customDefaultOptions = defaultOptionsHook?.(defaultOptions, filters)
+    let customDefaultOptions = defaultOptionsHook?.(defaultOptions, filters, context)
 
     const options = customDefaultOptions || defaultOptions
 

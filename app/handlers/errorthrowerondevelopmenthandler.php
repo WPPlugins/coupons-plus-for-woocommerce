@@ -37,7 +37,7 @@ Class ErrorThrowerOnDevelopmentHandler extends EventHandler
 
         add_filter(
             'woocommerce_coupon_error', function (string $message, $code = null) {
-                if ($code === WC_Coupon::E_WC_COUPON_INVALID_FILTERED || (new StringManager($message))->matches('/coupon is not valid/i')) {
+                if ($code === WC_Coupon::E_WC_COUPON_INVALID_FILTERED || (new StringManager($message))->matches('/(coupon is not valid)|(invalid)/i')) {
                     // ignore regular coupon errors...
                     return $message;
                 }

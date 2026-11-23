@@ -14,6 +14,7 @@ import { NumberProps } from "../fields/Number";
 import React, { type ReactNode } from "react";
 import { findFilter } from "../testables";
 import { InlineWarning } from "./InlineWarning";
+import { merge } from "lodash";
 
 export enum QuantityType {
     Any = 'any',
@@ -28,11 +29,6 @@ const type = CouponsPlus?.components?.filters?.NumberOfItems?.type || 'NumberOfI
 export const QuantityMeta: ComponentMeta<QuantityOptions> = {
     id: type,
     type: 'filters',
-    supportsTiers: true,
-    tierFields: amountValidatorTierFields(),
-    tierType: TierType.Numeric,
-    configurable: context => context !== 'tier-base',
-    supportsCustomTitleForSuggestedScopes: (suggestedScope) => true,
     icon({className}) {
         return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
             <path
@@ -43,7 +39,23 @@ export const QuantityMeta: ComponentMeta<QuantityOptions> = {
                 d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
         </svg>
     },
+    supportsTiers: true,
+    tierFields: amountValidatorTierFields(),
+    tierType: TierType.Numeric,
+    configurable: context => {
+        // now listen, why not just return false and let the TestablesPopupWindow commit and close on false? because there are scenarios in which 
+        // the component cannot be configured but we do want to move forward to a next screen, like the AnyProducts filter, we want to move to the qty screen on the new tree popup window.
+        return context === 'tier-base' ? { action: 'apply' } : true
+    },
+    supportsCustomTitleForSuggestedScopes: (suggestedScope) => true,
     canBeCombined: filters => !findFilter(filters, 'MinimumCombinedCostOfItems'),
+    tierDefaultOptions: {
+        first: (options) => (merge(options, {
+            quantity: {
+                type: 'minimum'
+            }
+        }))
+    },
     fieldsMap: (componentRuntimeData, scope, suggestedScope) => [
         [
             /* edit: this is no longer going to be needed and if you've found this please delete it

@@ -44,4 +44,9 @@ return array (
     'playwright' => true,
     'php' => true,
   ),
+  'deploy' => 
+  array (
+    'github-releases' => true,
+    'wordpress-repo' => true,
+  ),
 );

@@ -18,6 +18,7 @@ use CouponsPlus\App\Coupon\Tree\Sets\Abilities\ItemsSetSourcePath;
 use CouponsPlus\App\Coupon\Tree\Sets\SequentialItemsSetSourcePath;
 use CouponsPlus\App\Coupon\Tree\Sets\Abilities\ItemsSetSorterInterface;
 
+use function CouponsPlus\App\Coupon\Tree\TestableHooks\useExtraCartItems;
 use function CouponsPlus\App\Coupon\Tree\TestableHooks\useItemsSetSorter;
 
 #[\AllowDynamicProperties]
@@ -45,7 +46,15 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
 
     public static function createFromAllCartItems() : ItemsSet
     {
-        return static::createFromArrayOfData(WC()->cart->get_cart());
+        $allCartItems = static::createFromArrayOfData(WC()->cart->get_cart());
+
+        // now let's add extra items in the given state.
+        // this is used for the look-ahead of pending cart items in certain offers like bogos to run simulations.
+        $extraCartItems = useExtraCartItems();
+
+        $allCartItems->addItems($extraCartItems);
+
+        return $allCartItems;
     }
 
     /**
@@ -93,10 +102,17 @@ Class ItemsSet extends CartComponentsSet implements Comparable, HasItemsSetSorte
     {
         (object) $allCartItems = static::createFromAllCartItems();
 
-        return $allCartItems->withoutCollectionOf(
+        $allCartItemsExcludingSome = $allCartItems->withoutCollectionOf(
             OffersSetCollection::getRegisteredItemSetsToUse(),
             'sum' // sum so that we do NOT union same items. so 1x product a and 2x product a will become 3x product a, because items used and discounted are different.
         );
+
+        // we need to support the extra items here too. they may be duplicated though from createFromAllCartItems(), but withoutCollectionOf(...) may exclude them so.
+        $extraCartItems = useExtraCartItems();
+
+        $allCartItemsExcludingSome->addItems($extraCartItems);
+
+        return $allCartItemsExcludingSome;
     }
 
     public function __construct(...$arguments)

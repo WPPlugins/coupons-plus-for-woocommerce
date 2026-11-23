@@ -12,18 +12,29 @@ import {amountValidatorTierFields, TierType} from "../../tiers";
 import classNames from "classnames";
 import {ComponentCategory} from "../../components";
 import {RowOptions} from "../Fields/RowOptions";
+import { merge } from "lodash"
 
 export type CartTotalOptions = AmountValidatorOptions
 
 const type = CouponsPlus?.components?.conditions?.CartTotal?.type || 'CartTotal'
 export const CartTotalMeta: ComponentMeta = {
+    deprecated: true,
     id: type,
     type: 'conditions',
     category: ComponentCategory.Cart,
     supportsTiers: true,
     tierFields: amountValidatorTierFields(),
     tierType: TierType.Numeric,
-    configurable: context => context !== 'tier-base',
+    tierDefaultOptions: {
+        first: (options) => (merge(options, {
+            quantity: {
+                type: 'minimum'
+            }
+        }))
+    },
+    configurable: context => {
+        return context === 'tier-base' ? { action: 'apply' } : true
+    },
     icon: iconWithClassName(({className, context}) => {
         if (context === 'card') {
             // solid

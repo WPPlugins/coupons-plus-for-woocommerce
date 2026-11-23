@@ -6,7 +6,7 @@ import { FieldsMap } from "./fields";
 import { FieldUpdateAction } from "../Fields";
 import { SelectOption } from "./fields/MultiSelectSearch";
 import { TierType } from "./tiers";
-import { PopupWindowStateContext } from "./atoms";
+import { PopupWindowStateContext, type TreeContextData } from "./atoms";
 import { ExportImportTarget } from "./export/Exporters";
 import { ReactNode } from "react";
 
@@ -77,7 +77,6 @@ export const getComponentsOrderedByCategory = (type: ComponentType, supported: s
     components.forEach((componentMeta) => {
         const isImplemented = hasImplementation(componentMeta)
 
-        // if we only want implemented components
         if (withImplementation) {
             if (!isImplemented) {
                 // skip unimplemented components
@@ -100,6 +99,9 @@ export const getComponentsOrderedByCategory = (type: ComponentType, supported: s
             isSupported = !unsupported.includes(id)
         }
 
+        if (componentMeta.deprecated) {
+            return;
+        }
 
         if (!isSupported) {
             // skip unsupported components
@@ -212,7 +214,7 @@ const resolveComponentMeta = (componentMeta: ComponentMeta | [ComponentType, str
     return componentMeta;
 }
 
-export type OnAddDefaultOptions<Options extends object> = (defaultOptions: Options, filters: ComponentRuntimeDataWithParentType<Options>[] | undefined) => Options;
+export type OnAddDefaultOptions<Options extends object> = (defaultOptions: Options, filters: ComponentRuntimeDataWithParentType<Options>[] | undefined, context?: PopupWindowStateContext<TreeContextData>) => Options;
 
 export type ComponentMeta<Options extends object = any> = {
     id: string,
@@ -249,16 +251,17 @@ export type ComponentMeta<Options extends object = any> = {
     tierType?: TierType,
     tierFields?: string[], // (REQUIRED IF supportsTiers) IMPORTANT: these are the fields that are ONLY supported by testable partials, in dot notation, eg: ['amount', 'product.categories', etc.] IT IS VERY IMPORTANT THAT THESE FIELDS ARE DEFINED OTHERWISE USING THE WHOLE FIELDS WHEN THE BASE TESTABLE CAN BE CONFIGURED SEPARATELY WILL LEAD TO BUGS.
     tierDefaultOptions?: {
-        first: () => Record<string, any>,
+        first: (options: Options) => Record<string, any>,
         // probbaly here on new tier
     }
-    configurable?: undefined | false | ((context: string | 'tier-base') => boolean), // if undefined, it means the component is configurable. Default is undefined (configurable)
+    configurable?: undefined | boolean | ((context: string | 'tier-base') => boolean | { action: 'apply' }), // if undefined, it means the component is configurable. Default is undefined (configurable)
     incompatibleWith?: string[], // these components cannot be used together with this one
     export?: (cardData: any, exportTarget: ExportImportTarget) => any, // used when exporting the rules to a specific format (eg: coupon conditions to woocommerce format)
     priority?: number, //10 based, default is 50,
     usesFilteredItems?: 'as-conditional' | 'as-target',
     pointsAfterListItem?: ReactNode[], 
-    errors?: (self: ComponentRuntimeData<Options>, filters: ComponentRuntimeData[]) => ReactNode[] | undefined
+    errors?: (self: ComponentRuntimeData<Options>, filters: ComponentRuntimeData[]) => ReactNode[] | undefined,
+    deprecated?: boolean,
 }
 
 export const getComponentMeta = (type: ComponentType, id: string): ComponentMeta | undefined => {

@@ -2,6 +2,7 @@
 
 namespace CouponsPlus\App\Offers;
 
+use phpDocumentor\Reflection\Types\Static_;
 use WC_Coupon;
 use CouponsPlus\Original\Environment\Env;
 use CouponsPlus\Original\Collections\Collection;
@@ -30,6 +31,12 @@ class DiscountState
         //'cart item key' => (float)
     ];
 
+    /**
+     * @var Collection
+     */
+    public static $appliedDiscounts = [
+
+    ];
 
     private Collection $discounts;
 
@@ -49,6 +56,11 @@ class DiscountState
     public static function getSessionDiscountKey() : string
     {
         return Env::getWithPrefix('cart_item_discounts');
+    }
+
+    public static function getSessionAppliedDiscountsKey() : string
+    {
+        return Env::getWithPrefix('cart_item_applied_discounts');
     }
 
     protected function __construct()
@@ -102,6 +114,15 @@ class DiscountState
         return static::$sumOfDiscountAmounts->get($uniqueKey) ?? 0;
     }
 
+    public function getSumOfAppliedDiscountsBy(callable $filter): float
+    {
+        return static::$appliedDiscounts->filter($filter)->reduce(
+            fn(float $sum, AppliedDiscount $discount) => (float) bcadd((string) $sum, (string) $discount->amountToDiscountOnThisCall, 2),
+            0.0
+        ) ?? 0;
+    }
+
+
     public function getSumOfCartItemDiscounts(string $cartItemKey): float
     {
         return static::$sumOfCartItemDiscountAmounts->get($cartItemKey) ?? 0;
@@ -122,6 +143,7 @@ class DiscountState
             $discountsData[$discount->getCartItemKey()] = [
                 'coupon_code' => $discount->getClassicCoupon()->get_code(),
                 'amount' => $discount->getSumOfDiscountsForThisCartItem(),
+                //'offerType' => $discount->getOfferType() breaks tests with extra data and is not needed now so when it is we'll deal with the tests
                 /*'quantity' => $discount->getNumberOfItemsAppliedTo(), // seems unreliable right now*/
             ];
         }
@@ -195,7 +217,13 @@ class DiscountState
         static::$hardLimitsReached = new Collection([]);
         static::$sumOfDiscountAmounts = new Collection([]);
         static::$sumOfCartItemDiscountAmounts = new Collection([]);
+        static::$appliedDiscounts = new Collection([]);
         $this->discounts = new Collection([]);
         $this->resetCartData();
+    }
+
+    public function addAppliedDiscount(AppliedDiscount $appliedDiscount)
+    {
+        static::$appliedDiscounts->push($appliedDiscount);
     }
 }

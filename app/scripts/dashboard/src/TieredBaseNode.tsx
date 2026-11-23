@@ -51,7 +51,7 @@ export const TieredBaseNode: FC<TieredBaseNodeProps & NodeProps> = ({id, data}) 
     }
     const scope: PopupWindowStateContext<any>['scope'] = 'tier-base'
 
-    const canBeEdited = isConfigurable(meta, scope)
+    const canBeEdited = isConfigurable(meta, scope) === true // to account for the new actions object on false
 
     const openPopup = () => {
         const context = {

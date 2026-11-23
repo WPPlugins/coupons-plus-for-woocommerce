@@ -51,7 +51,7 @@ export const MinimumCombinedCostOfItemsMeta: ComponentMeta = {
 export const MinimumCombinedCostOfItemsRenderer: CardRenderer<MinimumCombinedCostOfItemsOptions> = {
     type,
     icon: MinimumCombinedCostOfItemsMeta.icon!,
-    prefix: '[With] *',
+    prefix: '*',
     example: __('Minimum Subtotal in Category, Brands, Tags, Group of Products, etc.'),
     AboveComputedValueTooltip: () => __('Minimum subtotal of the filtered items only, not the cart subtotal.'),
     AboveComputedValue: usingTestableOptions<MinimumCombinedCostOfItemsOptions>(({quantity: {type}}, {context}) => {
@@ -59,7 +59,7 @@ export const MinimumCombinedCostOfItemsRenderer: CardRenderer<MinimumCombinedCos
             return false
         }
 
-        return __('Minimum Subtotal')
+        return __('Minimum purchase amount')
     }),
     ComputedValue: usingTestableOptions<MinimumCombinedCostOfItemsOptions>(({quantity: {amount, type, range}}, {context}) => {
         if (context === 'tier-base') {

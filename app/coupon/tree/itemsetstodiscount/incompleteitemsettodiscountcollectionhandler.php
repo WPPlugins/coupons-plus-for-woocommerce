@@ -4,6 +4,8 @@ namespace CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount;
 
 use CouponsPlus\App\Coupon\Tree\Abilities\ItemSetToDiscountHandler;
 use CouponsPlus\App\Coupon\Tree\Abilities\ItemSetToDiscountCollectionHandler;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
+use CouponsPlus\Original\Collections\Collection;
 
 class IncompleteItemSetToDiscountCollectionHandler implements ItemSetToDiscountCollectionHandler
 {
@@ -15,7 +17,7 @@ class IncompleteItemSetToDiscountCollectionHandler implements ItemSetToDiscountC
         $this->itemSetToDiscountHandler = $itemSetToDiscountHandler;
     }
 
-    public function handle(ItemsSetToDiscountCollection $itemsSetsToDiscount)
+    public function handle(ItemsSetToDiscountCollection $itemsSetsToDiscount, OfferItems $offerItems): Collection
     {
         $itemsSetsToDiscount->getSetsThatCannotFillRequiredQuantity()->forEvery(function(ItemsSetToDiscount $itemsSetToDiscount) : void {
             /**
@@ -29,5 +31,8 @@ class IncompleteItemSetToDiscountCollectionHandler implements ItemSetToDiscountC
              */
             $this->itemSetToDiscountHandler->handle($itemsSetToDiscount);
         });
+
+        // no discounts here...
+        return new Collection([]);
     }
 }

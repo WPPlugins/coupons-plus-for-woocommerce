@@ -3,6 +3,7 @@
 namespace CouponsPlus\App\Offers\BuiltIn;
 
 use CouponsPlus\App\Conditions\ItemsSet;
+use CouponsPlus\App\Coupon\Tree\Offers\ShippingToDiscount;
 use CouponsPlus\App\Offers\CouponShippingDiscountAmount;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\App\Helpers\Currency;
@@ -60,10 +61,22 @@ Class ShippingDiscount extends Offer
         ]);
     }
 
-    public function apply(ItemsSet $itemsSet): void
+
+    /**
+     * A quick patch to make it work on the new discounts arch. This needs work done and will be when we refactor this Offer with more options for the user as is planned.
+     */
+    protected function getDiscounts(ItemsSet $itemsSet, OfferItems $offerItems): Collection
     {
+        return new Collection([
+            new ShippingToDiscount($this)
+        ]);
+    }
+
+    public function apply(ItemsSet $itemsSet)
+    {
+
         if (in_array($this->coupon->get_code(), static::$couponsWithThisOfferAlreadyApplied)) {
-            return;
+            return new Collection([]);
         }
         //
         // This one should be better to implement than the one we have now
