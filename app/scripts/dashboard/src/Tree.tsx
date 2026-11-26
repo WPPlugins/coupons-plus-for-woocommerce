@@ -1140,7 +1140,7 @@ const ProductFiltersFlow = () => {
     }, [rootTreeCount, handleNodesChange])
 
     return (
-        <div ref={editorContainerRef} className="relative w-full h-full bg-gray-100/50">
+        <div ref={editorContainerRef} className="relative w-full h-full bg-gray-white --bg-gray-100/50">
             {(renderedNodes.length === 0) ? <Welcome /> : undefined}
             <ReactFlow
                 nodes={renderedNodes}
@@ -1164,7 +1164,7 @@ const ProductFiltersFlow = () => {
                 panOnDrag={true}           // Lets you left-click-drag to move the canvas
                 selectionOnDrag={false}
             >
-                <Background variant={BackgroundVariant.Dots} gap={15} size={2} style={{ opacity: 0.22 }} />
+                <Background variant={BackgroundVariant.Dots} gap={15} size={2} style={{ opacity: 0.20 }} />
                 <Controls/>
             </ReactFlow>
         </div>

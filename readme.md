@@ -1,4 +1,4 @@
-=== Coupons+ | Smart BOGO, Bundles, Gifts, Automatically Apply + more Advanced WooCommerce Coupons & Discounts ===
+=== Coupons+ | BOGO, Bundles & Combos, Free Gifts, Bulk Discounts & Auto-applied Coupons ===
 Contributors: neblabs
 Tags: woocommerce, coupons, bogo, discounts, pricing
 License: GPLv3
@@ -8,93 +8,215 @@ Requires PHP: 7.4
 Stable tag: 1.10.1
 Tested up to: 7.1
 
-Next-generation coupon offers builder for WooCommerce. Create advanced BOGO coupons, brand discounts, quantity-based rules, and auto-applied offers!
+The visual offers builder for WooCommerce! Run BOGO deals, Bundle & Combo discounts, Free Gifts, Min. Qty Bulk discounts & Auto-apply coupons.
 
 == Description ==
 
-**NEW**: Bundle Discounts! Create complex bundles and combo discounts using Coupons+ Core. *Applied as coupon discounts.
+**NEW**: Bundle Discounts! Create complex bundles and combo discounts using Coupons+.
 
-✔ Fully supports the lastest PHP version: 8.5.12
-✔ Actively Maintained & Supported: Averaging 1 update per week for the past 2 months! Always backwards compatible. Consistently updated with new features, bug fixes and new WooCommerce and PHP versions.
+✔ Fully supports the latest PHP version supported by WordPress: 8.5.13
 
-## Designed exclusively for offers and discounts
+✔ Actively Maintained & Supported: Averaging 1 update per month to ensure compatibility with the latest WooCommerce, WordPress and PHP versions. [Read the changelog](https://wordpress.org/plugins/coupons-plus-for-woocommerce/#developers)
 
-Coupons+ was designed from the ground up for very complex offers and discounts. The result is a beautiful and intuitive, tree-based dashboard powered by a custom-built engine that allows you to create almost any type of offer, *visually*. With Coupons+ you don't have to hunt through settings tabs just to find what you need. This plugin is an original concept designed and developed from scratch. 
+[Try it](https://playground.wordpress.net/?mode=seamless&blueprint-url=https://cdn.jsdelivr.net/gh/neblabs/coupons-plus-dummy-demo-data@main/blueprint.json) | [Support & Feedback](https://wordpress.org/support/plugin/coupons-plus-for-woocommerce/) | [Documentation](https://developer.couponsplus.app)
 
-## Over a ***billion*** ways to configure an offer
+## Designed exclusively for discounts
 
-Yes, a billion. With a *b*. When we say Coupons+ is extremely powerful we really mean it: our custom *Grove* engine allows you to configure a coupon in not hundreds of millions, but billions of ways. Backed by an extensive suite of automated tests for many scenarios to ensure Coupons+ works reliably to protect your margins and increase your revenue! Such power could only be possible with a purpose-built engine like the one we engineered for Coupons+.
+We carefully designed Coupons+ from scratch so that you only have to add the parts that you need. The result is a beautiful builder powered by a custom-built engine that gives you the power to create almost any kind of offer, **visually**. 
 
-- 5 offer types!
+## Run the same deals big brands rely on
 
-= Key Features =
+Go beyond basic coupons and create complex offers that drive more sales. With Coupons+ you can:
 
-*   **Advanced BOGO Deals**
-    Go beyond basic BOGOs with our advanced offers engine.
-    *   **Target Anything:** Apply BOGO offers to specific products, categories, brands, or tags. You can even combine them (e.g., "Buy any two shirts (Category) from Brand A and get a free hat").
-    *   **Get X (Same Product):** Create classic "Buy One, Get One" deals where the customer receives another of the same item for free, a percentage off, a flat discount, or for a fixed price. (e.g., "Buy 1 Hoodie, Get another for FREE").
-    *   **Get Y (Different Product):** Set up promotions like, "Buy Product A and get Product B for free," perfect for clearing inventory or promoting new items. You can target specific products, categories, brands, or tags for the "Buy" part of the BOGO offer.
-    *   **Apply recursively: Apply your BOGO offers to as many eligible items as possible**
-    *
-    **Multiple offers per set of items**
-    Apply multiple offers for the same items, for example:
-    *   ** (buy) Category A: get 10% off + 50% discount on Product A
-    *   ** (buy) Product A: get Product B FREE + $20 OFF Shipping
-*   **A Beautiful Builder**
-    Our elegant, tree-based visual builder lets you create and connect nodes for products, filters, and offers to craft powerful, custom coupon logic without any guesswork.
+- Create **BOGO** deals
+- Add bundle discounts when buying specific products together
+- Offer free gifts when purchasing over a specific amount, or when buying a product, or when any other condition is met
+- Create member-only deals using user roles.
+- Apply a bulk discount when buying X or more products 
+- Run flash sales 
+- Create store-wide, category and/or brand discounts that apply automatically!
+- Offer free shipping when customers buy specific products, spend a certain amount, or belong to a specific user role (membership)
+- Add a discount when paying with a specific payment method
+- Apply a coupon using a custom URL, like mystore.com/code/SUMMERSALE
 
-*   **Automatically Applied Coupons**
-    Create coupons that automatically apply in the cart when their conditions are met. No need for customers to remember or type in a code, reducing friction and increasing conversions.
+*_by products we mean products, or categories, brands, tags or any combination of these!_
 
-*   **Advanced Discount Rules**
-    *   **Brand Discounts:** Easily create sales and promotions for specific brands.
-    *   **Quantity-Based Discounts:** Target customers based on a specific number of items. Set discounts for an exact quantity, a minimum, a maximum, or a range (e.g., "Buy any 3 items from the T-shirts category and get 20% off").
+## Advanced BOGO deals
 
-*   **Advanced Conditions & Scheduling**
-    *   **Granular Control:** Restrict coupons by user role, payment methods, or shipping methods.
-    *   **Advanced Scheduling:** Unlike default WooCommerce coupons, you can set both a start and end date for your coupons, allowing you to schedule promotions in advance. You can even select the start and end hours.
-  
-* **Limit by Quantities**
-    * Apply a discount only when buying a min. qty, like apply an offer when buying 3 or more
-    * Limit the discount to specific quantities (10% to 2 items)
+Thanks to the power of the Grove engine, Coupons+ lets you build the most complex BOGO deals.
 
-*   **One-Click Importable Presets**
-    Choose from dozens of premade presets covering the most common types of offers. Browse our extensive presets catalog and import the one you need right away from the Coupons+ dashboard! No need to sign up for an account or copy and paste code. 
+### Target anything
+
+Select a product, category, brand, tag or a combination like categories but only from specific brands. For example:
+
+- Buy 1 Product A, get another for free.
+- Buy 1 in Category B, get another for free.
+- Buy 1 in Brand C, get another for free
+- Buy 1 in Category B from Brand C, get another for free.
+- Buy 2 in Category B, get another for free.
+
+You can even require different products for the deal. And that's not all: you can mix different product types such as a category and a specific product, like:
+
+- Buy 1 Product A + 1 Product B, get 1 Product C for free
+- Buy 1 in Category A + 1 Product B, get 1 Product C for free
+- Buy 1 in Category A from Brand C + 1 Product B, get 1 Product C for free
+
+### Discount different products
+
+Set a different, specific product to discount for the BOGO deal instead of the same product types. For example:
+
+- Buy 1 Product A, Get 1 Product B for free
+- Buy 1 in Category A, Get 1 Product B for free
+
+### Discount items partially
+
+Your BOGO reward doesn't have to be 100% free. You can make the extra item free, apply a partial fixed ($) or percentage (%) discount. You can even set a fixed price for the item, like buy 1 get 1 for $20.
+
+### Apply products automatically
+
+You can make the deal add the extra items to the cart automatically. Or let customers add them manually. The choice is yours.
+
+### Apply the BOGO offer repeatedly
+
+Apply your BOGO offers for every matching set. For example, Buy 1 and Get 1, Buy 2 and Get 2, Buy 3 and Get 3, and so on.
 
 
-## Easily create automatic category discounts in WooCommerce
+## Free Gifts (not) for all!
 
-...And not just categories, you can target pretty much anything for your global, automated discounts, like brands, tags, or a bag of products. You can even get super specific by discounting categories only from a specific brand (like 10% off **Shoes**, but only from **Nike**). These *can* apply automatically without customers having to enter a coupon code!
+Offer free gifts and (optionally) add them to the cart automatically when your conditions are met, like:
 
-## Bundles
-Offer bundles and combos discounts in your store. You can target any type of products and quantities eligible for the bundle.
+- Spend $99 or more, get a free hat
+- Buy 2 or more in the Hoodies category and get a free t-shirt
+- Get a free keychain, exclusive to gold members, when buying in December, limited to 1 per customer.
 
-Examples: 
 
-- Buy 2 in the Clothing category for $99.
-- Buy 1 Red T-shirt + 1 Blue T-shirt for $67
-- Buy 1 from the Hoodies category + 2 White T-shirts for $85.
+## Bundle & Combo discounts
 
-## Cart Discounts
+Coupons+ allows you to add a discount when specific products are bought together, or when a product is bought in specific quantities, like:
 
-Examples:
+- Buy 1 Product A + 1 Product B for $99
+- Buy 2 of Product A for $49
 
-### Apply a discount to the cart subtotal when buying specific product combinations
+Thanks to the power of Coupons+ you can combine different product types, like:
 
-- Apply a $10 discount to the cart when:
-    - buying 1 of Product A. Eg.: Buy 1 T-shirt and get a $10 discount on your cart.
-    - buying 1 in Category A and from Brand B. Eg.: Buy 1 pair of Nike (Brand) Shoes (Category) and get a $10 discount on your cart.
-    - buying Product A + Product B. Eg.: Buy 1 T-shirt + 1 Blue Hoodie and get a $10 discount on your cart.
-    - buying 2 in Category A + 1 Product B. Eg.: Buy 1 T-shirt + 1 pair of jeans and get a $10 discount on your cart.
-    - buying 2 in Category A and Brand B + 1 Product C. Eg.: 
-    - etc...
+- Buy 1 in Category A + 1 Product B for $120
+- Buy 1 in Category A from Brand B + 1 Product B for $67
 
-### Apply a discount to the cart subtotal when buying a minimum quantity for any type of products (Min. qty bulk cart discounts)
- 
-- Apply a $20 discount to the cart subtotal when:
-    - buying 5 or more of a specific Product
-    - buying any 2 or more of Product A, B, and/or C
-    - buying or more of Products in a specific Category and from specific Brands (eg: from 2 or more Nike Shoes)
+
+## Minimum bulk discounts & deals
+
+Encourage shoppers to buy more in a single order by rewarding carts that hit a minimum item count or spend:
+
+- Buy 3 or more Hoodies and get 15% off
+- Buy at least 5 items from the Basics category and take $20 off
+- Buy 3 or more Hoodies and get free shipping
+- Buy 3 or more Hoodies and get a free gift
+
+## Members-only sales
+
+Restrict any deal to specific WordPress user roles so only logged-in members, VIPs, or wholesale buyers qualify:
+
+- Give Wholesale buyers 25% off storewide
+- Offer Gold Members a free gift on orders over $75
+- Run a weekend BOGO deal exclusive to Subscribers
+
+
+## Flash sales 
+
+Schedule offers to start and end automatically by date and time. Set up your Black Friday or other time-based sales ahead of time without having to turn anything on or off manually:
+
+- Free shipping during a 24-hour flash sale
+- Holiday bundle pricing active only in December
+
+You can set the start and end date, including hours and minutes, like:
+
+- 10% off Product A from December 21, 2:30PM through December 26 10:00PM
+
+## Storewide, category & brand discounts
+
+Apply a discount across a whole category, brand, tag, or your entire store in one coupon instead of editing product sale prices one by one:
+
+- 20% off everything in the Summer Collection
+- $15 off all shoes from Brand A
+- 10% off storewide (excluding clearance items)
+
+
+## Conditional free shipping
+
+Offer free shipping or a partial shipping discount when the cart meets your conditions, regardless of the shipping method selected:
+
+- Free shipping on orders over $99
+- Free shipping when buying any Jacket
+- 50% off shipping for Gold Members
+
+
+## Payment method discounts
+
+Reward customers for choosing a preferred payment method at checkout:
+
+- Get 5% off when paying via Direct Bank Transfer
+- Take $5 off when paying with Cash on Delivery
+
+
+## Apply your coupons automatically!
+
+No coupon codes required. Coupons+ can automatically apply an offer as soon as a customer's cart meets your conditions or use classic codes if you want the deal to be applied manually using a coupon in the cart or at checkout. For example:
+
+- Apply a category sale automatically without a promo code
+- Trigger a free gift or shipping discount the moment a cart hits $99
+- Give Gold Members an automatic discount as soon as they log in
+
+## Multiple offers per set of products
+
+Coupons+ allows you to apply different offers to a single set of items, like:
+
+- Buy Product A, get a 10% discount + a free gift.
+- Buy Product A, get a 10% discount + free shipping.
+- Buy Product A, get a 10% discount + 50% discount on Product B.
+- Buy Product A, get a 10% discount + $10 cart discount.
+
+## Over a billion ways to configure an offer
+
+Yes, a billion. With a *b*. When we say Coupons+ is extremely powerful we really mean it: our custom *Grove* engine allows you to configure a coupon in not hundreds of millions, but billions of ways. 
+
+We give you the components and you mix & match them to create your deal.
+
+
+### 8 Product filters
+
+- Any Products
+- Specific Products
+- Categories
+- Brands
+- Tags
+- On Sale
+- Featured Products
+- Quantity
+
+### 5 Offers
+
+- BOGO: Same Products
+- BOGO: Different Products
+- Discount (item & cart)
+- Bundles & Combos
+- Shipping Discount
+
+### 10 Conditions
+
+- Purchase Amount
+- Coupons in Cart
+- Usage Limits
+- Usage Limits per User
+- User Roles
+- Specific Users
+- Customer is Guest/Logged In
+- Date
+- Payment Methods
+- Shipping Methods
+
+## One-click importable presets
+
+Choose from dozens of pre-made presets for the most common deals to get you started quickly. This is a free service that requires a connection to api.neblabs.com.
 
 ## Help & Support
 
@@ -137,10 +259,9 @@ The discount will apply automatically to all items in those categories in the ca
 
 == Screenshots ==
 
-1. Create Buy One, Get One offers on the same product. For example, "Buy 1 Hoodie, Get another for FREE".
-2. Create Buy One, Get One offers on different products. For example, "Buy Product A and get Product B for free".
-3. Create bogo offers, cart discounts, item discounts and shipping discounts. Restrict them by date, user role, payment method, shipping method and more.
-4. Target products, categories, brands and tags in your offers. Exclude specific items. Exclude sale items.
+1. Select from a variety of product filters for any of your offers. Combine them if you need it. 
+2. Mix & match your product filters with 5 different offers.
+3. Add free gifts when the customer meets a specific condition, like spending over a specific amount or buying a specific product.
 
 == Changelog ==
 
