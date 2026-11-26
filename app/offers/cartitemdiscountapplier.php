@@ -27,7 +27,7 @@ class CartItemDiscountApplier implements OfferApplier
         $couponDiscount->setOfferType($discount->getOfferType());
         $couponDiscount->addAmount(
             $discount->cartItemDiscountAmount,
-            1
+            $discount->calculatedQty
         );
 
     }

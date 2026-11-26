@@ -96,7 +96,8 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
             return $apply_quantity;
         }
 
-        return $this->numberOfItemsAppliedTo;
+
+        return 1;//
     }
     /**
      * Coupons+ 3 and up
@@ -162,8 +163,20 @@ Class CouponItemDiscountAmount extends CouponDiscountAmount
                 $discountState->addToSumOfDiscounts($this->uniqueKey, $this->amount);
             }
 
-            // make sure the amount to discount is not over the item's price
-            $amountToDiscountOnThisCall = min($amountToDiscountOnThisCall, $discountingAmount);
+            // make sure the amount to discount is not over the (item's price * the cacluated qty for the item eg if calcualted using 2 items, make sure the discount is not over the itemprice * 2)
+            // this is used in offers like price per item
+            $scale = 2;
+
+            $maxForItems = bcmul(
+                (string) $discountingAmount,
+                (string) $this->getNumberOfItemsAppliedTo(),
+                $scale
+            );
+
+            $amountToDiscountOnThisCall = bccomp((string) $amountToDiscountOnThisCall, $maxForItems, $scale) <= 0
+                ? (string) $amountToDiscountOnThisCall
+                : $maxForItems;
+
 
             // here register the amount we've discounted for this item by KEY
             DiscountState::getInstance()->addToSumOfCartItemDiscounts($this->cartItemKey, $amountToDiscountOnThisCall);
