@@ -1,21 +1,20 @@
-<?php
+<?php if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
 use CouponsPlus\Original\Events\Registrator\EventsRegistrator;
 use CouponsPlus\Original\Installation;
 
 /*
- * Plugin Name:       Coupons+
- * Plugin URI:        https://couponspluspro.com
- * Description:       Next-generation coupon offers engine for WooCommerce. Create advanced deals, smart BOGO offers, and more!
- * Version:           1.3.0
- * Author:            Neblabs
- * Author URI:        https://neblabs.com
- * Text Domain:       coupons-plus-for-woocommerce
- * Domain Path:       /international
- * Requires at least: 5.8
- * Requires PHP:      7.4
- * Requires Plugins:  woocommerce
+ * Plugin Name: Coupons+
+ * Description: Next-generation coupon offers engine for WooCommerce. Create advanced deals, smart BOGO offers, and more!
+ * Version: 1.10.1
+ * Author: neblabs
+ * Text Domain: coupons-plus-for-woocommerce
+ * Domain Path: /international
+ * Requires Plugins: woocommerce
  * License: GPLv3
- */
+ * Requires at least: 5.8
+ * Requires PHP: 7.4
+*/
 
 /*++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -68,9 +67,11 @@ if (class_exists('CouponsPlus\\App\\Coupon\\CouponsManager')) {
 
 require_once plugin_dir_path(__FILE__) . 'bootstrap.php';
 
-/**
- * This only registers the installation hooks (e.g. register_activation_hook)
- */
-new Installation\Installator;
+add_action('plugins_loaded', function() {
+    /**
+     * This only registers the installation hooks (e.g. register_activation_hook)
+     */
+    new Installation\Installator;
 
-(new EventsRegistrator)->registerEvents();
+    (new EventsRegistrator)->registerEvents();
+});

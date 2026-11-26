@@ -12,9 +12,10 @@ class GlobalAttributeDataFactory
     /**
      * @param int|string $attributeIdOrSlug
      * @param array|null $valuesToUse
+     *
      * @return GlobalAttributeData
      */
-    public function create($attributeIdOrSlug, array $valuesToUse = null) : GlobalAttributeData
+    public function create($attributeIdOrSlug, ?array $valuesToUse = null) : GlobalAttributeData
     {
         $attributeData = wc_get_attribute(
             is_int($attributeIdOrSlug) ? $attributeIdOrSlug : wc_attribute_taxonomy_id_by_name($attributeIdOrSlug)

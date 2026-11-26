@@ -16,6 +16,7 @@ class TestableData implements Abilities\TestableData, JsonSerializable
      * @var Abilities\TestableData|Abilities\TestableGroupData|null
      */
     protected $parent;
+    public Branch $branch;
     protected ?NodeData $node = null;
     private $innerTestableData;
     private $testableType;
@@ -106,6 +107,6 @@ class TestableData implements Abilities\TestableData, JsonSerializable
 
     public function canFilterItems(): bool
     {
-        return $this->getTestableType()->is('filter');
+        return $this->getTestableType()->___is('filter');
     }
 }

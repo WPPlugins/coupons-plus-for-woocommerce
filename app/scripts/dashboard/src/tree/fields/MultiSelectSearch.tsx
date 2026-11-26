@@ -1,4 +1,4 @@
-import React, {FC, useState, useRef, useMemo, useEffect} from "react";
+import React, { FC, useState, useRef, useMemo, useEffect, useCallback } from "react";
 import Select, {components, Props} from "react-select";
 import classNames from "classnames";
 import {__, CouponsPlus} from "../../globals";
@@ -10,7 +10,8 @@ import {
 import AsyncSelect, {AsyncProps} from "react-select/async";
 import {get, merge} from "lodash";
 import {fieldsCache, fieldsCacheContainer} from "../FieldsCache";
-import {Button} from "../cards/Button";
+import { Button } from "../cards/Button";
+import { useScreenIsTransitioning } from "../../popup";
 
 export type RemoteOptions = {
     type: 'remote',
@@ -86,6 +87,7 @@ const isElementVisibleInViewport = (element: HTMLElement | null): boolean => {
 // When multiple MultiSelectSearch instances mount in the same React commit,
 // only the last one should auto-focus (the newest/bottom-most one).
 let pendingMountFocusRef: React.MutableRefObject<any> | null = null
+const StaticIndicatorSeparator = () => null
 
 export const MultiSelectSearch = <Option extends SelectOption>({
                                                                    options,
@@ -111,13 +113,23 @@ export const MultiSelectSearch = <Option extends SelectOption>({
     const selectRef = useRef<any>(null);
     const hasFocusedOnMountRef = useRef(false)
     const previousAutoFocusTriggerRef = useRef<number | undefined>(autoFocusTrigger)
-    const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement | null>(null);
+    const menuPortalTarget = typeof document !== 'undefined' ? document.body : null;
+    const hasRenderedSelectRef = useRef(false);
+    const screenIsTransitioning = useScreenIsTransitioning()
 
+    // Mark as rendered once transition ends (prevents flickering when sliding back/out later)
     useEffect(() => {
+        if (!screenIsTransitioning) {
+            hasRenderedSelectRef.current = true;
+        }
+    }, [screenIsTransitioning]);
+    //const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement | null>(null);
+
+    /* useEffect(() => {
         if (typeof document !== 'undefined') {
             setMenuPortalTarget(document.body);
         }
-    }, []);
+    }, []) */
 
     if (Array.isArray(options) && ['string', 'number'].includes(typeof selectedValue)) {
         selectedValue = options.find(({id}) => id === selectedValue) as unknown as SelectOption['id']
@@ -130,9 +142,16 @@ export const MultiSelectSearch = <Option extends SelectOption>({
     const isMulti = Array.isArray(selectedValues)
     const shouldAutoFocus = typeof autoFocus === 'boolean' ? autoFocus : isMulti
     const searchable = typeof isSearchable === 'undefined' ? (isMulti ? true : false) : isSearchable
-    const excludeSelected = ({id}) => Array.isArray(selectedValues) ? !(selectedValues.find(option => option.id.toString() === id.toString())) : (selectedValue as SelectOption | undefined)?.id !== id
-
-        useEffect(() => {
+    const excludeSelected = ({ id }) => Array.isArray(selectedValues) ? !(selectedValues.find(option => option.id.toString() === id.toString())) : (selectedValue as SelectOption | undefined)?.id !== id
+    // psa: do not touch this because it just "works" across different places:
+    // in the second popup of buyxgety, the number input can get autofocused just fine
+    // in places with local options this opens the menu automatically after the screen has finished animating and on existing cards after you open the drawer directly on 
+    // on local options also clicking outside closes the menu and wont open it again, as one would expect but this is not the case with other shallow alt implementations.
+    // in short just let this be.
+    useEffect(() => {
+        if (screenIsTransitioning) {
+            return
+        }
         if (!shouldAutoFocus) {
             return
         }
@@ -174,7 +193,7 @@ export const MultiSelectSearch = <Option extends SelectOption>({
             }
             requestAnimationFrame(() => attemptFocus(2))
         }
-    }, [shouldAutoFocus, autoFocusTrigger])
+    }, [shouldAutoFocus, autoFocusTrigger, screenIsTransitioning])
 
     const optionsWithoutSelected = useMemo(
         () => localOptions.filter(excludeSelected),
@@ -300,8 +319,28 @@ export const MultiSelectSearch = <Option extends SelectOption>({
 
     const SearchLabelPlaceholder = __('Type to search')
 
+    const customDropdownIndicator = useMemo(() => {
+        return onlyASingleOption ? null : DropdownIndicator(isMulti, size);
+    }, [onlyASingleOption, isMulti, size]);
+
+    const CustomOption = useCallback((props: any) => (
+        <Option
+            {...{ ...props, ...(MultiSelectSearchItemProps || {}) }}
+            itemOptions={{ context: MultiSelectSearchItemContext.Menu } as MultiSelectSearchItemOptions}
+            isMulti={isMulti}
+        />
+    ), [MultiSelectSearchItemProps, isMulti]);
+
+    const selectComponents = useMemo(() => ({
+        IndicatorSeparator: StaticIndicatorSeparator,
+        DropdownIndicator: customDropdownIndicator,
+        MenuList: PortalMenuList,
+        Option: CustomOption,
+    }), [customDropdownIndicator, CustomOption]);
+
     return <><SelectOrAsyncSelect
         ref={selectRef}
+        menuPlacement="auto"
         {...optionsToPass}
         classNamePrefix="cp-select"
         blurInputOnSelect={false}
@@ -328,14 +367,7 @@ export const MultiSelectSearch = <Option extends SelectOption>({
                 </svg>
             </div>
         </div> : placeholder?.() || `${SearchLabelPlaceholder}...`) : placeholder?.())}
-        components={{
-            IndicatorSeparator: () => null,
-            DropdownIndicator: onlyASingleOption ? null : DropdownIndicator(isMulti, size),
-            MenuList: PortalMenuList,
-            Option: (props) => <Option {...{...props, ...(MultiSelectSearchItemProps || {})}}
-                                       itemOptions={{context: MultiSelectSearchItemContext.Menu} as MultiSelectSearchItemOptions}
-                                       isMulti={isMulti}/>
-        }}
+        components={selectComponents}
 
         onInputChange={value => {
             setQuery(value);
@@ -347,13 +379,31 @@ export const MultiSelectSearch = <Option extends SelectOption>({
         menuPortalTarget={menuPortalTarget || undefined}
         menuPosition={'fixed'}
         styles={{
-            menu: (base) => ({
-                ...base,
-                marginTop: -1,
-                animation: 'fadeInDown 0.15s ease-in-out',
-            }),
+            menu: (base, state) => {
+                const controlEl = selectRef.current?.controlRef;
+                let dynamicMaxHeight: number = 300;
+
+                if (controlEl) {
+                    const rect = controlEl.getBoundingClientRect();
+                    // Calculate exact pixels from the bottom of the input to the bottom of viewport
+                    // minus 16px safe buffer for margins/screen edge
+                    if (state.placement === 'bottom') {
+                        dynamicMaxHeight = Math.max(60, Math.min(300, window.innerHeight - rect.bottom - 4));
+                    } else {
+                        dynamicMaxHeight = Math.max(60, Math.min(300, rect.top - 4));
+                    }
+                }
+
+                return {
+                    ...base,
+                    marginTop: -1,
+                    animation: 'fadeInDown 0.15s ease-in-out',
+                    maxHeight: dynamicMaxHeight,
+                };
+            },
             menuList: (base) => ({
                 ...base,
+                maxHeight: 'inherit', // Forces the scrollable list to respect the dynamic menu height
             }),
             menuPortal: (base) => ({
                 ...base,
@@ -391,7 +441,7 @@ export const MultiSelectSearch = <Option extends SelectOption>({
                 '!flex-wrap-initial': selectedOptionNoHiddenOverflow,
             }),
             placeholder: () => 'text-gray-300 text-base',
-            menu: () => classNames('shadow-none rounded-2 border-px border-gray-150 bg-white px-2 py-2 max-w-auto', {
+            menu: () => classNames('shadow-none rounded-2 border-px border-gray-150 bg-white px-2 py-2 max-w-auto overflow-hidden', {
                 'rounded-t-0 -mt-px border-t-0': isMulti,
                 'w-[max-content]': !isMulti,
             }),

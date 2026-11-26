@@ -37,13 +37,20 @@ export const CouponsPlus: {
     cache: SelectOption[],
     attributes: { id: string, name: string, values: { id: string, name: string, slug: string }[] }[],
     WooCommerce: {
+        prod_id: number,
         currency: string, // this is the code
         currencyPosition: 'left' | 'right', // I think we also have 'left_space' and 'right_space', or something like that so always use .contains('left') or .contains('right')
     },
     environment: 'development' | 'production',
     urls: {
         store: string,
+        site: string,
+        rest: Record<string, Record<string, any>>,
+        docs: string
     },
+    domains: {
+        api: string
+    }
     compatibility: {
         legacy: {
             isLegacyInstallation: boolean,
@@ -52,6 +59,7 @@ export const CouponsPlus: {
 } = (window as any).CouponsPlus;
 
 export const urls = CouponsPlus.urls
+export const domains = CouponsPlus.domains
 export const isNew = !CouponsPlus?.state?.grove?.length
 export const cache = CouponsPlus?.cache || [];
 export const __ = (text: string): string => {
@@ -63,4 +71,11 @@ export const __ = (text: string): string => {
 };
 export const getRegisteredComponentsMeta = (window as any)?.CouponsPlusAPI?.getRegisteredComponents || (() => []);
 export const getRegisteredCardRenderers = (window as any)?.CouponsPlusAPI?.getRegisteredComponents || (() => {});
-export const hasProInstalled = CouponsPlus.implementations['Coupons+ Pro']
+export const hasProInstalled = CouponsPlus.implementations['Coupons+ Pro'];
+
+// save the ref for later use
+(window as any).cprReact = [
+    window.React,
+    window.ReactDOM,
+    (window as any).ReactJSXRuntime,
+];

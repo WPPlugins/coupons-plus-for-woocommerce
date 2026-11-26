@@ -1,12 +1,12 @@
-import {Action} from "../SelectActionPopupWindow";
-import {__} from "../../globals";
-import {closeSelectActionsPopupWindow} from "../hooks";
-import {OfferData, TestableData, TestablePartial, useNodesStore} from "../store";
-import {atomsStore, SelectActionPopupWindowStateAtom} from "../atoms";
-import {QuantityMeta} from "../cards/Quantity";
-import {equals, TierType} from "../tiers";
-import {AmountValidatorOptions} from "../cards/filterinterfaces";
-import {generateIdForType} from "../NodeHelpers";
+import { Action } from "../SelectActionPopupWindow";
+import { __ } from "../../globals";
+import { closeSelectActionsPopupWindow } from "../hooks";
+import { OfferData, TestablePartial, useNodesStore } from "../store";
+import { atomsStore, SelectActionPopupWindowStateAtom } from "../atoms";
+import { QuantityMeta } from "../cards/Quantity.card";
+import { equals, TierType } from "../tiers";
+import { AmountValidatorOptions } from "../cards/filterinterfaces";
+import { generateIdForType } from "../NodeHelpers";
 
 export const SelectTier: Action = {
     id: 'select-tier',

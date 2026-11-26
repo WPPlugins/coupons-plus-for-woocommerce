@@ -12,6 +12,7 @@ import {getMainRows} from './Rows';
 import {convertDiscountFilterRowsToExportedJSONColumns} from './conditionsOrFilters/Offer';
 import {atomsStore, LastModelAtom, ModelAtom} from "@/tree/atoms";
 import {CouponsPlus} from "@/globals";
+import { __ } from './globals';
 
 export class DashboardManager
 {
@@ -33,32 +34,39 @@ export class DashboardManager
         var target = document.body;
         observer.observe(target, { attributes : true, attributeFilter : ['style'] });
 
-        $(window).on('load', () => setTimeout(this.preventWindowScrolling.bind(this), 100))
-        this.preventWindowScrolling(true)
+        if (this.state.view !== 'classic') {
+            $(window).on('load', () => setTimeout(this.preventWindowScrolling.bind(this), 100))
+            this.preventWindowScrolling(true)
+        }
 
         // needs be added before any props are set
         $('#wpbody-content').append('<div id="coupons-plus"></div>');
 
         $('#adminmenuwrap').on('mouseenter', onClassicSidebarMenuIsBeingHovered)
                            .on('mouseleave', onClassicSidebarMenuIsBeingUnhovered)
-
+        // woo changed the heading markup in newer versions so lets re-add it ourselves
+        if (!this.getHeadingRoot().length) {
+            $('.wrap').before('<div class="woocommerce-layout__header-heading--coupons-plus h-12 flex items-center w-full --bg-[#fff]">')
+        }
         this.originalHeadingHTML = this.getHeadingRoot().html()
 
-        const legacyButton = CouponsPlus?.compatibility?.legacy?.isLegacyInstallation? `<button class="cp-view-switch-to-coupons-plus-rows-legacy flex flex-col leading-5 items-start justify-center ml-6 h-10 px-4 rounded-4 bg-gray-700 text-gray-100">
-                        <span class="font-light text-smaller-1 leading-[10px]">${__('Edit with',window.CouponsPlus.textDomain)}</span>
-                        <span class="leading-4">Coupons+ (legacy)</span>
+        const legacyButton = CouponsPlus?.compatibility?.legacy?.isLegacyInstallation ? `<button class="cp-view-switch-to-coupons-plus-rows-legacy flex flex-col gap-1 leading-[10px] items-start justify-center ml-6 h-9 px-[10px] rounded-4 bg-gray-900 --bg-blue-normal text-smaller-1 text-gray-100">
+                        <span class="font-light text-smaller-3 leading-[10px]">${__('Edit with', window.CouponsPlus.textDomain)}</span>
+                        <span class="">Coupons+ (legacy)</span>
                 </button>` : ''
 
         this.getHeadingRoot().html(`
             <div class="cp-woo-original-heading flex items-center">
                 ${this.originalHeadingHTML}
-                <button class="cp-view-switch-to-coupons-plus flex flex-col leading-5 items-start justify-center ml-6 h-10 px-4 rounded-4 bg-blue-normal text-gray-100">
-                        <span class="font-light text-smaller-1 leading-[10px]">${__('Edit with',window.CouponsPlus.textDomain)}</span>
-                        <span class="leading-4">Coupons+</span>
+                <button class="cp-view-switch-to-coupons-plus flex flex-col gap-1 leading-[10px] items-start justify-center ml-5 h-9 px-[10px] rounded-4 bg-gray-900 --bg-blue-normal text-smaller-1 text-gray-100">
+                        <span class="font-light text-smaller-3 leading-[10px]">${__('Use', window.CouponsPlus.textDomain)}</span>
+                        <span class="">Coupons+</span>
                 </button>
                 ${legacyButton}
             </div>
         `)
+
+        this.addClassicModeLabel()
         this.store = store;
         this.couponsPlusElement = $('#coupons-plus');
 
@@ -82,9 +90,19 @@ export class DashboardManager
         });
     }
 
+
     getHeadingRoot()
     {
-        return $('.woocommerce-layout__header-heading')
+        return $('.woocommerce-layout__header-heading--coupons-plus')
+    }
+
+    addClassicModeLabel() {
+        const anchor = $('#postbox-container-2')
+        const el = anchor.parent().children('.cp-classic-mode-note')
+
+        if (!el.length) {
+            anchor.before(`<div class="cp-classic-mode-note pointer-events-none text-smaller-1 opacity-40 mb-2">${__('Classic mode: this coupon runs in classic mode. Coupons+ is ignored for this coupon.')}</div>`)
+        }
     }
 
     getOriginalHeadingContentElement()
@@ -99,7 +117,11 @@ export class DashboardManager
 
     preventWindowScrolling(preventIt)
     {
-        makeBodyUnscrollabble()
+        if (preventIt) {
+            makeBodyUnscrollabble()
+        } else {
+            makeBodyscrollabble()
+        }
         /*$('body').css({
             height: preventIt? '100vh' : 'auto',
             'max-height': preventIt? '100vh' : 'auto',
@@ -183,7 +205,9 @@ export class DashboardManager
         if (this.state.model === 'tree') {
             atomsStore.set(ModelAtom, 'tree');
         } else {
+            // it is the legacy rows
             atomsStore.set(ModelAtom, 'rows');
+            this.couponsPlusElement?.css('marginTop', (16 * 4) + 'px')
         }
         dashboardState.isOpened = true
         makeBodyUnscrollabble()
@@ -197,7 +221,7 @@ export class DashboardManager
         if(!this.getCouponsPlusHeadingContentElement().length) {
             heading.append(`
                 <div class="cp-heading flex flex-row items-center self-stretch">
-                    <button class="cp-view-switch-to-classic flex flex-row items-center space-x-2 px-5 ml-[calc(var(--large-gap)*-1)] h-full border-r-px border-gray-200">
+                    <button class="cp-view-switch-to-classic flex flex-row items-center space-x-2 px-5 h-full border-r-px border-gray-200">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>

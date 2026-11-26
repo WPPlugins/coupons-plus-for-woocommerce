@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
     ComponentDataType,
     findTestable,
@@ -465,4 +465,64 @@ export const useOpenEditOfferPopup = (offerId: string) => {
             }
         })
     }
+}
+
+
+
+
+export function useActiveScreenHeight(screenId, content, maxDrawerHeight) {
+    const [measuredHeight, setMeasuredHeight] = useState(null);
+    const observerRef = useRef(null);
+    const heightCache = useRef({}); // Caches heights per screenId
+
+    const screenRef = useCallback((node) => {
+/*         if (observerRef.current) {
+            observerRef.current.disconnect();
+            observerRef.current = null;
+        }
+ */
+        if (node) {
+            const update = () => {
+                const h = node.offsetHeight;
+                if (h > 0) {
+                    setMeasuredHeight(h);
+                    if (screenId) {
+                        heightCache.current[screenId] = h;
+                    }
+
+                    // ⚡️ IMMEDIATELY apply to the drawer DOM node in the commit phase.
+                    // This bypasses the React setState delay and starts the CSS transition on Frame 0!
+                    const drawerEl = node.closest('[data-vaul-drawer]');
+                    if (drawerEl) {
+                        const targetH = Math.min(h + 36, maxDrawerHeight || 99999);
+                        //drawerEl.style.height = `${targetH}px`;
+                    }
+                }
+            };
+
+            // Measure synchronously before paint:
+            update();
+
+            const ro = new ResizeObserver(update);
+            ro.observe(node);
+            observerRef.current = ro;
+        }
+    }, [screenId, content, maxDrawerHeight]);
+
+    // Use cached height if available so React state is ready instantly on screen switches:
+    const effectiveHeight = (screenId && heightCache.current[screenId]) || measuredHeight;
+
+    return { screenRef, measuredHeight: effectiveHeight };
+}
+
+export const useSidebarWidth = ({ withGap }: { withGap?: boolean } = { withGap: true }) => {
+    const hasNodes = useNodesStore((state => !!state.renderedNodes.length))
+    const sideBarWidth = useAtomValue(rightSidebarWidthAtom) || 200
+
+    if (!hasNodes) {
+        // grove ain't rendered
+        return 0
+    }
+
+    return sideBarWidth + (withGap ? 32 : 0)
 }

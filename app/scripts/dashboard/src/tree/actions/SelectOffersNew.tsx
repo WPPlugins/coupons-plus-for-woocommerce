@@ -1,19 +1,16 @@
-import {Action} from "../SelectActionPopupWindow";
-import {atom, useAtom} from "jotai";
-import {ComponentRuntimeDataWithParentType} from "../components";
-import React from "react";
-import {Note} from "../cards";
-import {merge, set} from "lodash";
-import {produce} from "immer";
-import {OfferData, useNodesStore} from "../store";
-import {atomsStore, PopupWindowState, SelectActionContextOffers, SelectActionPopupWindowStateAtom} from "../atoms";
-import {useOpenTestablesPopupWindow} from "../useOpenTestablesPopupWindow";
-import {getOffersPopupWindowContext} from "../../OffersBranch";
-import {useBranch} from "../TreeHooks";
-import {BuyXGetXMeta} from "../cards/BuyXGetX";
-import {__} from "../../globals";
-import {getOpenPopupsCount} from "../hooks";
-import {getPopupStackDimensionCalculators} from "../ulitilies";
+import { Action } from "../SelectActionPopupWindow";
+import { atom } from "jotai";
+import { ComponentRuntimeDataWithParentType } from "../components";
+import { merge } from "lodash";
+import { OfferData, useNodesStore } from "../store";
+import { atomsStore, PopupWindowState, SelectActionContextOffers, SelectActionPopupWindowStateAtom } from "../atoms";
+import { useOpenTestablesPopupWindow } from "../useOpenTestablesPopupWindow";
+import { getOffersPopupWindowContext } from "../../OffersBranch";
+import { useBranch } from "../TreeHooks";
+import { BuyXGetXMeta } from "../cards/BuyXGetX.card";
+import { __ } from "../../globals";
+import { getOpenPopupsCount } from "../hooks";
+import { getPopupStackDimensionCalculators } from "../ulitilies";
 
 
 const SelectedOfferAtom = atom<OfferData | Omit<OfferData, 'id'> | null>(null)

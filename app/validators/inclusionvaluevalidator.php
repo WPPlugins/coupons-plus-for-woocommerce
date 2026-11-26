@@ -85,7 +85,7 @@ Class InclusionValueValidator extends Validator
 
     public function isValid() : bool
     {
-        (boolean) $valueExists = (boolean) count(array_intersect(
+        (bool) $valueExists = (bool) count(array_intersect(
             $this->options->expectedValues->asArray(), 
             $this->valueToValidate->asArray()
         ));

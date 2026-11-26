@@ -7,7 +7,7 @@ use CouponsPlus\App\Conditions\ItemsSet;
 use CouponsPlus\App\Quantities\AmountValidator;
 use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\MappedObject;
-use Mistralys\SubsetSum\SubsetSum;
+use CouponsPlusDependencies\Mistralys\SubsetSum\SubsetSum;
 
 #[\AllowDynamicProperties]
 Class DeprecatedCombinedAmountItemsFilter
@@ -68,7 +68,7 @@ Class DeprecatedCombinedAmountItemsFilter
             (array) $matchedQuantities = $subset->hasMatches() ? $subset->getMatches()[0] : [];
         }
 
-        (boolean) $hasMatches = (boolean) count($matchedQuantities);
+        (bool) $hasMatches = (bool) count($matchedQuantities);
 
         return new ItemsSet($itemsSet->getItems()->filter(function(CartItem $cartItem) use (&$matchedQuantities, $keepZeros, $hasMatches) {
             (float) $valueToSearch = (float) $cartItem->getState($this->stateKey);
@@ -112,7 +112,7 @@ Class DeprecatedCombinedAmountItemsFilter
     }
     
 
-    protected function getMaximum(ItemsSet $itemsSet, AmountValidator $amountValidator = null) : ItemsSet
+    protected function getMaximum(ItemsSet $itemsSet, ?AmountValidator $amountValidator = null) : ItemsSet
     {
         $amountValidator = $amountValidator ?? $this->getAmountValidator();
         $amountValidator->setAmount($itemsSet->getCombinedField($this->stateKey, $positiveOnly = false));
@@ -125,8 +125,8 @@ Class DeprecatedCombinedAmountItemsFilter
         //do not remove this calls
         (float) $minimum = $this->getAmountValidator()->getExpectedRangeAmount('minimum')?: 0; 
         (float) $maximum = $this->getAmountValidator()->getExpectedRangeAmount('maxmimum')?: $amountValidator->getExpectedAmount();
-        (boolean) $minimumIsWhole = floor($minimum) == $minimum;
-        (boolean) $maximumIsWhole = floor($maximum) == $maximum;
+        (bool) $minimumIsWhole = floor($minimum) == $minimum;
+        (bool) $maximumIsWhole = floor($maximum) == $maximum;
 
         (float) $step = !$minimumIsWhole || !$maximumIsWhole || $minimum == 0? 0.01 : 1; # if we're dealing with floats or integers
 

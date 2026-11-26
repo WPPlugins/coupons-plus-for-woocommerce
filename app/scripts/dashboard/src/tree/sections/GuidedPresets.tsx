@@ -1,22 +1,23 @@
-import React, {FC, useState} from "react";
-import {__} from "../../globals";
-import {useQuery} from "@tanstack/react-query";
-import {FeaturedPreset, Preset} from "./FeaturedPreset";
-import {EmulatedButton} from "../EmulatedButton";
+import React, { FC, useState } from "react";
+import { __, CouponsPlus } from "../../globals";
+import { useQuery } from "@tanstack/react-query";
+import { FeaturedPreset, Preset } from "./FeaturedPreset";
+import { EmulatedButton } from "../EmulatedButton";
 import classNames from "classnames";
-import {Quantum} from 'ldrs/react'
+import { Quantum } from 'ldrs/react'
 import 'ldrs/react/Quantum.css'
-import {colors} from "../Colors";
-import {motion, AnimatePresence} from "framer-motion";
-import {Button} from "../cards/Button";
-import {TreeDashboardSection} from "../TreeDashboardSections";
-import {useIsMobile} from "../hooks";
+import { colors } from "../Colors";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "../cards/Button";
+import { TreeDashboardSection } from "../TreeDashboardSections";
+import { useIsMobile } from "../hooks";
+import { map } from "lodash";
 
 export type GuidedPresetsProps = { onBack?: () => void }
 
 export type PresetOption = {
     name: string;
-    presets?: Preset[];  // Terminal node - has presets
+    presets?: GroupedPresets;  // Terminal node - has presets
     next?: PresetOptions; // Non-terminal node - leads to more options
 }
 
@@ -31,7 +32,12 @@ export type PresetStep = {
     next: PresetOptions;
 }
 
-type RootOptions = PresetStep[];
+type RootOptions = {
+    steps: PresetStep[]
+    tags: Record<string, TagData>
+};
+
+type TagData = { name: string }
 
 type SelectionPath = {
     options: PresetOptions;
@@ -45,7 +51,7 @@ type OptionButtonProps = {
     hasSelectedSiblings?: boolean
 }
 
-const OptionButton: FC<OptionButtonProps> = ({name, isSelected, onClick,  hasSelectedSiblings}) => {
+const OptionButton: FC<OptionButtonProps> = ({ name, isSelected, onClick, hasSelectedSiblings }) => {
     return (
         <EmulatedButton
             onClick={onClick}
@@ -54,12 +60,18 @@ const OptionButton: FC<OptionButtonProps> = ({name, isSelected, onClick,  hasSel
             })}
         >
             <span
-                className={classNames('transition-all flex px-3 leading-7 font-medium text-1x rounded-full mb-2 border-b-px border-b-transparent ', {
+                className={classNames('transition-all flex px-[10px] leading-6 font-medium text-base rounded-full mb-2 border-b-px border-b-transparent flex items-center gap-1', {
                     'text-gray-750 bg-gray-650 bg-opacity-10': !isSelected,
-                    'text-gray-500 hover:text-gray-750 bg-transparent': !isSelected && hasSelectedSiblings,
-                    'bg-gray-800 text-gray-150 cp-option-selected': isSelected
+                    '!text-gray-500 hover:text-gray-750 !bg-transparent': !isSelected && hasSelectedSiblings,
+                    'bg-gray-200 text-gray-750 cp-option-selected': isSelected
                 })}
             >
+                {!!isSelected && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                    className="min-w-4 min-h-4 max-w-4 max-h-4 flex">
+                    <path fillRule="evenodd"
+                        d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                        clipRule="evenodd" />
+                </svg>}
                 {name}
             </span>
         </EmulatedButton>
@@ -68,17 +80,25 @@ const OptionButton: FC<OptionButtonProps> = ({name, isSelected, onClick,  hasSel
 
 type OptionRowProps = {
     title: string;
+    number: number;
     options: Array<{ name: string }>;
     selectedIndex: number | null;
     onSelect: (index: number) => void;
     ButtonComponent?: FC<OptionButtonProps>
+    isLast: boolean
 }
 
-const OptionRow: FC<OptionRowProps> = ({title, options, selectedIndex, onSelect, ButtonComponent}) => {
+const OptionRow: FC<OptionRowProps> = ({ title, number, options, selectedIndex, onSelect, isLast }) => {
     return (
-        <div className="flex flex-col items-center space-y-2">
-            <h2 className="text-6x text-gray-750 font-medium">{title}</h2>
-            <div className="flex flex-wrap items-center gap-1 justify-center --border-b-px --border-gray-200">
+        <div className="flex flex-col items-start space-y-2">
+            <h2 className="relative text-3x text-gray-850 font-regular flex items-center gap-3">
+                <div className="relative --translate-x-full --left-3 h-[22px] w-[22px] rounded-full bg-gray-800 text-2x text-gray-150 flex items-center justify-center">
+                    {number}
+                    {!isLast && <div className="absolute h-20 w-px bg-gray-200 left-1/2 -translate-x-1/2 bottom-0 translate-y-full"></div>}
+                </div>
+                {title}
+            </h2>
+            <div className="flex flex-wrap items-start gap-1 justify-center --border-b-px --border-gray-200 pl-7">
                 {options.map((option, index) => (
                     <OptionButton
                         key={index}
@@ -93,16 +113,19 @@ const OptionRow: FC<OptionRowProps> = ({title, options, selectedIndex, onSelect,
     );
 };
 
-export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
+type GroupedPresets = Record<string, Preset[]>
+export const GuidedPresets: FC<GuidedPresetsProps> = ({ onBack }) => {
     const [selectionPath, setSelectionPath] = useState<SelectionPath[]>([]);
-    const [finalPresets, setFinalPresets] = useState<Preset[] | null>(null);
+    const [finalPresetGroups, setFinalPresets] = useState<GroupedPresets | null>(null);
     const [selectedRootIndex, setSelectedRootIndex] = useState<number | null>(null);
-    const isMobile = useIsMobile();
 
-    const {data, isLoading, error} = useQuery<RootOptions>({
+    const isMobile = useIsMobile();
+    const { data, isLoading, error } = useQuery<RootOptions>({
         queryKey: ['guided-presets'],
         queryFn: async () => {
-            const url = (window as any).CouponsPlus.urls.rest.presets.steps;
+            const url = new URL((window as any).CouponsPlus.urls.rest.presets.steps);
+
+            url.searchParams.append('prod_id', CouponsPlus.WooCommerce.prod_id.toString())
 
             const res = await fetch(url, {
                 headers: {
@@ -122,9 +145,9 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
         return <div className={'h-full flex items-center justify-center'}>
             <motion.div
                 key="loading-spinner"
-                initial={{scale: 2.4, opacity: 0}}
-                animate={{scale: 1, opacity: 1}}
-                exit={{scale: 0, opacity: 0}}
+                initial={{ scale: 2.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
                 transition={{
                     duration: 0.8,
                     ease: [0.175, 0.885, 0.32, 1.275],
@@ -133,12 +156,14 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
                     damping: 20
                 }}
             >
-                <Quantum size={73} speed={1.6} color={colors.gray.get(50).source}/>
+                <Quantum size={73} speed={1.6} color={colors.gray.get(50).source} />
             </motion.div>
         </div>
     } else if (error) {
         return <div>{__('Error loading presets')}</div>
     }
+
+    const tagTitle: (tag: string) => string = (tag) => data?.tags?.[tag]?.name || 'Other'
 
     const handleRootSelection = (step: PresetStep, index: number) => {
         setSelectedRootIndex(index);
@@ -171,6 +196,7 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
         }
     };
 
+    //debugger
     const hasNotSelectedAnPath = (typeof selectedRootIndex !== 'number' || !selectionPath.length)
 
     return <div className="relative --max-w-[720px] h-full --py-20 overflow-y-auto overflow-x-visible">
@@ -181,25 +207,25 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
                 description: 'Buy one specific product and get another of the same type for free.',
                 example: 'Buy one T-shirt, get another T-shirt free',
                 source: '{"version":1,"grove":[{"testable":{"type":"AND","mode":"filter","children":[{"type":"context","mode":"filter","children":[{"parentType":"filters","type":"Products","options":{"mode":"short","ids":[],"inclusionType":"allowed"},"testableType":"filter"},{"parentType":"filters","type":"NumberOfItems","options":{"quantity":{"type":"equals","amount":1,"range":{"minimum":1,"maxmimum":2}}},"testableType":"filter"}]}]},"branch":{"type":"offers","children":[{"parentType":"offers","type":"BuyXGetX","options":{"quantity":1,"discount":{"type":"free","amount":0}}}]}}]}'
-            }}/>
+            }} />
             <FeaturedPreset preset={{
                 id: 'preset-2',
                 name: 'Buy Product A, Get Product B FREE (Buy X, Get Y)',
                 description: 'Buy one specific product and get a different specific product for free.',
                 example: 'Buy one Hoddie, get one T-shirt free',
                 source: '{"version":1,"grove":[{"testable":{"type":"AND","mode":"filter","children":[{"type":"context","mode":"filter","children":[{"parentType":"filters","type":"Products","options":{"mode":"short","ids":[],"inclusionType":"allowed"},"testableType":"filter"},{"parentType":"filters","type":"NumberOfItems","options":{"quantity":{"type":"equals","amount":1,"range":{"minimum":1,"maxmimum":2}}},"testableType":"filter"}]}]},"branch":{"type":"offers","children":[{"parentType":"offers","type":"BuyXGetY","options":{"mode":"products","data":[],"whenNotInCart":{"actions":[],"notification":{"message":"You\'ve unlocked an exclusive offer!","button":{"text":"Select Reward","url":{"type":"smart","value":""}}}}}}]}}]}'
-            }}/>
+            }} />
         </div>}
-        <div className={classNames("flex flex-col items-center space-y-10 py-10 overflow-x-visible", {
+        <div className={classNames("flex flex-col items-stretch space-y-10 py- overflow-x-visible", {
             "px-2": isMobile,
-            "px-8": !isMobile,
+            "px-8 pt-15 pb-10": !isMobile,
         })}>
             {/* Root row - "What kind of Deal?" */}
-            {data && (
+            {data?.steps && (
                 <motion.div
                     key="first-row"
-                    initial={{opacity: 0.5, scale: 0.96, y: -8}}
-                    animate={{opacity: 1, scale: 1, y: 0}}
+                    initial={{ opacity: 0.5, scale: 0.96, y: -8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{
                         duration: 0.20,
                         ease: [0.21, 1.02, 0.73, 1]
@@ -211,50 +237,44 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
                             {onBack && <Button onClick={onBack} preset={'gray'} size={'small'}>
                                 <div className={'flex items-center gap-1'}>
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                                         className="min-w-4 min-h-4 max-w-4 max-h-4">
+                                        className="min-w-4 min-h-4 max-w-4 max-h-4">
                                         <path fillRule="evenodd"
-                                              d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-4.28 9.22a.75.75 0 0 0 0 1.06l3 3a.75.75 0 1 0 1.06-1.06l-1.72-1.72h5.69a.75.75 0 0 0 0-1.5h-5.69l1.72-1.72a.75.75 0 0 0-1.06-1.06l-3 3Z"
-                                              clipRule="evenodd"/>
+                                            d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-4.28 9.22a.75.75 0 0 0 0 1.06l3 3a.75.75 0 1 0 1.06-1.06l-1.72-1.72h5.69a.75.75 0 0 0 0-1.5h-5.69l1.72-1.72a.75.75 0 0 0-1.06-1.06l-3 3Z"
+                                            clipRule="evenodd" />
                                     </svg>
                                     <span>{__('Back')}</span>
                                 </div>
                             </Button>}
                         </div>
-                        <h2 className="text-7x text-gray-750 font-medium text-center">What kind of Deal?</h2>
+                        {false && <h2 className="text-7x text-gray-750 font-medium text-center">What kind of Deal?</h2>}
                     </div>
-                    {false && <OptionRow
-                        title={__('What kind of Deal?')}
-                        options={data}
-                        selectedIndex={selectedRootIndex}
-                        onSelect={(index) => handleRootSelection(data[index], index)}
-                    />}
                     <div className={classNames("gap-3 items-stretch", {
                         "grid grid-cols-2": isMobile,
                         "flex flex-row gap-2": !isMobile,
                     })}>
-                        {data.map((option, index) => (
+                        {data.steps.map((option, index) => (
                             <EmulatedButton onClick={() => handleRootSelection(option, index)} key={index}
-                                            className={classNames('relative w-full text-left rounded-1 flex flex-col justify-between gap-y-2 z-[100000] group hover:bg-opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98]', {
-                                                'bg-gray-750 bg-opacity-[0.60] border-gray-400 border-px ring-[2px] ring-gray-100 ring-opacity-60 ring-offset-1 hover:bg-opacity-40 text-gray-100': true,
-                                                'opacity-20 hover:!opacity-60 hover:!bg-opacity-80': selectedRootIndex !== null && selectedRootIndex !== index,
-                                                'p-3': isMobile,
-                                                'p-4 --h-[98%]': !isMobile,
-                                            })}
-                                            style={{
-                                                /*
-                                                            background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 55%, rgba(0,0,0,0) 100%)',
-                                                */
-                                                backdropFilter: 'blur(1px)',
-                                            }}>
+                                className={classNames('relative w-full text-left rounded-1 flex flex-col justify-between gap-y-2 z-[100000] group hover:bg-opacity-40 transition-all hover:scale-[1.02] active:scale-[0.98] max-w-[25%]', {
+                                    'bg-gray-750 bg-opacity-[0.60] border-gray-400 border-px ring-[2px] ring-gray-100 ring-opacity-60 ring-offset-1 hover:bg-opacity-40 text-gray-100': true,
+                                    'opacity-20 hover:!opacity-60 hover:!bg-opacity-80': selectedRootIndex !== null && selectedRootIndex !== index,
+                                    'p-3': isMobile,
+                                    'p-4 --h-[98%]': !isMobile,
+                                })}
+                                style={{
+                                    /*
+                                                background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 55%, rgba(0,0,0,0) 100%)',
+                                    */
+                                    backdropFilter: 'blur(1px)',
+                                }}>
                                 <div className="space-y-3 h-full flex flex-col justify-between">
                                     <div className="space-y-4">
                                         <div className="flex items-center space-x-2">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                                 fill="currentColor"
-                                                 className="min-w-7 min-h-7 max-w-7 max-h-7">
+                                                fill="currentColor"
+                                                className="min-w-7 min-h-7 max-w-7 max-h-7">
                                                 <path fillRule="evenodd"
-                                                      d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-.53 14.03a.75.75 0 0 0 1.06 0l3-3a.75.75 0 1 0-1.06-1.06l-1.72 1.72V8.25a.75.75 0 0 0-1.5 0v5.69l-1.72-1.72a.75.75 0 0 0-1.06 1.06l3 3Z"
-                                                      clipRule="evenodd"/>
+                                                    d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-.53 14.03a.75.75 0 0 0 1.06 0l3-3a.75.75 0 1 0-1.06-1.06l-1.72 1.72V8.25a.75.75 0 0 0-1.5 0v5.69l-1.72-1.72a.75.75 0 0 0-1.06 1.06l3 3Z"
+                                                    clipRule="evenodd" />
                                             </svg>
                                             <span
                                                 className={'-translate-x-1/4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all transition-duration-150 '}>{__('Import')}</span>
@@ -283,17 +303,19 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
 
             <div className="space-y-4">
                 {/* Progressive rows based on selections */}
-                {selectionPath.map((pathItem, rowIndex) => (
+                {selectionPath.map((pathItem, rowIndex, items) => (
                     <motion.div
                         key={rowIndex}
-                        initial={{opacity: 0.5, scale: 0.96, y: -8}}
-                        animate={{opacity: 1, scale: 1, y: 0}}
+                        initial={{ opacity: 0.5, scale: 0.96, y: -8 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{
                             duration: 0.20,
                             ease: [0.21, 1.02, 0.73, 1]
                         }}
                     >
                         <OptionRow
+                            isLast={rowIndex + 1 == items.length}
+                            number={rowIndex + 1}
                             title={pathItem.options.name}
                             options={pathItem.options.options}
                             selectedIndex={pathItem.selectedIndex}
@@ -303,30 +325,33 @@ export const GuidedPresets: FC<GuidedPresetsProps> = ({onBack}) => {
                 ))}
 
                 {/* Show final presets */}
-                {finalPresets && (
-                    <div className="flex flex-col items-center space-y-2 mt-4 self-stretch">
-                        <h2 className="text-lg text-gray-800 font-medium">{__('Available Presets')}</h2>
-                        <div className="flex flex-col gap-2 w-full">
-                            <AnimatePresence mode="popLayout">
-                                {finalPresets.map((preset, index) => (
-                                    <motion.div
-                                        key={`${preset.name}-${index}`}
-                                        initial={{scale: 0.86, opacity: 0}}
-                                        animate={{scale: 1, opacity: 1}}
-                                        exit={{scale: 0.86, opacity: 0}}
-                                        transition={{
-                                            duration: 0.18,
-                                            delay: index * 0.09,
-                                            ease: [0.34, 1.56, 0.64, 1]
-                                        }}
-                                    >
-                                        <FeaturedPreset preset={preset}/>
-                                    </motion.div>
-                                ))}
-                            </AnimatePresence>
+                <div className="grid grid-cols-1 gap-6">
+                    {map(finalPresetGroups, (finalPresets, tag) => !!finalPresets?.length && (
+                        <div className="flex flex-col items-start space-y-2 mt-4 --self-stretch">
+                            <h2 className="text-4x text-gray-800 font-medium">{tagTitle(tag)}</h2>
+                            <div className="grid grid-cols-2 gap-4 w-full">
+                                <AnimatePresence mode="popLayout">
+                                    {finalPresets.map((preset, index) => (
+                                        <motion.div
+                                            key={`${preset.name}-${index}`}
+                                            initial={{ scale: 0.86, opacity: 0 }}
+                                            animate={{ scale: 1, opacity: 1 }}
+                                            exit={{ scale: 0.86, opacity: 0 }}
+                                            transition={{
+                                                duration: 0.18,
+                                                delay: index * 0.09,
+                                                ease: [0.34, 1.56, 0.64, 1]
+                                            }}
+                                        >
+                                            <FeaturedPreset preset={preset} style="light" maxFixed={true} />
+                                        </motion.div>
+                                    ))}
+                                </AnimatePresence>
+                            </div>
                         </div>
-                    </div>
-                )}</div>
+                    ))}
+                </div>
+                </div>
         </div>
     </div>;
 }

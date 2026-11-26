@@ -52,7 +52,7 @@ class RowsCouponModel implements CouponModel
     public function isValid(): bool
     {
         (object) $offers = $this->getOffers();
-        (boolean) $isInvalid = $offers->canBeApplied()? false : !$this->coupon->hasClassicDicounts();
+        (bool) $isInvalid = $offers->canBeApplied()? false : !$this->coupon->hasClassicDicounts();
 
         return !$isInvalid;
     } 

@@ -1,7 +1,8 @@
 import {RadioGroup, TabProps} from "@headlessui/react";
-import React, {FC, isValidElement, ReactElement, ReactNode} from "react";
+import React, { FC, isValidElement, ReactElement, ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import classNames from "classnames";
 import {__} from "../../globals";
+import { InlineLinkText } from "./InlineLinks";
 
 export type Tab = {
     id: string,
@@ -27,7 +28,8 @@ export type TabsProps = {
     dimUnselected?: boolean,
     style?: 'transparent' | 'outline',
     multiple?: boolean,
-    connectedToThe?: 'top' |  'bottom'
+    connectedToThe?: 'top' | 'bottom',
+    scrollWhenSelected?: boolean
 }
 
 function DefaultTab(props: {
@@ -36,7 +38,7 @@ function DefaultTab(props: {
     label: string | React.ReactElement,
     subLabel?: string,
     isPreview?: boolean,
-    direction?: string
+    direction?: string,
 }) {
     return <>
         {props.selected ? <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
@@ -69,9 +71,11 @@ function TabDescription(props: { description: string, label?: string }) {
     return <p
         className="text-smaller-1 text-gray-450 mb-2">
         {props.label && <span className="font-semibold text-gray-550 mr-2">{props.label}:</span>}
-        {props.description}
+        <InlineLinkText text={props.description} />
     </p>;
 }
+
+const scrollPending = { current: false }
 
 export const Tabs: FC<TabsProps> = ({
                                         tabs,
@@ -87,9 +91,12 @@ export const Tabs: FC<TabsProps> = ({
                                         style = 'outline',
                                         fixedHeight,
                                         multiple,
-                                        connectedToThe
+    connectedToThe,
+    scrollWhenSelected = false
                                     }) => {
     const selectedTab = tabs.find(tab => tab.id === selectedTabId);
+
+    const selectedOptRef = useRef<HTMLDivElement>(null)
 
     const onTabChange = id => {
         let newValue: string | string[]
@@ -108,6 +115,38 @@ export const Tabs: FC<TabsProps> = ({
     };
 
     const atLeastOneTabHasSubLabel = tabs.some(tab => !!tab.subLabel);
+
+    useLayoutEffect(() => {
+        if (scrollPending.current) return
+        if (!scrollWhenSelected) return;
+        const currentElement = selectedOptRef.current;
+        if (!currentElement) return;
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) {
+                scrollPending.current = true
+                observer.unobserve(currentElement)
+                setTimeout(() => {
+                    scrollPending.current = false
+                    currentElement.scrollIntoView({ block: 'start', behavior: 'smooth' })
+                }, 50);
+            } else {
+                // it is in view, so this is not needed no more. 
+                // [NOTE]: this prevents auto-scrolling when selecting an option that is visible in the viewport
+                // DO NOT REMOVE
+                observer.unobserve(currentElement)
+
+            }
+        });
+
+        observer.observe(currentElement);
+
+        return () => {
+            if (currentElement) {
+                observer.unobserve(currentElement);
+            }
+        };
+    }, [selectedOptRef.current, selectedTabId])
+
 
     return <div className="space-y-2">
         <RadioGroup value={selectedTabId} onChange={onTabChange}
@@ -139,7 +178,7 @@ export const Tabs: FC<TabsProps> = ({
                 const isLast = index === tabs.length - 1;
 
                 return (
-                    <div key={id} className={classNames('w-full', {
+                    <div ref={selectedOptRef} key={id} className={classNames('w-full', {
                         //'w-[fit-content]': width === 'auto',
                         'opacity-60': !isSelected,
                         '-mt-2 first:mt-0': size === 'normal' && direction === 'vertical' && !atLeastOneTabHasSubLabel,

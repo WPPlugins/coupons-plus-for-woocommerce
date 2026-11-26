@@ -245,7 +245,7 @@ export const Context: FC<ContextProps> = ({
                       {floatButtons && <div>
                           {rightContextButtons && <div
                               key="right-context-buttons"
-                              className="absolute left-full top-1/2 -translate-y-1/2"
+                              className="absolute z-10000 left-full top-1/2 -translate-y-1/2"
                               initial={{ opacity: 0, x: -8 }}
                               animate={{ opacity: 1, x: 0 }}
                               exit={{ opacity: 0, x: -8 }}

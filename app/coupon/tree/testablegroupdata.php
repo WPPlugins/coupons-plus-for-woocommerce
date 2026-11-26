@@ -23,7 +23,7 @@ class TestableGroupData implements Abilities\TestableGroupData, JsonSerializable
     /** @property Collection */
     private $children;
 
-    public function __construct(string $type, string $mode, array $children, string $id = null)
+    public function __construct(string $type, string $mode, array $children, ?string $id = null)
     {
         $this->id = $id;
         $this->type = new StringManager($type);
@@ -105,12 +105,12 @@ class TestableGroupData implements Abilities\TestableGroupData, JsonSerializable
          * @return bool
          */
         function($testableData) {
-            return $testableData->getType()->is('context');
+            return $testableData->getType()->___is('context');
         });
     }
 
     public function canFilterItems(): bool
     {
-        return $this->getMode()->is('filter');
+        return $this->getMode()->___is('filter');
     }
 }

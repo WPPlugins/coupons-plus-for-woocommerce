@@ -1,4 +1,4 @@
-import React, {FC, useMemo} from "react";
+import React, { FC, useMemo, type ReactNode } from "react";
 import {
     MultiSelectSearchItem,
     MultiSelectSearchItemContext,
@@ -13,6 +13,7 @@ export type MultiSelectStateProps<Value = SelectOption> = {
     onRemoveValue?: (value: Value) => void,
     labels?: Partial<{
         above?: string,
+        empty?: ReactNode
     }>,
     defaultItemOptions?: typeof itemOptions,
     CustomItem?: FC<{ value: Value }>,
@@ -45,10 +46,10 @@ export const MultiSelectState = <T extends any = any>({
     const heightAndMargin = 'h-60 --mt-4'
 
     if (values?.length) {
-        return <div className={`flex flex-col relative space-y-2 ${false && heightAndMargin} --mt-4 max-h-75`}>
+        return <div className={`flex flex-col relative space-y-2 ${false && heightAndMargin} --mt-4 --max-h-75`}>
             {labels?.above && <h2 className="text-smaller-1 text-gray-500 ml-5">{labels.above}</h2>}
             <div
-                className="space-y-2 flex flex-col items-start rounded-2 bg-white bg-opacity-60 px-4 py-3 border-[1px] border-gray-150 ---flex-grow overflow-auto">
+                className="space-y-2 flex flex-col items-start rounded-2 bg-white bg-opacity-60 px-4 py-2 --py-3 border-[1px] border-gray-150 ---flex-grow overflow-auto">
                 {values.map(value => {
                         return CustomItem ? <CustomItem value={value}/> :
                             <MultiSelectSearchItem isMulti={true} data={value} options={{
@@ -119,7 +120,7 @@ export const MultiSelectState = <T extends any = any>({
                     <path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
                     <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
                 </svg>
-                <p className={'text-1x'}>{__('Search or open the selector to add items')}</p>
+                <p className={'text-1x'}>{labels?.empty || __('Search or open the selector to add items')}</p>
             </div>
         </div>;
     }

@@ -2,12 +2,13 @@
 
 namespace CouponsPlus\App\Coupon\Tree\Abilities;
 
+use CouponsPlus\App\Coupon\Tree\Sets\Abilities\CanIgnoreFilterTypes;
 use CouponsPlus\App\Coupon\Tree\Sets\Abilities\HasItemsSetSorter;
 
 interface NodeData
 {
     /**
-     * @return Branch&HasItemsSetSorter
+     * @return Branch&HasItemsSetSorter&CanIgnoreFilterTypes
      */
     public function getBranch() : Branch;
 

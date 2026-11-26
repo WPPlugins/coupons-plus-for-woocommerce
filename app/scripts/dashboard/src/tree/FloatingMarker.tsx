@@ -5,14 +5,15 @@ import classNames from "classnames";
 export type FloatingMarkerProps = {
     prefix?: string,
     label: string,
-    paddingRight?: string
+    paddingRight?: string,
+    top?: string
 }
 
-export const FloatingMarker: FC<FloatingMarkerProps> = ({prefix, label, paddingRight}) => {
-    return <div className="absolute -top-9 left-1/2 -translate-x-1/2 --left-28 w-[calc(100%+12px)] flex flex-col items-center juctify-center gap-1">
+export const FloatingMarker: FC<FloatingMarkerProps> = ({ prefix, label, paddingRight, top }) => {
+    return <div className={`absolute left-1/2 ${top || '-top-9'} -translate-x-1/2 --left-28 w-[calc(100%+12px)] flex flex-col items-center juctify-center gap-1`}>
         <div className={classNames("w-1/2 self-start justify-end flex items-end", {
             'pr-3': !paddingRight,
-            [paddingRight! || '--default-pr']: paddingRight
+            [paddingRight || '--default-pr']: paddingRight,
         })}>
             <span className="text-gray-350 text-base font-medium inline-flex items-start gap-1 px-2 py-[2px] rounded-3 bg-gray-150 bg-opacity-60">
                 {prefix && <span className={'opacity-50'}>{prefix}:</span>}

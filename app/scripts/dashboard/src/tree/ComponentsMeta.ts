@@ -1,20 +1,38 @@
-import {CardRenderer} from "./CardRenderers";
-import {ComponentAction, componentCategories, ComponentCategory, ComponentRuntimeData} from "./components";
-import {CardType} from "./cards";
-import {__, CouponsPlus, getRegisteredComponentsMeta} from "../globals";
-import {FieldsMap} from "./fields";
-import {FieldUpdateAction} from "../Fields";
-import {SelectOption} from "./fields/MultiSelectSearch";
-import {TierType} from "./tiers";
-import {PopupWindowStateContext} from "./atoms";
-import {ExportImportTarget} from "./export/Exporters";
-import {ReactNode} from "react";
-import {sortBy} from "lodash";
+import { CardRenderer } from "./CardRenderers";
+import { ComponentAction, componentCategories, ComponentCategory, ComponentRuntimeData, ComponentRuntimeDataWithParentType, } from "./components";
+import { CardType } from "./cards";
+import { __, CouponsPlus, getRegisteredComponentsMeta } from "../globals";
+import { FieldsMap } from "./fields";
+import { FieldUpdateAction } from "../Fields";
+import { SelectOption } from "./fields/MultiSelectSearch";
+import { TierType } from "./tiers";
+import { PopupWindowStateContext, type TreeContextData } from "./atoms";
+import { ExportImportTarget } from "./export/Exporters";
+import { ReactNode } from "react";
+
 
 // Dynamic import of all meta components from the cards directory using Vite
 // @ts-ignore
-const modules = import.meta.glob(['./cards/*.tsx', './cards/conditions/*.tsx', "./cards/stubs/*.tsx"], {eager: true});
+const modules = import.meta.glob(['./cards/*.card.tsx', './cards/conditions/*.card.tsx', "./cards/stubs/*.tsx"], { eager: true });
 
+export type PartialCombination<Options extends object = any> = {
+    list?: {
+        prefix?: string,
+        /** Short labels shown bellow the list item, like: [!] only in excluding mode **/
+        warnings?: ReactNode[]
+    },
+    /** In the main popup config screen, *after* the filter has been added **/
+    popup?: {
+        /**
+         * Longer labels shown in the filter's config screen, like: [!] Can only be combined with other non-qty filters when the Non-eligible option is selected. 
+         * filterData contains the selected filter which is always the target filter defined for this function
+         * 
+         * 
+         * **/
+        errors?: (filterData: ComponentRuntimeData<Options>, filters: ComponentRuntimeData[]) => ReactNode[]
+    }
+    defaultOptions?: OnAddDefaultOptions<Options>
+}
 // Initialize ComponentsMeta structure
 export const ComponentsMeta: Record<ComponentType, ComponentMeta[]> = {
     filters: [],
@@ -50,6 +68,7 @@ for (const externalComponentType in getRegisteredComponentsMeta()) {
 
 export type CategorizedComponents = Partial<Record<ComponentCategory, ComponentMeta[]>>;
 
+export const getAllImplementedComponents = (type: ComponentType): ComponentMeta[] => ComponentsMeta[type].filter(hasImplementation)
 export const getComponentsOrderedByCategory = (type: ComponentType, supported: string[], unsupported: string[], context?: 'tier-base', withImplementation: boolean = true): CategorizedComponents => {
     const components = (ComponentsMeta[type])
     const orderedComponents: CategorizedComponents = {}
@@ -58,7 +77,6 @@ export const getComponentsOrderedByCategory = (type: ComponentType, supported: s
     components.forEach((componentMeta) => {
         const isImplemented = hasImplementation(componentMeta)
 
-        // if we only want implemented components
         if (withImplementation) {
             if (!isImplemented) {
                 // skip unimplemented components
@@ -81,6 +99,9 @@ export const getComponentsOrderedByCategory = (type: ComponentType, supported: s
             isSupported = !unsupported.includes(id)
         }
 
+        if (componentMeta.deprecated) {
+            return;
+        }
 
         if (!isSupported) {
             // skip unsupported components
@@ -193,7 +214,9 @@ const resolveComponentMeta = (componentMeta: ComponentMeta | [ComponentType, str
     return componentMeta;
 }
 
-export type ComponentMeta = {
+export type OnAddDefaultOptions<Options extends object> = (defaultOptions: Options, filters: ComponentRuntimeDataWithParentType<Options>[] | undefined, context?: PopupWindowStateContext<TreeContextData>) => Options;
+
+export type ComponentMeta<Options extends object = any> = {
     id: string,
     type: ComponentType,
     icon?: CardRenderer['icon'],
@@ -210,24 +233,35 @@ export type ComponentMeta = {
             [FieldUpdateAction.Add]: <ReturnType>(id: string, value: SelectOption<any>) => any;
         }>
     >,
-    fieldsMap?: FieldsMap | ((componentRuntimeData: ComponentRuntimeData, scope: PopupWindowStateContext<any>['scope'], suggestedScope?: string) => FieldsMap),
-    fieldsNotes?: string[] | ((componentRuntimeData: ComponentRuntimeData, scope: PopupWindowStateContext<any>['scope']) => string[]), // for extra notes at the bottom that depend on runtime data
-    canShowBottomNavigation?: (componentRuntimeData: ComponentRuntimeData) => boolean
-    prename?: (componentData: ComponentRuntimeData[]) => string,
+    fieldsMap?: FieldsMap | ((componentRuntimeData: ComponentRuntimeData<Options>, scope: PopupWindowStateContext<any>['scope'], suggestedScope?: string) => FieldsMap),
+    fieldsNotes?: string[] | ((componentRuntimeData: ComponentRuntimeData<Options>, scope: PopupWindowStateContext<any>['scope']) => string[]), // for extra notes at the bottom that depend on runtime data
+    supportsRecursion?: (componentRuntimeData: ComponentRuntimeData<Options>) => boolean,
+    /** This is asked to the component when making a decision to see if it can be added to an existing group. When this is called the target has not yet been combined. */
+    canBeCombined?: (componentsData: ComponentRuntimeData[]) => boolean | PartialCombination<Options>,
+    onAddDefaultOptions?: OnAddDefaultOptions<Options>;
+    canShowBottomNavigation?: (componentRuntimeData: ComponentRuntimeData<Options>) => boolean
+    prename?: (componentData: ComponentRuntimeData<Options>[]) => string,
     titlePrefix?: ReactNode,
-    action?: (componentData: ComponentRuntimeData[]) => ComponentAction,
+    action?: (componentData: ComponentRuntimeData<Options>[]) => ComponentAction,
+    isExclude?: (componentData: ComponentRuntimeData<Options>) => boolean
+    supportsExamples?: boolean
+    docs?: string, // for now a str, but in the future this might be a bool that indicates that an api with a list of relevant docs is available.
     category?: string,
     supportsTiers?: boolean, // whether this component can be used inside a tier or not. Default is false
     tierType?: TierType,
     tierFields?: string[], // (REQUIRED IF supportsTiers) IMPORTANT: these are the fields that are ONLY supported by testable partials, in dot notation, eg: ['amount', 'product.categories', etc.] IT IS VERY IMPORTANT THAT THESE FIELDS ARE DEFINED OTHERWISE USING THE WHOLE FIELDS WHEN THE BASE TESTABLE CAN BE CONFIGURED SEPARATELY WILL LEAD TO BUGS.
     tierDefaultOptions?: {
-        first: () => Record<string, any>,
+        first: (options: Options) => Record<string, any>,
         // probbaly here on new tier
     }
-    configurable?: undefined | false | ((context: string | 'tier-base') => boolean), // if undefined, it means the component is configurable. Default is undefined (configurable)
+    configurable?: undefined | boolean | ((context: string | 'tier-base') => boolean | { action: 'apply' }), // if undefined, it means the component is configurable. Default is undefined (configurable)
     incompatibleWith?: string[], // these components cannot be used together with this one
     export?: (cardData: any, exportTarget: ExportImportTarget) => any, // used when exporting the rules to a specific format (eg: coupon conditions to woocommerce format)
-    priority?: number, //10 based, default is 50
+    priority?: number, //10 based, default is 50,
+    usesFilteredItems?: 'as-conditional' | 'as-target',
+    pointsAfterListItem?: ReactNode[], 
+    errors?: (self: ComponentRuntimeData<Options>, filters: ComponentRuntimeData[]) => ReactNode[] | undefined,
+    deprecated?: boolean,
 }
 
 export const getComponentMeta = (type: ComponentType, id: string): ComponentMeta | undefined => {

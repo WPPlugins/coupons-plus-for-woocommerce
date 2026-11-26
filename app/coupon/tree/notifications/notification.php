@@ -11,7 +11,7 @@ class Notification
     protected ?Button $button;
     protected string $id;
 
-    public function __construct(string $id, string $message, Button $button = null)
+    public function __construct(string $id, string $message, ?Button $button = null)
     {
         $this->id = $id;
         $this->message = $message;

@@ -1,5 +1,5 @@
 import React, {FC, useState} from "react";
-import {useIsMobile, useTreeDashboardAvailableDimensions} from "../hooks";
+import { useIsMobile, useSidebarWidth, useTreeDashboardAvailableDimensions } from "../hooks";
 import {EmulatedCrossBackground} from "./EmulatedBackground";
 import {__} from "../../globals";
 import {FeaturedPreset, FeaturedPresetProps, Preset} from "./FeaturedPreset";
@@ -10,6 +10,8 @@ import {isPlainObject} from "lodash";
 import {PresetsGrid} from "./PresetsGrid";
 import {CustomPreset} from "./CustomPreset";
 import {Presets} from "./Presets";
+import { useAtomValue } from "jotai";
+import { rightSidebarWidthAtom } from "../atoms";
 
 export type PresetsProps = {}
 
@@ -33,6 +35,7 @@ export const TreePresets: FC<PresetsProps> = ({}) => {
     const [presets] = useState<(Preset[] | PresetSection)[]>([
     ])
 
+    const sideBarWidth = useSidebarWidth() 
     const selectedTabIsSectioned = isPlainObject(presets[selectedTabIndex])
     // How much of the original sidebar-offset area should still show the pattern.
     // Increase edgeShrink to make the white center intrude more into the sidebar space (narrower patterned edges).
@@ -82,15 +85,17 @@ export const TreePresets: FC<PresetsProps> = ({}) => {
     return <div className={classNames('w-full h-full relative overflow-y-scroll', {
         'bg-white': isMobile,
     })} style={{
-        paddingLeft: isMobile ? mobilePaddingLeft : leftOffset,
-        paddingRight: isMobile ? mobilePaddingRight : rightOffset,
+        paddingRight: sideBarWidth,
+        //paddingLeft: isMobile ? mobilePaddingLeft : leftOffset,
+        //paddingRight: isMobile ? mobilePaddingRight : rightOffset,
+        //paddingLeft: isMobile ? mobilePaddingLeft : leftOffset,
+        //paddingRight: isMobile ? mobilePaddingRight : rightOffset,
         paddingTop: isMobile ? mobilePaddingTop : edgeOffset,
         paddingBottom: isMobile ? 100 : 0,  // Account for mobile bottom nav
     }}>
-        {!isMobile && <EmulatedCrossBackground gap={25} size={8} opacity={0.6}/>}
+        {false && !isMobile && <EmulatedCrossBackground gap={25} size={8} opacity={0.6} />}
         {/* White center overlay that fades out so pattern only visible near the sides */}
-        {!isMobile && <div className={'pointer-events-none absolute inset-0 z-10'} style={{background: overlayGradient}}/>}
-        <div className={'relative z-20 space-y-8 h-full'}>
+        <div className={'relative z-20 space-y-8 h-full --top-15'}>
             <Presets />
         </div>
     </div>

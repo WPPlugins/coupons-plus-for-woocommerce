@@ -19,6 +19,7 @@ import {polygonContains} from "d3-polygon";
 import {EditHintTextStrip} from "./EditHintTextStrip";
 import {RightContextButtons} from "./RightContextButtons";
 import {getColorForComponentType} from "./Colors";
+import { Button } from "./cards/Button";
 
 export const InsideOverlayContext = React.createContext(false);
 
@@ -34,6 +35,7 @@ export type TestableCompositeProps =
     confirmRemoval?: boolean,
     floatButtons?: boolean,
     forceExpanded?: boolean,
+        onGroupEdit?: (isOpen: boolean) => void
 }
 
 interface NodeData {
@@ -55,7 +57,8 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
                                                                   floatButtons,
                                                                   forceExpanded,
                                                                  supportsMultipleComponents,
-                                                                 unsupportedComponents
+    unsupportedComponents,
+    onGroupEdit
                                                               }) => {
     const {data, children}: NodeData = useNodesStore(useShallow(findDataForNode(id)))
     // this is the id of the testable composite that might be used inside callbacks where they define the id of the current iterable item
@@ -100,10 +103,7 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
     const [isHardHighlighted, setIsHardHighlighted] = useState(false)
     const contextsParentRef = useRef<HTMLDivElement>(null);
     const suggestedScope = useSuggestedScopeForTestableId(originalID)
-    const onRightButtonsClick = !hasProInstalled ? (_type: string) => setIsProUpgradePopupOpen({
-        isOpen: true,
-        title: __('Create complex product combinations with Pro'),
-    }) : undefined
+
     useEffect(() => {
         if (children.length <= 1) {
             setIsWithinBorderProximity(false)
@@ -142,7 +142,17 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
             window.removeEventListener('mouseleave', onWindowMouseLeave);
         }
     }, [children.length]);
-    useEffect(() => {
+
+    const onGroupClick = (element: HTMLElement) => {
+
+        if (children.length > 1 && isRoot && !isInsideOverlay) {
+            const rect = element.getBoundingClientRect();
+            setOverlayState({ id, rootId: myRootId, rect });
+        } else {
+            setHoveredTestableCompositeID(id)
+        }
+    }
+    /* useEffect(() => {
         if (forceExpanded) return;
 
         const element = testableCompositeRef.current;
@@ -164,12 +174,7 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
 
             //event.stopPropagation();
 
-            if (children.length > 1 && isRoot && !isInsideOverlay) {
-                const rect = element.getBoundingClientRect();
-                setOverlayState({id, rootId: myRootId, rect});
-            } else {
-                setHoveredTestableCompositeID(id)
-            }
+            onGroupClick()
         };
 
         element.addEventListener('click', onNativeClick);
@@ -177,7 +182,7 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
         return () => {
             element.removeEventListener('click', onNativeClick);
         }
-    }, [id, children.length, isRoot, myRootId, isInsideOverlay, forceExpanded, setHoveredTestableCompositeID, setOverlayState]);
+    }, [id, children.length, isRoot, myRootId, isInsideOverlay, forceExpanded, setHoveredTestableCompositeID, setOverlayState]) */;
     useEffect(() => {
         if (!isExactHovered || forceExpanded) {
             return
@@ -236,8 +241,7 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
                         confirmRemoval={confirmRemoval}
                         buttonsDisplay={buttonsDisplay}
                         highlight={hardHighlight}
-                        buttonsAreEnabled={effectiveButtonsAreEnabled}
-                        onRightButtonsClick={onRightButtonsClick}
+            buttonsAreEnabled={effectiveButtonsAreEnabled}
                         floatButtons={floatButtons}
                         showRightContextButtonsLabel={showRightContextButtonsLabel ?? isRootSingleContextGroup}
                         supportsMultipleComponents={supportsMultipleComponents}
@@ -246,15 +250,22 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
     }
 
     const shouldBeHardHighlighted = hardHighlight || isHardHighlighted;
-    const shouldShowStyledContainer = !isDefaultGroup;
-    const shouldShowGroupRightContextButtons = effectiveButtonsAreEnabled && !isDefaultGroup && !frozenDims && (isInsideOverlay || isRoot || isExactHovered)
+    const shouldShowStyledContainer = (!isRoot || forceExpanded) && !isDefaultGroup;
+    const shouldShowGroupRightContextButtons = effectiveButtonsAreEnabled && !isDefaultGroup && !frozenDims && (isInsideOverlay || forceExpanded || isRoot || isExactHovered)
     const styledContainerStyles = shouldShowStyledContainer ? {
-        paddingTop: 16,
-        paddingBottom: 16,
-        paddingLeft: 14,
-        paddingRight: 14,
-        borderRadius: 24,
+        paddingTop: shouldShowStyledContainer ? 20 : 0,
+        paddingBottom: shouldShowStyledContainer ? 20 : 0,
+        paddingLeft: shouldShowStyledContainer ? 20 : 0,
+        paddingRight: shouldShowStyledContainer ? 20 : 0,
+        borderRadius: shouldShowStyledContainer ? 24 : 0,
     } : undefined
+    const containerPaddingAndRadius = {
+        paddingTop: shouldShowStyledContainer ? 20 : 0,
+        paddingBottom: shouldShowStyledContainer ? 20 : 0,
+        paddingLeft: shouldShowStyledContainer ? 20 : 0,
+        paddingRight: shouldShowStyledContainer ? 20 : 0,
+        borderRadius: shouldShowStyledContainer ? 24 : 0,
+    };
     // Snappier spring for placeholder reveal/dismiss
     const revealSpring = {type: 'spring', stiffness: 420, damping: 28, mass: 0.6}
     const separator = <TestableGroupSeparator testableCompositeID={id} type={data.type}
@@ -264,26 +275,25 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
 
     return <motion.div ref={testableCompositeRef}
                        initial={false}
-                       animate={styledContainerStyles && !frozenDims ? styledContainerStyles : undefined}
-                       transition={frozenDims ? {duration: 0} : {type: 'spring', stiffness: 350, damping: 30, mass: 0.8}}
+                        animate={frozenDims ? undefined : containerPaddingAndRadius}                       
+                        transition={frozenDims ? {duration: 0} : {type: 'spring', stiffness: 350, damping: 30, mass: 0.8}}
                        whileTap={shouldShowStyledContainer && !isInsideOverlay  && !frozenDims ? {
                            scale: 0.965,
                            transition: {type: 'spring', stiffness: 500, damping: 25, mass: 0.4},
                        } : undefined}
                        className={classNames('testable-composite relative group', {
-                            'bg-gray-400 bg-opacity-[.05] hover:bg-opacity-[.15] ring-1 ring-gray-150 ring-offset-1 hover:ring-offset-[3px] hover:cursor-pointer': shouldShowStyledContainer && !isInsideOverlay,
+                           'bg-gray-400 bg-opacity-[.05] --hover:bg-opacity-[.15] ring-1 ring-gray-150 ring-offset-1 --hover:ring-offset-[3px] hover:cursor-pointer': shouldShowStyledContainer && !isInsideOverlay,
                             'bg-gray-600 bg-opacity-[.20]': shouldShowStyledContainer && isInsideOverlay,
                         })}
                        key={id}
                        style={{
-                           ...(shouldShowStyledContainer ? {
-                                backdropFilter: isInsideOverlay ? 'blur(10.45px)' : 'blur(2px)',
-                                ...styledContainerStyles,
-                            } : {}),
+                           backdropFilter: shouldShowStyledContainer ? (isInsideOverlay ? 'blur(10.45px)' : 'blur(2px)') : undefined,
+                           WebkitBackdropFilter: shouldShowStyledContainer ? (isInsideOverlay ? 'blur(10.45px)' : 'blur(2px)') : undefined,
                            ...(frozenDims ? {width: frozenDims.width, height: frozenDims.height, overflow: 'hidden', pointerEvents: 'none' as const} : {}),
                        }}
     >
-        {isRoot && shouldShowStyledContainer && !frozenDims && !isInsideOverlay && <EditHintTextStrip
+        {isRoot && !isRootSingleContextGroup && !isInsideOverlay && <Button size="ultra-small" width="wrap" className="absolute top-0 left-3 translate-y-[calc(-100%-6px)]  !bg-gray-300/70 px-2 !text-white !text-smaller-3 !h-4" onClick={(e) => { onGroupEdit?.(forceExpanded)/* onGroupClick(e.target) */ }}>{!forceExpanded ? __('Edit') : __('Done')}</Button >}
+        {false && isRoot && shouldShowStyledContainer && !frozenDims && !isInsideOverlay && <EditHintTextStrip
             label={!isHovered? __('click to edit') : __('click outside to close')}
             className="absolute overflow-visible pointer-events-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%+36px)] h-[calc(100%+36px)] origin-center scale-[.94] opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-out"
         />}
@@ -310,13 +320,17 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
                     displayType={buttonsDisplay ?? 'always'}
                     isOpened={true}
                     parentData={data}
-                    onClick={onRightButtonsClick}
                     showLabel={showRightContextButtonsLabel ?? false}
                 />
             </motion.div>}
         </AnimatePresence>
         <div className="relative flex items-center">
-            {isRoot && !isInsideOverlay && suggestedScope === 'bogo' && (<FloatingMarker prefix={__('BOGO')} label={__('Buy')} />)}
+            {isRoot && !isInsideOverlay && !forceExpanded && suggestedScope === 'bogo' && (<FloatingMarker
+                top={isDefaultGroup ? undefined : '-top-13'} // this one needs a custom top when we have complex groups so that the edit button can show correctly
+                paddingRight={isDefaultGroup ? undefined : 'pr-5'} // same as above
+                prefix={__('BOGO')}
+                label={__('Buy')}
+            />)}
             <div ref={contextsParentRef}
                          className={classNames('testable-composite-group relative flex gap-2', {
                               'flex-row items-center': isAnyOrType,
@@ -329,6 +343,7 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
                                         className={classNames('relative flex gap-2', {
                                              'flex-row items-center': isAnyOrType,
                                              'flex-col items-center': isAndType,
+                                             'gap-2': !isLast,
                                         })}>
                         <TestableComposite
                             id={childId}
@@ -337,7 +352,8 @@ export const TestableComposite: FC<TestableCompositeProps> = React.memo(({
                             buttonsDisplay={'always'}
                             buttonsAreEnabled={childButtonsAreEnabled}
                             showRightContextButtonsLabel={isRootSingleContextGroup}
-                            floatButtons={(isAndType && !isDefaultGroup)  || isRootSingleContextGroup}
+                            floatButtons={(isAndType && !isDefaultGroup) || isRootSingleContextGroup}
+                            forceExpanded={forceExpanded}
                         />
                         {!isLast && separator}
                         {!isDefaultGroup && isLast && (

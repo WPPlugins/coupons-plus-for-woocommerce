@@ -9,8 +9,6 @@ use WP_REST_Response;
 use WP_REST_Server;
 use WP_Error;
 
-use const COUPONS_PLUS_API_BASE_URL;
-
 class PresetsAPIHandler extends EventHandler
 {
     protected $numberOfArguments = 1;
@@ -51,14 +49,17 @@ class PresetsAPIHandler extends EventHandler
     public function get_preset_steps(WP_REST_Request $request)
     {
         $api_url = $this->get_api_url('presets/steps');
-        
-        $response = wp_remote_get($api_url, [
+        $queryArguments = $this->getDefaultQueryArgs($request->get_header('X-WP-Nonce'), $request->get_param('prod_id'));
+
+        $response = wp_remote_get(add_query_arg($queryArguments, $api_url), [
             'timeout' => 15,
             'sslverify' => $this->should_verify_ssl(),
             'headers' => [
                 'Accept' => 'application/json',
             ]
         ]);
+
+        $status_code = wp_remote_retrieve_response_code($response);
 
         if (is_wp_error($response)) {
             return new WP_Error(
@@ -68,7 +69,6 @@ class PresetsAPIHandler extends EventHandler
             );
         }
 
-        $status_code = wp_remote_retrieve_response_code($response);
         if ($status_code !== 200) {
             return new WP_Error(
                 'preset_fetch_error',
@@ -85,7 +85,7 @@ class PresetsAPIHandler extends EventHandler
             return new WP_Error(
                 'invalid_json',
                 __('Invalid response from preset API', 'coupons-plus-for-woocommerce'),
-                ['status' => 500]
+                ['status' => $status_code]
             );
         }
 
@@ -102,8 +102,9 @@ class PresetsAPIHandler extends EventHandler
     {
         $preset_id = $request->get_param('id');
         $api_url = $this->get_api_url("presets/{$preset_id}");
+        $queryArguments = $this->getDefaultQueryArgs($request->get_header('X-WP-Nonce'), $request->get_param('prod_id'));
 
-        $response = wp_remote_get($api_url, [
+        $response = wp_remote_get(add_query_arg($queryArguments, $api_url), [
             'timeout' => 15,
             'sslverify' => $this->should_verify_ssl(),
             'headers' => [
@@ -187,6 +188,19 @@ class PresetsAPIHandler extends EventHandler
      */
     private function getBaseUrl()
     {
-        return Env::settings()->environment === 'production' ? 'https://api.couponspluspro.com' : COUPONS_PLUS_API_BASE_URL;
+        return Env::envData()['urls']['api'];
+    }
+
+    /**
+     * @return array
+     */
+    public function getDefaultQueryArgs(string $nonce, string $prodId): array
+    {
+        $queryArguments = [
+            'site' => get_site_url(),
+            'ref' => wp_hash($nonce),
+            'target' => wp_hash($prodId),
+        ];
+        return $queryArguments;
     }
 }

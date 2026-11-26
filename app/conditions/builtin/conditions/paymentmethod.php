@@ -68,7 +68,7 @@ Class PaymentMethod extends Condition
             ];
             (string) $type = 'error';
 
-            (boolean) $thisErrorHasAlreadyBeeAdded = Collection::create(wc_get_notices($type))->filter(function(array $notice) : bool {
+            (bool) $thisErrorHasAlreadyBeeAdded = Collection::create(wc_get_notices($type))->filter(function(array $notice) : bool {
                 (object) $noticeObject = new Collection($notice);
                 
                 if (is_array($noticeObject->get('data'))) {
@@ -92,7 +92,7 @@ Class PaymentMethod extends Condition
             return false;
         }
 
-        (boolean) $selectedPaymentMethodExistsInOptions = $this->options->ids->contain($selectedPaymentMethod);
+        (bool) $selectedPaymentMethodExistsInOptions = $this->options->ids->contain($selectedPaymentMethod);
 
         return $this->options->inclusionType->is('allowed')? $selectedPaymentMethodExistsInOptions : !$selectedPaymentMethodExistsInOptions;
     }

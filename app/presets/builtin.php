@@ -1,4 +1,5 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
 use CouponsPlus\App\Conditions\BuiltIn\Conditions\CartSubtotal;
 use CouponsPlus\App\Conditions\BuiltIn\Conditions\CouponUsageNumberOfTimes;
 use CouponsPlus\App\Conditions\BuiltIn\Conditions\CustomerPurchaseHistory;
@@ -359,7 +360,7 @@ return [
         ],
         [
             'name' => 'Tiered discounts based on the number of items in the cart',
-            'example' => '5 to 10 items: 5%. 11 to 20 items: 10%. 21 to 49 items: 20%. More than 50 items: 30%.(\n)Please note that when using filters in more than one context, you need to start from more to less. url(More info | https://couponspluspro.com/d/filters-order).',
+            'example' => '5 to 10 items: 5%. 11 to 20 items: 10%. 21 to 49 items: 20%. More than 50 items: 30%.(\n)Please note that when using filters in more than one context, you need to start from more to less.',
             'rows' => '[{"temporaryID":"8A80Fc6JFS","columns":[{"type":"TieredOffers","testableType":"filters","defaultOffers":[],"contexts":[{"conditionsOrFilters":[{"temporaryID":"bdXUGTpWQ","options":{"quantity":{"type":"minimum","amount":"50","range":{"minimum":0,"maxmimum":0}}},"type":"NumberOfItems"}],"offers":[{"temporaryID":"oliAMxW47","options":{"type":"percentage","amount":"30","scope":"cartsubtotal","limit":{"isEnabled":false,"amount":0,"orderBy":"lowestprice"}},"type":"Discount"}],"temporaryID":"pyiDjheIss"},{"conditionsOrFilters":[{"temporaryID":"GAxMobs7t","options":{"quantity":{"type":"range","amount":0,"range":{"minimum":"21","maxmimum":"49"}}},"type":"NumberOfItems"}],"offers":[{"temporaryID":"oPEwwr87l","options":{"type":"percentage","amount":"20","scope":"filtereditems","limit":{"isEnabled":false,"amount":0,"orderBy":"lowestprice"}},"type":"Discount"}],"temporaryID":"oZzG6qzcu"},{"conditionsOrFilters":[{"temporaryID":"98g6iGQxU","options":{"quantity":{"type":"range","amount":0,"range":{"minimum":"11","maxmimum":"20"}}},"type":"NumberOfItems"}],"offers":[{"temporaryID":"ea8C9bHmU","options":{"type":"percentage","amount":"10","scope":"filtereditems","limit":{"isEnabled":false,"amount":0,"orderBy":"lowestprice"}},"type":"Discount"}],"temporaryID":"HkE87BHQj"},{"conditionsOrFilters":[{"temporaryID":"TW34s6O1U","options":{"quantity":{"type":"range","amount":0,"range":{"minimum":"5","maxmimum":"10"}}},"type":"NumberOfItems"}],"offers":[{"temporaryID":"tF5EjGExm","options":{"type":"percentage","amount":"5","scope":"filtereditems","limit":{"isEnabled":false,"amount":0,"orderBy":"lowestprice"}},"type":"Discount"}],"temporaryID":"e2hpoz8WB"}],"temporaryID":"NF5UiRJwh"}]}]',
             'uses' => [
                 'filters' => [

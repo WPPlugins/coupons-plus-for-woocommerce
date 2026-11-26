@@ -1,17 +1,17 @@
-import {ComponentRuntimeDataWithParentType, getDefaultRuntimeComponentData} from "./components";
-import {PopupWindowStateContext, TreeContextData} from "./atoms";
-import {convertTestableData, TestableCompositeData, TestableData, TestablePartial, useNodesStore} from "./store";
-import {cloneDeep, update} from "lodash";
-import {ComponentType} from "./ComponentsMeta";
-import {QuantityMeta, QuantityOptions, QuantityType} from "./cards/Quantity";
+import { ComponentRuntimeDataWithParentType, getDefaultRuntimeComponentData } from "./components";
+import { PopupWindowStateContext, TreeContextData } from "./atoms";
+import { convertTestableData, TestableCompositeData, TestableData, TestablePartial, useNodesStore } from "./store";
+import { cloneDeep } from "lodash";
+import { ComponentType } from "./ComponentsMeta";
+import { QuantityMeta, QuantityOptions, QuantityType } from "./cards/Quantity.card";
 import {
     generateDefaultNestedSelectActionsBranchData,
     wrapTestablesInDefaultGroup
 } from "./NodeHelpers";
-import {AnyProductsMeta} from "./cards/AnyProducts";
-import {getLazyTestables} from "./hooks";
-import {Testables} from "./testables";
-import {TestableGroupTypeId} from "./testableGroupTypes";
+import { AnyProductsMeta } from "./cards/AnyProducts.card";
+import { getLazyTestables } from "./hooks";
+import { Testables } from "./testables";
+import { TestableGroupTypeId } from "./testableGroupTypes";
 
 export class TestablesSaver {
     private readonly context: PopupWindowStateContext<TreeContextData>;

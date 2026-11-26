@@ -9,6 +9,9 @@ use CouponsPlus\Original\Collections\Collection;
 
 class ORTestableGroup implements FilterableGroup
 {
+    // this was not implemented but it is dynamically set in FilterableGroupFactory.php:35 so I guess it defaults to false
+    public bool $canRecordSource = false;
+
     public function filter(Collection $testables, ItemsSet $passedItems): ItemsSet
     {
         /** @var TestableComposite $testable */

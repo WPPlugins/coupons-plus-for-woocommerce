@@ -9,7 +9,7 @@ import Tippy from '@tippyjs/react/headless';
 import classNames from 'classnames';
 import Offer from './conditionsOrFilters/Offer';
 import ContextPopup from './ContextPopup';
-import Popup from './Popup';
+import Popup from './Popup.jsx';
 
 const {newConditionOrFilter} = ContextActions;
 

@@ -21,5 +21,6 @@ Class CustomDiscountTypesRegistrator extends EventHandler
 
         return $discountTypes;
     }
+
 }
 

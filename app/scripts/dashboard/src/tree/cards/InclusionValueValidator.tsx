@@ -1,12 +1,17 @@
-import {FieldItem, FieldRow, FieldType} from "../fields";
-import {CouponsPlus} from "../../globals";
-import React from "react";
-import {MultiSelectProps} from "../fields/MultiSelect";
+import { FieldItem, FieldRow, FieldType } from "../fields";
+import { __, CouponsPlus } from "../../globals";
+import { MultiSelectProps } from "../fields/MultiSelect";
 //import {type CardType, type fieldMeta} from "../cards";
-import {PartialDeep} from "type-fest";
-import {ComponentMeta} from "../ComponentsMeta";
-import {merge} from "lodash";
-import {InclusionValueValidatorFields} from "../InclusionValueValidatorFields";
+import { PartialDeep } from "type-fest";
+import { type ComponentMeta } from "../ComponentsMeta";
+import { merge } from "lodash";
+import { InclusionValueValidatorFields } from "../InclusionValueValidatorFields";
+import { findFilter } from "../testables";
+import type { ComponentRuntimeData } from "../components";
+import type { CustomProductOptionValue, ProductsOptions } from "./Products.card";
+import { fieldsCacheContainer } from "../FieldsCache";
+import type { SelectOption } from "../fields/MultiSelectSearch";
+import { InlineWarning } from "./InlineWarning";
 
 export type InclusionValueValidatorOptions<ExpectedValue = string> = {
     inclusionType: 'allowed' | 'forbidden' | 'allowed-except-forbidden',
@@ -208,4 +213,60 @@ export const inclusionValueValidatorFieldsMap = (
                 } as FieldItem<MultiSelectProps<any>, InclusionValueValidatorOptions>,
             ],*/]
     ].filter(field => Array.isArray(field) ? field.length : true);
+}
+
+export const isExclude = ({ options }: { options: Pick<InclusionValueValidatorOptions, 'inclusionType'> }) => {
+    // options may be undefined on non-implemented components
+    return options?.inclusionType === 'forbidden'
+}
+
+/** [NOTE]: dont move this to testables.ts because of circular deps **/
+export const notHasProductInInclude: ComponentMeta['canBeCombined'] = (existingFilters: ComponentRuntimeData[]) => {
+    const productFilter = findFilter(existingFilters, 'Products');
+
+    if (!!productFilter) {
+        return isExclude(productFilter)
+    }
+
+    return true
+}
+
+
+export const productInIncludeModeOnlyWithVariableProducts: ComponentMeta['canBeCombined'] = (existingFilters: ComponentRuntimeData[]) => {
+    const productFilter = findFilter<ProductsOptions>(existingFilters, 'Products');
+
+    // partial or incomplete mode only when its in include mode, when on exclude mode anything goes.
+    if (!!productFilter && !isExclude(productFilter)) {
+        // only if it has variable products
+        const nonVariableProduct = productFilter.options.ids.find(id => {
+            const productData = fieldsCacheContainer.get('products').get(id) as SelectOption<CustomProductOptionValue> | undefined
+
+            if (!productData) {
+                // bail we don't know the prod
+                return true
+            }
+
+            return !productData.value.option.isVariable
+        })
+
+        if (productFilter.options.ids.length < 1 || nonVariableProduct) {
+            // ugh we have at least one non variable prod, so we cannot combine this
+            return false
+        }
+
+        // hell yeah brother we only have variable products so let's declare partial compat
+        return {
+            list: {
+                warnings: [
+                    <InlineWarning size="small">
+                        {__('Only with variable products on Eligible')}
+                    </InlineWarning>,
+                    <InlineWarning size="small">
+                        {__('Any when excluding products')}
+                    </InlineWarning>
+                ]
+            }
+        }
+    }
+    return true
 }

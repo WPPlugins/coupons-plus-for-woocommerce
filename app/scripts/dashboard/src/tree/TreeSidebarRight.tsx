@@ -1,4 +1,5 @@
 import React, {FC, useEffect, useRef, useState} from "react";
+import { renderToStaticMarkup } from 'react-dom/server';
 import {TreePreconditions} from "./TreePreconditions";
 import {useAtom, useAtomValue, useSetAtom} from "jotai/index";
 import {
@@ -25,6 +26,9 @@ import {useIsMobile} from "./hooks";
 import classNames from "classnames";
 import {nanoid} from "nanoid";
 import AutosizeInput from 'react-input-autosize';
+import { CouponField } from "./CouponField";
+import { mapValues, pick } from "lodash";
+import { getComponentMetaFromType } from "./ComponentsMeta";
 
 export type TreeSidebarRightProps = {}
 
@@ -33,6 +37,7 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
     const edgeOffset = useAtomValue(sidebarEdgeOffsetAtom)
     const [ref, {width}] = useMeasure<HTMLDivElement>()
     const isMobile = useIsMobile()
+    const hasNodes = useNodesStore((state => !!state.renderedNodes.length))
     const [isOptionsPanelOpen, setIsOptionsPanelOpen] = useAtom(MobileOptionsPanelOpenAtom)
     const hasSelectedPreconditions = useNodesStore(({preconditionsID, testableRelations}) => {
         if (!preconditionsID) {
@@ -60,6 +65,9 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
         }
     }, [width, setSidebarWidth])
 
+    if (!hasNodes) {
+        return
+    }
     // Mobile: Top floating controls with coupon code
     if (isMobile) {
         return (
@@ -71,43 +79,54 @@ export const TreeSidebarRight: FC<TreeSidebarRightProps> = ({}) => {
         )
     }
 
+
     // Desktop: Original sidebar
     return <div ref={ref}
-                className={'absolute z-[100000] flex flex-col gap-3 bg-transparent'}
+        className={'absolute z-[1000001] flex flex-col gap-3 bg-transparent px-3 py-3 rounded-1'}
                 style={{
                     // dont set the width here or else it will never resize
                     top: edgeOffset,
                     right: edgeOffset,
                 }}>
-        <div className="relative">
+        <div className="grid grid-cols-1 gap-2 relative">
             <div className="absolute left-0 top-0 translate-x-[calc(-100%-12px)] flex items-center min-w-[max-content] gap-2 ">
                 {CouponsPlus.implementations.engine.trees && <NewTreeButton/>}
-                <GoToStoreButton />
+                {false && < GoToStoreButton />}
             </div>
             <div className="space-y-1">
                 <SaveButton/>
                 <AutoApplyButton />
             </div>
+            <CouponField />
         </div>
-        {CouponsPlus.environment === 'development' && <div className="grid gap-2" style={{gridTemplateColumns: '3fr 1fr'}}>
-            <Button preset={'gray'} onClick={(e) => exportGroveToConsole('preset', e.metaKey)}>
-                Export
-            </Button>
-            <Button preset={'gray'} onClick={(e) => exportGroveToConsole('server', e.metaKey)}>
-                S
-            </Button>
-        </div>}
+        <div className="grid grid-cols-1 gap-1">
+            {CouponsPlus.environment === 'development' && <div className="grid gap-2" style={{ gridTemplateColumns: '0.375fr 0.375fr 0.25fr' }}>
+                <Button width="wrap" size="small" preset={'gray'} onClick={(e) => exportGroveToConsole('preset', e)} >
+                    Exp. preset
+                </Button>
+                <Button width="wrap" size="small" preset={'gray'} onClick={(e) => exportGroveToConsole('server', e)}>
+                    Exp. Server
+                </Button>
+                <Button width="wrap" size="small" preset={'gray'} onClick={(e) => exportComponentsMetaToConsole(e)}>
+                    C
+                </Button>
+            </div>}
+            {CouponsPlus.environment === 'development' && <p className="text-smaller-3 text-gray-800/30">cmd = copy. shift = grove only. option = pieces</p>}
+        </div>
         {false && <p className="text-smaller-1 text-gray-400">Add an action to save</p>}
         <ScrollableSidebarGroups maxHeight={desktopPreconditionsPredatesMaxHeight} className="grid grid-cols-1 gap-4">
-            {preconditionAndPredateSections}
+            {true && preconditionAndPredateSections}
         </ScrollableSidebarGroups>
     </div>;
 };
 
-function exportGroveToConsole(target: ExportImportTarget = 'preset', exportInPieces: boolean = false) {
+function exportGroveToConsole(target: ExportImportTarget = 'preset', event: React.MouseEvent) {
     const state = useNodesStore.getState();
     const appExporter = new AppExporter(state, new GroveExporter(state))
     let exportedData = appExporter.export(target) as ExportableDataFormatPreset;
+    const exportInPieces = event.shiftKey && event.metaKey && event.altKey
+    const exportGroveOnly = event.shiftKey
+    const copy = event.metaKey
 
     console.log(`exported [${target}]:`)
 
@@ -117,18 +136,54 @@ function exportGroveToConsole(target: ExportImportTarget = 'preset', exportInPie
             console.log(`${key}:`, JSON.stringify(exportedData[key as keyof typeof exportedData] || ''))
         })
     } else {
-        const jsonString = JSON.stringify(exportedData);
-        console.log(jsonString)
-        console.log(exportedData)
+        let jsonString: string
+
+        if (exportGroveOnly) {
+            jsonString = JSON.stringify(exportedData['grove'])
+        } else {
+            jsonString = JSON.stringify(exportedData);
+            console.log(jsonString)
+            console.log(exportedData)
+        }
 
         // Copy to clipboard
-        navigator.clipboard.writeText(jsonString).then(() => {
-            console.log('Copied to clipboard!')
-            toast.success('Export copied to clipboard!')
-        }).catch(err => {
+        if (copy) {
+            navigator.clipboard.writeText(jsonString).then(() => {
+                console.log(`Copied ${exportGroveOnly ? 'grove ' : ''}to clipboard!`)
+                toast.success(`Exported ${exportGroveOnly ? 'grove ' : ''}to clipboard!`)
+            }).catch(err => {
+                console.error('Failed to copy to clipboard:', err)
+                toast.error('Failed to copy to clipboard')
+            })
+        }
+    }
+}
+
+async function exportComponentsMetaToConsole(event: React.MouseEvent) {
+    const copy = event.metaKey
+    let serverComponentsData = pick(CouponsPlus.components, ['filters', 'conditions', 'offers'])
+    // we need to map each: type(id), name, icon, aliases
+    const components = mapValues(serverComponentsData, componentsForType => {
+        return mapValues(componentsForType, ({ type, name }) => ({
+            type,
+            name,
+            icon: renderToStaticMarkup(getComponentMetaFromType(type)?.icon?.('popup') || <></>)
+        }))
+    })
+    const componentsJSON = JSON.stringify(components)
+
+    console.log('Exported Components Meta Data:')
+    console.log(componentsJSON)
+
+    // Copy to clipboard
+    if (copy) {
+        try {
+            await navigator.clipboard.writeText(componentsJSON)
+            toast.success(`Exported components meta to clipboard!`)
+        } catch (err) {
             console.error('Failed to copy to clipboard:', err)
             toast.error('Failed to copy to clipboard')
-        })
+        }
     }
 }
 
@@ -370,8 +425,8 @@ const ScrollableSidebarGroups: FC<ScrollableSidebarGroupsProps> = ({maxHeight, c
     }, [updateFadeVisibility])
 
     return <div className="relative">
-        <div ref={scrollableGroupsRef} className="overflow-y-auto overflow-x-hidden pb-8" style={{maxHeight}}>
-            <div className={classNames('px-2', className)}>
+        <div ref={scrollableGroupsRef} className="overflow-y-auto overflow-x-hidden pb-8 px-4" style={{ maxHeight }}>
+            <div className={classNames('-mx-3', className)}>
                 {children}
             </div>
         </div>

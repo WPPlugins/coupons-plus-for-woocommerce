@@ -27,8 +27,8 @@ export const RootTreeAnchor: FC<NodeProps> = ({id}) => {
                     <rect x="44" y="4" width="16" height="16" rx="6" fill="currentColor" fill-opacity="0.75"/>
                     <rect x="64" y="4" width="16" height="16" rx="6" fill="currentColor" fill-opacity="0.60"/>
                 </svg>
-                <div className={'text-smaller-1 text-gray-300'}>
-                    {treeNumber === 1? __('Cart Items') : __('Cart Items Except Previously Discounted')}
+                <div className={'text-smaller-1 text-gray-300 first-letter:uppercase'}>
+                    {(treeNumber === 1 ? __('Cart Items') : __('Cart items except Discounted from Prev. Tree')).toLowerCase()}
                 </div>
             </div>
             <svg width="6" height="18" viewBox="0 0 6 18" fill="none" xmlns="http://www.w3.org/2000/svg"

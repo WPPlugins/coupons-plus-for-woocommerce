@@ -1,5 +1,5 @@
-import {Testable} from "./Testable";
-import {TestableNode} from "./TestableNode";
+import { Testable } from "./Testable";
+import { TestableNode } from "./TestableNode";
 import {
     LastRenderedNodeData,
     MiddleRenderedNodeData,
@@ -8,29 +8,28 @@ import {
     RendererNodeType,
     TreeNodeComponent
 } from "./RendererNodeData";
-import {AfterRemovingFromGroveHook, getGroveForReading, TreeNodeData} from "./Grove";
-import {AddedToTreeNodeHook, RemovedFromTreeNodeHook, TreeNode} from "./TreeNode";
-import {Offers} from "./Offers";
-import {WithTestableNode} from "./WithTestableNode";
-import {ExportableToState} from "./ExportableToState";
-import {FlowDataCreator, FlowDataWithoutPosition} from "./FlowDataCreator";
-import {OfferData, TestableData} from "./store";
+import { AfterRemovingFromGroveHook, getGroveForReading, TreeNodeData } from "./Grove";
+import { AddedToTreeNodeHook, RemovedFromTreeNodeHook, TreeNode } from "./TreeNode";
+import { Offers } from "./Offers";
+import { WithTestableNode } from "./WithTestableNode";
+import { ExportableToState } from "./ExportableToState";
+import { FlowDataCreator, FlowDataWithoutPosition } from "./FlowDataCreator";
+import { OfferData, TestableData } from "./store";
 import mitt from "mitt";
-import {NestedTestableNodeData} from "./InMemoryTestableNode";
-import {cloneDeep, omitBy} from "lodash";
-import {TierType} from "./tiers";
-import {NestedBranchData} from "./MemoryBranchNode";
-import {Testables} from "./testables";
-import {DiscountOptions} from "./cards/Discount";
-import {TestableCompositeNode} from "./TestableCompositeNode";
-import {AddTierButton} from "./AddTierButton";
-import {offers} from "../conditionsOrFilters/CardCreator";
-import {removeIds} from "./NodeHelpers";
-import {getComponentMeta} from "./ComponentsMeta";
-import {DataExporter, ExportImportTarget} from "./export/Exporters";
-import {exporterImporters} from "./export/CustomImportersAndExporters";
-import {GroveExporter} from "./export/GroveExporter";
-import {currentPreloadedDynamicData} from "./export/ComponentExporterImporter";
+import { NestedTestableNodeData } from "./InMemoryTestableNode";
+import { cloneDeep, omitBy } from "lodash";
+import { TierType } from "./tiers";
+import { NestedBranchData } from "./MemoryBranchNode";
+import { Testables } from "./testables";
+import { DiscountOptions } from "./cards/Discount.card";
+import { TestableCompositeNode } from "./TestableCompositeNode";
+import { AddTierButton } from "./AddTierButton";
+import { removeIds } from "./NodeHelpers";
+import { getComponentMeta } from "./ComponentsMeta";
+import { DataExporter, ExportImportTarget } from "./export/Exporters";
+import { exporterImporters } from "./export/CustomImportersAndExporters";
+import { GroveExporter } from "./export/GroveExporter";
+import { currentPreloadedDynamicData } from "./export/ComponentExporterImporter";
 
 export type BranchData<ExtraData extends object = {}, ChildrenType = TreeNodeData | string | any> = {
     id: string,
@@ -210,8 +209,19 @@ export class StateBranchNode<TestableNodeType extends TestableNode = TestableNod
         }).filter(v => v !== undefined)
     }
 
-    getChildIndex(childId: string): number {
-        return this.getChildrenIds().indexOf(childId)
+    getChildIndex<Type extends number | string = number>(childId: string, type: 'number' | 'letter' = 'number'): Type {
+        const indexToLetter = (index: number | undefined): string => {
+            if (index === undefined) return '';
+            return String.fromCharCode(65 + index); // 65 is ASCII for 'A'
+        };
+        const index = this.getChildrenIds().indexOf(childId)
+
+        if (type === 'letter') {
+            /** @ts-ignore */
+            return indexToLetter(index)
+        }
+        /** @ts-ignore */
+        return index
     }
 
     getChildAtIndex<ReturnedChildren extends any = ChildrenType>(index: number, factory?: (child: ChildrenType) => ReturnedChildren): ReturnedChildren | undefined {

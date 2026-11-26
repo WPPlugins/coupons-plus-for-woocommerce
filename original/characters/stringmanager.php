@@ -7,21 +7,21 @@ use CouponsPlus\Original\Collections\Collection;
 use CouponsPlus\Original\Collections\ArrayGetter;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use JsonSerializable;
-use Stringy\Stringy;
+use CouponsPlusDependencies\Stringy\Stringy;
 
 Class StringManager extends Stringy implements JsonSerializable
 {
     public static function isStringRepresentation($value)
     {
         return is_string($value) || ($value instanceof static) || (is_object($value) && method_exists($value, '__toString'));
-    } 
+    }
     
-    public function isEmpty()
+    public function isEmpty(): bool
     {
         return $this->trim()->length() === 0;
     }
 
-    public function isNotEmpty()
+    public function isNotEmpty(): bool
     {
         return !$this->isEmpty();
     }
@@ -31,7 +31,7 @@ Class StringManager extends Stringy implements JsonSerializable
         return $this->isNotEmpty();
     }
 
-    public function is($text, $caseInsensitive = false)
+    public function ___is($text, $caseInsensitive = false)
     {
         if (is_array($text)) {
             return false;
@@ -46,7 +46,7 @@ Class StringManager extends Stringy implements JsonSerializable
 
     public function isNot($text)
     {
-        return !$this->is($text);
+        return !$this->___is($text);
     }
 
     public function isEither(/*ArrayRepresentation*/ $strings)
@@ -67,15 +67,15 @@ Class StringManager extends Stringy implements JsonSerializable
         return (string) $this; 
     }
 
-    public function explode($separator, $limit = null)
+    public function explode(string $delimiter, ?int $limit = null) : array
     {
-        return (new Collection(explode($separator, $this->get())))
+        return (new Collection(explode($delimiter, $this->get())))
                    ->map(function($piece){return new StringManager($piece);})
                    ->filter(
                     function(StringManager $piece){
                         return $piece->trim()->hasValue();
                     }
-        );   
+        )->asArray();
     }
 
     public function getAlphanumeric()

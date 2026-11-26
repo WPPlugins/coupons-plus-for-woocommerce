@@ -56,7 +56,7 @@ function getDayOptions(days: number[] = range(7)): { id: string, label: string; 
 function getTimeTypeOptions(): { id: string, label: string; value: string }[] {
     return [
         {id: 'range', label: 'Range', value: 'range'},
-        {id: 'hours', label: 'Hours', value: 'hours'},
+        { id: 'hours', label: 'Specific Hours', value: 'hours' },
     ]
 }
 

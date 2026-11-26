@@ -1,13 +1,13 @@
-import {TreeNode} from "../TreeNode";
-import {CloneTierAction} from "./interfaces";
-import {NestedTestableNodeData} from "../InMemoryTestableNode";
-import {NestedBranchData} from "../MemoryBranchNode";
-import {OfferData} from "../store";
-import {TieredExtraData} from "../StateBranchNode";
-import {DiscountMeta, DiscountOptions} from "../cards/Discount";
-import {removeIds} from "../NodeHelpers";
-import {cloneDeep} from "lodash";
-import {StateObjects} from "../Grove";
+import { TreeNode } from "../TreeNode";
+import { CloneTierAction } from "./interfaces";
+import { NestedTestableNodeData } from "../InMemoryTestableNode";
+import { NestedBranchData } from "../MemoryBranchNode";
+import { OfferData } from "../store";
+import { TieredExtraData } from "../StateBranchNode";
+import { DiscountMeta, DiscountOptions } from "../cards/Discount.card";
+import { removeIds } from "../NodeHelpers";
+import { cloneDeep } from "lodash";
+import { StateObjects } from "../Grove";
 
 export class OffersBranchCloner implements CloneTierAction {
     constructor(

@@ -1,5 +1,5 @@
 import React, {FC, useEffect, useMemo, useRef, useState} from "react";
-import {PopupWindow} from "../PopupWindow";
+import { PopupWindow, type ScreenProps } from "../PopupWindow";
 import {useAtom} from "jotai/index";
 import {BuyXGetYSpecificProductWindowStateAtom, CurrentDashboardSectionIdAtom} from "./atoms";
 import {__} from "../globals";
@@ -36,9 +36,10 @@ export const BuyXGetYSpecificProductWindow: FC<BuyXGetYSpecificProductWindowProp
         return <PopupWindow id="buy-x-get-y-specific-product"
                                     isOpen={isOpen}
                                     zIndex={1000000 + 10}
-                                    screens={useMemo(() => [
+            screens={useMemo<ScreenProps[]>(() => [
                                     {
                                         id: 1,
+                                            fullHeight: true,
                                         title: () => __('Select the Product to Discount'),
                                         description: () =>  [
                                             __('This is the product that will get discounted. The discount will apply to additional items, separate from the filtered items.'),

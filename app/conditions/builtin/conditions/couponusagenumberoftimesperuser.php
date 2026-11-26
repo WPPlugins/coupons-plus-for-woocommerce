@@ -48,8 +48,8 @@ Class CouponUsageNumberOfTimesPerUser extends Condition
 
     protected function test() : bool
     {
-        (integer) $userId = get_current_user_id();
-        (integer) $maxUsagePerUser = $this->options->quantity->amount;
+        (int) $userId = get_current_user_id();
+        (int) $maxUsagePerUser = $this->options->quantity->amount;
 
         if (!$userId) {
             return false;
@@ -75,7 +75,7 @@ Class CouponUsageNumberOfTimesPerUser extends Condition
         }
 
 
-        (integer) $usageCount = $this->coupon->get_data_store()->get_usage_by_user_id(
+        (int) $usageCount = $this->coupon->get_data_store()->get_usage_by_user_id(
             $this->coupon,
             $userId
         );

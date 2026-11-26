@@ -1,6 +1,6 @@
 import React, {FC, PropsWithChildren} from "react";
 import {useNavigationActions} from "./tree/hooks";
-import {PopupWindowProps, ScreenNavigation} from "./PopupWindow";
+import { PopupWindowProps, ScreenNavigation, type ScreenContentTab } from "./PopupWindow";
 
 export type PopupWindowContentProps = {
     height: number,
@@ -8,10 +8,12 @@ export type PopupWindowContentProps = {
         height: number,
         width?: number,
         screenNavigation: ReturnType<typeof useNavigationActions>,
-        close: PopupWindowProps['onClose']
+        close: PopupWindowProps['onClose'],
+        selectedTab: ScreenContentTab['id']
     }) => React.ReactNode,
     width?: number,
     onClose: PopupWindowProps['onClose']
+    selectedTab?: ScreenContentTab['id']
 } & ScreenNavigation
 
 export const PopupWindowContent: FC<PopupWindowContentProps> = ({
@@ -20,8 +22,9 @@ export const PopupWindowContent: FC<PopupWindowContentProps> = ({
                                                                     content,
                                                                     screenId,
                                                                     setCurrentScreenId,
-                                                                    onClose
+    onClose,
+    selectedTab
                                                                 }) => {
     const screenNavigation = useNavigationActions(screenId, setCurrentScreenId)
-    return <>{content({height, width, screenNavigation, close: onClose})}</>
+    return <>{content({ height, width, screenNavigation, close: onClose, selectedTab })}</>
 }

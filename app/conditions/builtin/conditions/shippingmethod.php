@@ -48,14 +48,14 @@ Class ShippingMethod extends Condition
     /** @noinspection PhpUnhandledExceptionInspection */
     protected function test() : bool
     {
-        (boolean)$selectedMethodIdsContain = $this->options->ids->map([StringManager::class, 'create'])->find(function (StringManager $id) : bool {
+        (bool)$selectedMethodIdsContain = $this->options->ids->map([StringManager::class, 'create'])->find(function (StringManager $id) : bool {
             if ($id->contains(':')) {
                 return $this->matchesSelectedMethodFromSpecificZone($id);
             }
 
             return $this->matchesSelectedMethodFromAnyZone($id);
         }) !== null;
-/*        (boolean) $selectedMethodIdsContain = $this->options->ids->containEither($selectedMethodIds->asArray());*/
+/*        (bool) $selectedMethodIdsContain = $this->options->ids->containEither($selectedMethodIds->asArray());*/
 
         return $this->options->inclusionType->is('allowed')? $selectedMethodIdsContain : !$selectedMethodIdsContain;
     }

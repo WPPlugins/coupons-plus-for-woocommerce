@@ -1,5 +1,5 @@
-import {AnyProductsMeta} from "./cards/AnyProducts";
-import {ComponentMeta} from "./ComponentsMeta";
+import { AnyProductsMeta } from "./cards/AnyProducts.card";
+import { ComponentMeta } from "./ComponentsMeta";
 
 export const IncompatibleWithAnyProducts = <T extends ComponentMeta>(componentMeta: T): T => {
     return {

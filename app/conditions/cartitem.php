@@ -91,7 +91,7 @@ Abstract Class CartItem implements Comparable
      */
     public function split() : ItemsSet
     {
-        (boolean) $cantBeSplit = $this->getState('quantity') === 1;
+        (bool) $cantBeSplit = $this->getState('quantity') === 1;
 
         if ($cantBeSplit) {
             return new ItemsSet([$this]);
@@ -99,8 +99,8 @@ Abstract Class CartItem implements Comparable
 
         (object) $newItems = new ItemsSet([]);
 
-        (integer) $initialQuantity = $this->getState('quantity');
-        (integer) $numberOfVirtualItems = 0;
+        (int) $initialQuantity = $this->getState('quantity');
+        (int) $numberOfVirtualItems = 0;
 
         while ($numberOfVirtualItems < $initialQuantity) {
             $newItems->addItem($this->extract(1));
@@ -183,12 +183,12 @@ Abstract Class CartItem implements Comparable
        
         return $this->getState()
                     ->except(['data'])
-                    ->set('productId', $this->getProduct()->get_id($context = 'edit'))
+                    ->set('productId', $this->getProduct()->get_id())
                     ->asArray() == $cartItem->getState()
                                             ->except(['data'])
                                             ->set('productId', $cartItem->getProduct()
                                                                         ->get_id(
-                                                                            $context = 'edit')
+                                                                            )
                                                                         )
                                             ->asArray();   
     }

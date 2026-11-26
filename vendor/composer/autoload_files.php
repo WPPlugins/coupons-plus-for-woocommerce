@@ -6,10 +6,15 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => $vendorDir . '/symfony/polyfill-mbstring/bootstrap.php',
-    'a4a119a56e50fbb293281d9a48007e0e' => $vendorDir . '/symfony/polyfill-php80/bootstrap.php',
-    '65fec9ebcfbb3cbb4fd0d519687aea01' => $vendorDir . '/danielstjules/stringy/src/Create.php',
-    '5f731641b680334dfb9f2b26ff605d11' => $vendorDir . '/mattiasgeniar/php-percentages/src/Helpers.php',
-    '6124b4c8570aa390c21fafd04a26c69f' => $vendorDir . '/myclabs/deep-copy/src/DeepCopy/deep_copy.php',
-    '320cde22f66dd4f5d3fd621d3e88b98f' => $vendorDir . '/symfony/polyfill-ctype/bootstrap.php',
+    '5d43e9f4505c9b3c9aa8f1096c13bfac' => $baseDir . '/vendor-prefixed/rikudou/array-merge-recursive/src/array_merge_recursive.php',
+    '3536cf244288a29ac5ad1a4d53339859' => $baseDir . '/vendor-prefixed/voku/portable-utf8/bootstrap.php',
+    '00091872a9b93326aec63ca85d6d675e' => $baseDir . '/vendor-prefixed/mattiasgeniar/php-percentages/src/Helpers.php',
+    '766fdd1f275feb3306ba0045c4fcf600' => $baseDir . '/vendor-prefixed/symfony/polyfill-iconv/bootstrap.php',
+    '5961d8800de66e1a14de156aad11e04f' => $baseDir . '/vendor-prefixed/symfony/polyfill-intl-grapheme/bootstrap.php',
+    '720b32d405dc3da98c8232fcdb9b60ba' => $baseDir . '/vendor-prefixed/symfony/polyfill-intl-idn/bootstrap.php',
+    'a39f667d2b6290b6a94a9a0abd6bc10e' => $baseDir . '/vendor-prefixed/symfony/polyfill-intl-normalizer/bootstrap.php',
+    '24027dad1c10324ab40c497c832a3fa2' => $baseDir . '/vendor-prefixed/symfony/polyfill-mbstring/bootstrap.php',
+    '30cb785a37f15f59296ced870db7effb' => $baseDir . '/vendor-prefixed/symfony/polyfill-php80/bootstrap.php',
+    'b23dd1429fa6d9e1e4abd2cec74e944f' => $baseDir . '/vendor-prefixed/voku/arrayy/src/Create.php',
+    'b37417f806aa07197f69023f26fa6c64' => $baseDir . '/vendor-prefixed/voku/stringy/src/Create.php',
 );

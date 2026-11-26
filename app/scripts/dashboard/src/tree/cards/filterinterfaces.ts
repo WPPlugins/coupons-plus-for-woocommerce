@@ -1,4 +1,4 @@
-timport {NumericOptions} from "../tiers";
+import { NumericOptions } from "../tiers";
 
 export type AmountValidatorOptions = {
     quantity: NumericOptions

@@ -2,6 +2,9 @@
 
 namespace CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount;
 
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
+use CouponsPlus\App\Offers\BuiltIn\BuyXGetY;
+use CouponsPlus\Original\Collections\Collection;
 use WC_Coupon;
 use CouponsPlus\App\Coupon\CardData;
 use CouponsPlus\App\Offers\BuiltIn\Discount;
@@ -24,17 +27,21 @@ class AvailableItemSetToDiscountCollectionHandler implements ItemSetToDiscountCo
         $this->coupon = $coupon;
     }
 
-    public function handle(ItemsSetToDiscountCollection $itemsSetsToDiscount)
+    public function handle(ItemsSetToDiscountCollection $itemsSetsToDiscount, OfferItems $offerItems): Collection
     {
-        $itemsSetsToDiscount->getSetsThatCanBeAppliedPartiallyOrFully()->forEvery(function(ItemsSetToDiscount $itemsSetToDiscount) : void {
-            $this->registerDiscounts($itemsSetToDiscount);
+
+        $discounts = new Collection([]);
+        $itemsSetsToDiscount->getSetsThatCanBeAppliedPartiallyOrFully()->forEvery(function(ItemsSetToDiscount $itemsSetToDiscount) use ($offerItems, &$discounts): void {
+            $discounts = $discounts->concat($this->getDiscounts($itemsSetToDiscount, $offerItems));
         });
+
+        return $discounts;
     }
 
     /**
      * This is a blatant duplicate (i mean a literal 1:1 copy) of the one in BuyXGetX (need to refactor it).
      */
-    private function registerDiscounts(ItemsSetToDiscount $itemsSetToDiscount)
+    private function getDiscounts(ItemsSetToDiscount $itemsSetToDiscount, OfferItems $offerItems): Collection
     {
         /**
          *We should probably add another class (item set to discount dixount registrar)) but rn i am burned out so this will
@@ -44,7 +51,7 @@ class AvailableItemSetToDiscountCollectionHandler implements ItemSetToDiscountCo
 
         $discountOptions = $itemsSetToDiscount->productToDiscount->getDiscountOptions();
 
-        if ($discountOptions->discountType->is('fixed-price')) {
+        if ($discountOptions->discountType->___is('fixed-price')) {
             $offerData = new CardData(
                 FixedPriceInternal::TYPE,
                 new MappedObject([
@@ -53,7 +60,7 @@ class AvailableItemSetToDiscountCollectionHandler implements ItemSetToDiscountCo
             );
         } else {
             // todo: let's refactor the FREE logic to the discount offer so that it is a native option of discount
-            $isFree = $discountOptions->discountType->is('free');
+            $isFree = $discountOptions->discountType->___is('free');
 
             $offerData = new CardData(
                 Discount::TYPE,
@@ -70,6 +77,8 @@ class AvailableItemSetToDiscountCollectionHandler implements ItemSetToDiscountCo
             $offerData
         );
 
-        $discount->apply($itemsSetToDiscount->itemsSet);
+        $discount->setOriginType(BuyXGetY::TYPE); // should be maybe dynamic if used in other offers for now only get y uses it. so
+
+        return $discount->computeDiscounts($itemsSetToDiscount->itemsSet, $offerItems);
     }
 }

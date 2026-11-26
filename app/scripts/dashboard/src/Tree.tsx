@@ -1,69 +1,44 @@
-import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef} from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
     Background,
     BackgroundVariant,
     Controls,
-    GeneralHelpers,
-    MiniMap, NodeAddChange,
+    GeneralHelpers, NodeAddChange,
     NodeChange, NodeDimensionChange, NodePositionChange, NodeRemoveChange, NodeReplaceChange, NodeSelectionChange,
     ReactFlow,
     ReactFlowProvider,
     useReactFlow
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import {OfferData, RenderedNode, TestableData, TestablePartial, useNodesStore, WithXSpacing} from './tree/store';
-import {ConnectingLine} from "./ConnectingLine";
-import {isEqual} from 'lodash';
-import {OffersBranch} from "./OffersBranch";
-import {getIdWithoutAnySuffix, getIdWithoutLastSuffix, Testables} from "./tree/testables";
-import {StepAnchorBranch, StepAnchorData} from "./StepAnchorBranch";
-import {BranchAddNodeButtonNodeBranch, BranchAddNodeButtonNodeData} from "./BranchAddNodeButtonNode";
-import {SelectActionBranch, SelectActionNodeData} from "./SelectActionBranch";
-import {SelectActionSplitBranch} from "./SelectActionSplitBranch";
-import {TieredBaseNode} from "./TieredBaseNode";
-import {TieredSubchildNode} from "./TieredSubchildNode";
-import {BranchData, BranchNode, CenteredId, StateBranchNode} from "./tree/StateBranchNode";
-import {Welcome} from "./Welcome";
-import {getTree, Tree} from "./tree/Tree";
-import {TestableCompositeRenderer} from "./tree/TestableCompositeRenderer";
-import {getGroveForReading, NestedTreeNodeData} from "./tree/Grove";
-import {TestableCompositeNode} from "./tree/TestableCompositeNode";
+import { RenderedNode, useNodesStore } from './tree/store';
+import { ConnectingLine } from "./ConnectingLine";
+import { isEqual } from 'lodash';
+import { OffersBranch } from "./OffersBranch";
+import { StepAnchorBranch, StepAnchorData } from "./StepAnchorBranch";
+import { BranchAddNodeButtonNodeBranch } from "./BranchAddNodeButtonNode";
+import { SelectActionBranch } from "./SelectActionBranch";
+import { SelectActionSplitBranch } from "./SelectActionSplitBranch";
+import { TieredBaseNode } from "./TieredBaseNode";
+import { TieredSubchildNode } from "./TieredSubchildNode";
+import { BranchData, CenteredId, StateBranchNode } from "./tree/StateBranchNode";
+import { Welcome } from "./Welcome";
+import { TestableCompositeRenderer } from "./tree/TestableCompositeRenderer";
+import { getGroveForReading } from "./tree/Grove";
 import {
     FirstRenderedNodeData,
     LastRenderedNodeData,
     MiddleRenderedNodeData, RendererNode,
     RendererNodeData
 } from "./tree/RendererNodeData";
-import {wrapTestablesInDefaultGroup} from "./tree/NodeHelpers";
-import {TreeNodeFactory} from "./tree/TreeNodeFactory";
-import {Offers} from "./tree/Offers";
-import {NestedBranchData, NestedTieredData} from "./tree/MemoryBranchNode";
-import {QuantityMeta, QuantityOptions} from "./tree/cards/Quantity";
-import {equals, maximum, minimum, range, TierType} from "./tree/tiers";
-import {NestedTestableNodeData} from "./tree/InMemoryTestableNode";
-import {BranchTieredNode} from "./BranchTieredNode";
-import {FlowData, RenderedNodeData} from "./tree/FlowDataCreator";
-import {TreeNode} from "./tree/TreeNode";
-import {AddTierButton} from "./tree/AddTierButton";
-import {GroveActions} from "./tree/GroveActions";
-import {AmountValidatorOptions} from "./tree/cards/filterinterfaces";
-import {UserRoleOptions} from "./tree/cards/UserRole";
-import {ProductsOptions} from "./tree/cards/Products";
-import {BuyXGetXMeta, BuyXGetXOptions} from "./tree/cards/BuyXGetX";
-import {DiscountOptions} from "./tree/cards/Discount";
-import {ParentType} from "./tree/components";
-import {BundlePriceOptions} from "./tree/cards/BundlePrice";
-import {ShippingDiscountOptions} from "./tree/cards/ShippingDiscount";
-import {AdvancedData, BuyXGetYOptions, ProductData} from "./tree/cards/BuyXGetY";
-import {FeaturedProductsOptions} from "./tree/cards/FeaturedProducts";
-import {AnyProductsOptions} from "./tree/cards/AnyProducts";
-import {useAtom} from "jotai/index";
-import {atomsStore, mainReactFlowInstanceAtom, OverlayOpenCompositeAtom, treeEmitterAtom} from "./tree/atoms";
-import mitt from 'mitt'
-import {useAtomValue} from "jotai";
-import {RootTreeAnchor} from "./RootTreeAnchor";
-import {TreeNodeAnchor} from "./tree/TreeNodeAnchor";
-import {CouponsPlus} from "./globals";
+import { BranchTieredNode } from "./BranchTieredNode";
+import { RenderedNodeData } from "./tree/FlowDataCreator";
+import { TreeNode } from "./tree/TreeNode";
+import { AddTierButton } from "./tree/AddTierButton";
+import { useAtom } from "jotai/index";
+import { atomsStore, mainReactFlowInstanceAtom, OverlayOpenCompositeAtom, treeEmitterAtom } from "./tree/atoms";
+import { useAtomValue } from "jotai";
+import { RootTreeAnchor } from "./RootTreeAnchor";
+import { CouponsPlus } from "./globals";
 
 export const nodeTypes = {
     "tree.root.anchor": RootTreeAnchor,
@@ -976,7 +951,7 @@ const ProductFiltersFlow = () => {
     }, []);
 
     const reactFlowStyle = useMemo(() => ({
-        background: 'rgba(255, 255, 255, 0)',
+        background: 'rgba(217, 224, 229, 0.15)',
     }), []);
 
     const handleNodesChange = useCallback((changedNodes: NodeChange<RenderedNode>[]) => {
@@ -1165,21 +1140,19 @@ const ProductFiltersFlow = () => {
     }, [rootTreeCount, handleNodesChange])
 
     return (
-        <div ref={editorContainerRef} className="relative w-full h-full">
-            {(renderedNodes.length === 0) ?
-                <Welcome/> : undefined}
+        <div ref={editorContainerRef} className="relative w-full h-full bg-gray-100/50">
+            {(renderedNodes.length === 0) ? <Welcome /> : undefined}
             <ReactFlow
                 nodes={renderedNodes}
                 edges={edges}
                 onInit={handleInit}
                 fitView={false}
-                className="bg-gray-50"
                 style={reactFlowStyle}
                 nodeTypes={nodeTypes}
                 edgeTypes={edgeTypes}
                 onNodeClick={handleNodeClick}
                 onNodesChange={handleNodesChange}
-
+                zoomOnDoubleClick={false} // very annoying good riddance
                 nodesDraggable={false}
                 elementsSelectable={false} // Optional: prevents the blue selection outline
 
@@ -1191,7 +1164,7 @@ const ProductFiltersFlow = () => {
                 panOnDrag={true}           // Lets you left-click-drag to move the canvas
                 selectionOnDrag={false}
             >
-                <Background variant={BackgroundVariant.Cross} gap={28} size={10} style={{opacity: 0.8}}/>
+                <Background variant={BackgroundVariant.Dots} gap={15} size={2} style={{ opacity: 0.22 }} />
                 <Controls/>
             </ReactFlow>
         </div>

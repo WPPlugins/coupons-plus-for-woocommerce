@@ -2,8 +2,10 @@
 
 namespace CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount;
 
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\ItemsSetToDiscountCollection;
 use CouponsPlus\App\Coupon\Tree\Abilities\ItemSetToDiscountCollectionHandler;
+use CouponsPlus\Original\Collections\Collection;
 
 class ItemSetToDiscountCollectionHandlerComposite implements ItemSetToDiscountCollectionHandler
 {
@@ -24,9 +26,12 @@ class ItemSetToDiscountCollectionHandlerComposite implements ItemSetToDiscountCo
      * It is possible for a handler to throw an exception.
      * In such case, the other handlers will not be executed. This is by design.
      */
-    public function handle(ItemsSetToDiscountCollection $itemsSetToDiscount): void
+    public function handle(ItemsSetToDiscountCollection $itemsSetToDiscount,  OfferItems $offerItems): Collection
     {
+        $discounts = new Collection([]);
         foreach ($this->itemsSetToDiscountHandlers as $itemsSetToDiscountHandler) {
-            $itemsSetToDiscountHandler->handle($itemsSetToDiscount);
+            $discounts = $discounts->concat($itemsSetToDiscountHandler->handle($itemsSetToDiscount, $offerItems));
         }
+
+        return $discounts;
     }}

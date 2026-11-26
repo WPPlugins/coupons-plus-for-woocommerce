@@ -2,6 +2,14 @@
 
 namespace CouponsPlus\App\Offers\BuiltIn;
 
+use BcMath\Number;
+use CouponsPlus\App\Conditions\BuiltIn\Filters\NumberOfItems;
+use CouponsPlus\App\Conditions\BuiltIn\Filters\Products;
+use CouponsPlus\App\Conditions\PendingCartItem;
+use CouponsPlus\App\Coupon\Tree\Abilities\PreFilterableItems;
+use CouponsPlus\App\Coupon\Tree\Branch;
+use CouponsPlus\App\Coupon\Tree\Factories\ContextFromTestablesFactory;
+use CouponsPlus\App\Coupon\Tree\Finders\Sets\OffersDataSet;
 use Exception;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\App\Coupon\CardData;
@@ -35,18 +43,20 @@ use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\SpecificProductsInCartFinderS
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\AdvancedProductsInCartFinderStrategyFactory;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\IncompleteItemSetToDiscountCollectionHandler;
 use CouponsPlus\App\Coupon\Tree\ItemSetsToDiscount\CannotBeAutomaticallyAddedButCanBeAddedManuallyNotificationRegistrarItemSetToDiscountHandler;
+use SimplePie\Item;
 
 /**
  * This is a simple BOGO for the same type of item.
  */
 #[\AllowDynamicProperties]
-Class BuyXGetY extends Offer implements OffersItemsSetResolvable
+Class BuyXGetY extends Offer implements OffersItemsSetResolvable, PreFilterableItems
 {
     public const TYPE = 'BuyXGetY';
     protected CartModifier $cartModifier;
     protected CartItemsToDiscountFinder $cartItemsToDiscountFinder;
     protected ItemSetToDiscountCollectionHandlerComposite $itemsSetToDiscountHandler;
-
+    protected bool $useItemsToDiscountForComputation = false;
+    public bool $rerunOnCompute = false;
     public static function getName() : string
     {
         return __('Different Products', 'coupons-plus-for-woocommerce');
@@ -55,7 +65,7 @@ Class BuyXGetY extends Offer implements OffersItemsSetResolvable
 
     public static function getDescription() : string
     {
-        return __('Apply a discount to specific products');
+        return __('Apply a discount to specific products', 'coupons-plus-for-woocommerce');
     }
 
     /**
@@ -267,6 +277,43 @@ Class BuyXGetY extends Offer implements OffersItemsSetResolvable
         ]);
     }
 
+    static public function preFilterSet(ItemsSet $itemsSet, Branch $branch, MappedObject $options): ItemsSet
+    {
+        if (!$branch->isBogoBranch()) {
+            return $itemsSet;
+        }
+        // all right
+        // so this is currently only enabled for mode = 'products'
+        if (!$options->mode->is('products')) {
+            return $itemsSet;
+        }
+
+        return $options->data->reduce(function (ItemsSet $itemsSet, object $productData) {
+            // convert the product data into a default and group with products and qty filters
+            // we have to construct it so that we take real items from the cart. if prodcuts are not in the cart, then don't exclude them
+            // since without() uses real cart keys.
+            $context = (new ContextFromTestablesFactory)->create(new Collection([
+                new Products([
+                    'mode' => 'short',
+                    'ids' => [$productData->id],
+                    'inclusionType' => 'allowed'
+                ]),
+                new NumberOfItems([
+                    'quantity' => [
+                        'type' => 'equals', // $productData supports several qty types though!
+                        'amount' => $productData->quantity,
+                    ]
+                ])
+            ]));
+
+
+            // then filter the cart. the result from the cart, we will pass it to without().
+            return $itemsSet->without($context->filterSet($itemsSet));
+        }, $itemsSet);
+        // so let's analyze the products and ignore them if the user has them in the cart.
+        return $itemsSet;
+    }
+
     public function resolveItemsToUse(ItemsSet $filteredItems): OfferItems
     {
         $itemSetsToDiscount = $this->cartItemsToDiscountFinder->findItemsToDiscount($filteredItems);
@@ -279,8 +326,18 @@ Class BuyXGetY extends Offer implements OffersItemsSetResolvable
         // so as to exclude the items in recurisive mode.
         (object) $offerItemsAdapter = new ItemsToDiscountToOfferItemsAdapter($filteredItems);
 
-        return $offerItemsAdapter->adapt($itemSetsToDiscount);
+        $offerItems = $offerItemsAdapter->adapt($itemSetsToDiscount);
+
+        $offerItems->setExtraData($itemSetsToDiscount);
+
+        return $offerItems;
     }
+
+    public function setUseItemsToDiscountForComputation(bool $useItemsToDiscountForComputation): void
+    {
+        $this->useItemsToDiscountForComputation = $useItemsToDiscountForComputation;
+    }
+
 
     /**
      * @param ItemsSet $itemsSet
@@ -288,21 +345,34 @@ Class BuyXGetY extends Offer implements OffersItemsSetResolvable
      * @throws CartModifiedException
      * @throws Exception
      */
-    public function apply(ItemsSet $itemsSet)
+    protected function getDiscounts(ItemsSet $itemsSet, OfferItems $offerItems): Collection
     {
         /**
-         * I dont know why now but the offerdata is passing the opposite items: the itemsused are passed as the ones to discount and the items to discount are passed as the ones used.
+         * I dont know why now but by default, the offerdata is passing the opposite items: the itemsused are passed as the ones to discount and the items to discount are passed as the ones used.
+         *
+         * Set the useItemsToDiscountForComputation flag to use the correct order. it is FALSE by default.
          */
-        $filteredItems = $itemsSet->getOfferItems()->getItemsUsedToMakeTheOfferEligibleOnly();
-        /**
-         * So, unfortunately, we do have to run this twice.
-         * For now, at least, let me get a poc and then we can optimize later.
-         */
-        (object) $itemsSetToDiscountCollection = $this->cartItemsToDiscountFinder->findItemsToDiscount($filteredItems);
+        $filteredItems = $this->useItemsToDiscountForComputation? $itemsSet->getOfferItems()->getItemsToDiscount() : $itemsSet->getOfferItems()->getItemsUsedToMakeTheOfferEligibleOnly();
+        // we cannot re-find this again because of the registered items are unset at this point and we cannot keep them in memory
+        // so we will have to use the same offer instance. should also save us some compute
+        if ($this->rerunOnCompute) {
+            /**
+             * So, unfortunately, we do have to run this twice.
+             * For now, at least, let me get a poc and then we can optimize later.
+             */
+            (object) $itemsSetToDiscountCollection = $this->cartItemsToDiscountFinder->findItemsToDiscount($filteredItems);
+        } else {
+            /**
+             *  We reuse the items computed on resolveItemsToUse. This fixes a recursive bug so do not remove it.
+             *  But does need refactoring since there is NO need to pass data around like that when we coul
+             * @var ItemsSetToDiscountCollection $itemsSetToDiscountCollection
+             */
+            $itemsSetToDiscountCollection = $offerItems->getExtraData();
+        }
         /**
          * This handler deals with addition to the cart, notifications, discount registrations, etc.
          */
-        $this->itemsSetToDiscountHandler->handle($itemsSetToDiscountCollection);
+        return $this->itemsSetToDiscountHandler->handle($itemsSetToDiscountCollection, $offerItems);
     }
 
     private function registerSetDiscounts(ItemsSetToDiscountCollection $itemsToDiscount)
@@ -314,11 +384,13 @@ Class BuyXGetY extends Offer implements OffersItemsSetResolvable
 
     /**
      * This is a blatant duplicate (i mean a literal 1:1 copy) of the one in BuyXGetX (need to refactor it).
+     * @deprecated
      */
     private function registerDiscounts(ItemsSet $itemsToDiscount)
     {
         $offerFactory = new ConditionFilterOrOfferFromDataFactory($this->coupon);
 
+        // todo: [note]: i rafark, dont think this is used... we don't have a options.discount prop this is probably a leftover from a very early draft
         if ($this->options->discount->type->is('fixed-price')) {
             $offerData = new CardData(
                 FixedPriceInternal::TYPE,
@@ -345,7 +417,9 @@ Class BuyXGetY extends Offer implements OffersItemsSetResolvable
             $offerData
         );
 
-        $discount->apply($itemsToDiscount);
+        $discount->setOriginType($this->getType());
+
+        $discount->computeDiscounts($itemsToDiscount);
     }
 }
 

@@ -35,6 +35,11 @@ export const EmulatedButton = React.forwardRef<HTMLButtonElement, EmulatedButton
         setPressed(false);
     };
 
+    const handlePointerDown = (e) => {
+        // prevent other handlers from intercepting clicks on this button. Third party scripts: do not overreach omg.
+        e.stopPropagation()
+    }
+
     const handleMouseLeave: React.MouseEventHandler<HTMLButtonElement> = (e) => {
         onMouseLeave?.(e);
         setPressed(false);
@@ -45,6 +50,7 @@ export const EmulatedButton = React.forwardRef<HTMLButtonElement, EmulatedButton
             ref={ref}
             // default to type=button so forms are not accidentally submitted
             type={(rest as any).type || 'button'}
+            onPointerDownCapture={handlePointerDown}
             onMouseDownCapture={handleMouseDownCapture}
             onMouseUpCapture={handleMouseUp}
             onMouseLeave={handleMouseLeave}

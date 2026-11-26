@@ -6,6 +6,7 @@ import {HoveredTestableCompositeIDAtom, OverlayOpenCompositeAtom} from "./atoms"
 import {TestableComposite, InsideOverlayContext} from "./TestableComposite";
 import {colors} from "./Colors";
 import {TestableCompositeRemoveButton} from "./TestableCompositeRemoveButton";
+import { useViewPortDimensionsStyle } from "./hooks";
 
 const SPRING = {type: 'spring', stiffness: 380, damping: 32, mass: 0.8} as const;
 const BACKDROP_TRANSITION = {duration: 0.28, ease: [0.22, 1, 0.36, 1]} as const;
@@ -14,6 +15,7 @@ export const TestableCompositeOverlay: FC = () => {
     const overlayState = useAtomValue(OverlayOpenCompositeAtom);
     const setOverlayState = useSetAtom(OverlayOpenCompositeAtom);
     const setHoveredTestableCompositeID = useSetAtom(HoveredTestableCompositeIDAtom);
+    const { left: wpAdminLeftOffset, top: wpAdminTopOffset, height, width } = useViewPortDimensionsStyle()
 
     const close = useCallback(() => {
         setOverlayState(null);
@@ -49,7 +51,13 @@ export const TestableCompositeOverlay: FC = () => {
             {overlayState && (
                 <motion.div
                     key="composite-overlay"
-                    className="fixed inset-0 z-[999998]"
+                    className="fixed inset-0 z-[10000]"
+                    style={{
+                        width,
+                        height,
+                        top: wpAdminTopOffset,
+                        left: wpAdminLeftOffset
+                    }}
                     initial={false}
                 >
                     {/* Backdrop */}

@@ -2,6 +2,8 @@
 
 namespace CouponsPlus\Original\Environment;
 
+use function \CouponsPlusDependencies\Rikudou\ArrayMergeRecursive\array_merge_recursive;
+
 #[\AllowDynamicProperties]
 Class Env
 {
@@ -9,6 +11,7 @@ Class Env
     private static $directory;
     private static $absoluteRootFilePath;
     private static $settings;
+    private static array $envData;
 
     public static function set($absoluteFilePath)
     {
@@ -21,6 +24,7 @@ Class Env
 
         static::$absoluteRootFilePath = $absoluteFilePath;
         static::$settings = json_decode(json_encode(require static::appDirectory('settings').'default.php'));
+        static::$envData = self::loadEnvData();
     }
 
     public static function isWordPress()
@@ -31,6 +35,11 @@ Class Env
     public static function settings()
     {
         return static::$settings;
+    }
+
+    public static function envData() : array
+    {
+        return static::$envData;
     }
 
     public static function id()
@@ -54,9 +63,14 @@ Class Env
     }
     
 
+    public static function pluginFileName() : string
+    {
+        return static::$envData['pluginFile'];
+    }
+
     public static function absolutePluginFilePath()
     {
-        return static::$directory . strtolower(static::$settings->app->pluginFileName). '.php';
+        return static::$directory . strtolower(static::pluginFileName());
     }
 
     public static function directory()
@@ -115,5 +129,29 @@ Class Env
     public static function isTesting()
     {
         return defined('COUPONS_PLUS_TESTING');
+    }
+
+    /**
+     * @return mixed
+     */
+    public static function loadEnvData(?string $dir = null) : array
+    {
+        $srcDir = $dir ?: static::directory();
+        $mainEnv = require $srcDir . '/env.php';
+        $localEnv = [];
+
+        $localEnvFile = $srcDir . '/env.local.php';
+        $CIEnvFile = $srcDir . '/env.ci.php';
+
+        if (file_exists($localEnvFile)) {
+            $localEnv = require "$localEnvFile";
+        }
+
+        if (getenv('CI') && file_exists($CIEnvFile)) {
+            // load the ci-specific env to be merged with the main env
+            $localEnv = require "$CIEnvFile";
+        }
+
+        return array_merge_recursive($mainEnv, $localEnv);
     }
 }

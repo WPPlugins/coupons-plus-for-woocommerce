@@ -46,6 +46,12 @@ Class OffersSet extends CartComponentsSet implements Offers
     public function setOfferData(OffersDataSet $offersDataSet): void
     {
         $this->offersDataSet = $offersDataSet;
+        // set it on the children too.
+    }
+
+    public function getOfferData(): OffersDataSet
+    {
+        return $this->offersDataSet;
     }
 
     public function apply(OffersScheduler $offersScheduler, bool $pendingItemsAlreadyAdded = false)
@@ -72,11 +78,17 @@ Class OffersSet extends CartComponentsSet implements Offers
                 // they dont conficlt with the offers upon offer application:
                 OffersSetCollection::resetRegisteredItemsToUse();
 
-                $offer->apply(
+                // hard-code here again until we need to extract it.
+                $offersApplier = new OffersApplier($this);
+
+                $computedDiscounts = $offer->computeDiscounts(
                     /*$offer instanceof BuyXGetY? $this->offersDataSet->getOfferItems()->getItemsUsedToMakeTheOfferEligibleOnly() : */
-                    $this->offersDataSet->getItemsSet()
+                    $this->offersDataSet->getItemsSet(),
+                    $this->offersDataSet->offerItems
                     /*$this->getItemsSet()*/
                 );
+
+                $offersApplier->apply($computedDiscounts);
             }
         }
     }

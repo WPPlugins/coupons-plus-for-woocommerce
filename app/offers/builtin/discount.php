@@ -2,35 +2,22 @@
 
 namespace CouponsPlus\App\Offers\BuiltIn;
 
-use CouponsPlus\App\Offers\HardLimits;
-use CouponsPlus\App\Conditions\BuiltIn\Filters\NoItems;
 use CouponsPlus\App\Conditions\CartItem;
 use CouponsPlus\App\Conditions\ItemsSet;
-use CouponsPlus\App\Coupon\CardData;
-use CouponsPlus\App\Coupon\TestableData;
-use CouponsPlus\App\Coupon\Tree\Abilities;
-use CouponsPlus\App\Coupon\Tree\Abilities\ErrorHandler;
-use CouponsPlus\App\Coupon\Tree\Finders\Sets\OfferItems;
+use CouponsPlus\App\Coupon\Tree\Offers\CartItemToDiscount;
+use CouponsPlus\App\Coupon\Tree\Offers\FixedCartDiscount;
 use CouponsPlus\App\Coupon\Tree\Sets\Factories\PriceSorterFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\ConditionFilterOrOfferFromDataFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\ContextFromTestableGroupDataFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\FilterableGroupFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\OnErrorJSONFactory;
 use CouponsPlus\App\Coupon\Tree\Factories\StandaloneProductionTestableGroupFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\TestableGroupDataFromJSONFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\TestableGroupDataFromStandardObjectFactory;
-use CouponsPlus\App\Coupon\Tree\Factories\TestableGroupFactoryFromData;
-use CouponsPlus\App\Coupon\Tree\TestableGroupData;
 use CouponsPlus\App\Helpers\Currency;
 use CouponsPlus\App\Offers\CouponCartDiscountAmount;
 use CouponsPlus\App\Offers\CouponItemDiscountAmount;
 use CouponsPlus\App\Offers\Offer;
 use CouponsPlus\Original\Collections\Collection;
-use CouponsPlus\Original\Collections\MappedObject;
 use CouponsPlus\Original\Collections\Mapper\Types;
 use CouponsPlus\Original\Environment\Env;
-use Mattiasgeniar\Percentage\Percentage;
+use CouponsPlusDependencies\Mattiasgeniar\Percentage\Percentage;
 
+use CouponsPlusPro\App\Coupon\Components\Offers\HardLimits;
 use function CouponsPlus\App\Coupon\Tree\TestableHooks\usingSorter;
 
 #[\AllowDynamicProperties]
@@ -43,6 +30,11 @@ Class Discount extends Offer
      * @var string
      */
     protected $uniqueKey;
+
+    public function __construct($options)
+    {
+        parent::__construct($options);
+    }
 
     public static function getName() : string
     {
@@ -152,49 +144,87 @@ Class Discount extends Offer
         $this->testableGroupFactory = new StandaloneProductionTestableGroupFactory($this->coupon);
     }
 
-    public function apply(ItemsSet $itemsSet)
+    protected function getDiscounts(ItemsSet $itemsSet): Collection
     {
         (object) $itemsSet = $this->getItemsSet($itemsSet);
 
+        //$this->generateUNIQUEKeyForThisDiscount(); // moved to constructor since this method may now be called several times.
+        //$this->registerHardLimitForThisInstance(); // ditto
+
+        // we have to reset limits since its global state and this computation may happen more than once. So everytime this is called we want to start with fresh hardlimits
         $this->generateUNIQUEKeyForThisDiscount();
+
+        $this->resetHardLimits();
         $this->registerHardLimitForThisInstance();
+
+        $discounts = new Collection([]);
 
         switch ($this->options->type) {
             case 'percentage':
-                $this->applyPercentage($itemsSet);
+                $discounts = $discounts->concat($this->getPercentageAmountToApply($itemsSet));
                 break;
             case 'amount':
-                $this->applyFixedAmount($itemsSet);
+                $discounts = $discounts->concat($this->getFixedAmountToApply($itemsSet));
                 break;
+        }
+
+
+        return $discounts;
+
+    }
+
+
+
+    /**
+     * for bg compat with prev versions so that this refactor don't break
+     *
+     * @deprecated
+     */
+    public function apply(ItemsSet $itemsSet)
+    {
+        /** @var CartItemToDiscount $itemToDiscount */
+        foreach ($this->computeDiscounts($itemsSet)->asArray() as $itemToDiscount) {
+            (object)$couponDiscount = new CouponItemDiscountAmount($this->coupon);
+            $couponDiscount->addCartItemKey($itemToDiscount->cartItemKey);
+            // this key identifies this unique Discount for all CouponItemDiscountAmount instances
+            $couponDiscount->setUniqueKey($itemToDiscount->originKey);
+
+            $couponDiscount->addAmount(
+                $itemToDiscount->cartItemDiscountAmount,
+                1
+            );
         }
     }
 
-    protected function applyPercentage(ItemsSet $itemsSet)
+    protected function getPercentageAmountToApply(ItemsSet $itemsSet): Collection
     {
-        $this->applyDiscountToEachProduct($itemsSet, function(CartItem $cartItem, float $itemsTotalPrice, int $quantity) : float {
+        return $this->getDiscountToApplyToEachProduct($itemsSet, function(CartItem $cartItem, float $itemsTotalPrice, int $quantity) : float {
             (float) $percentageAmount = $this->options->amount;
 
             return Percentage::of($percentageAmount, $itemsTotalPrice);
         });  
     }
     
-    protected function applyFixedAmount(ItemsSet $itemsSet)
+    protected function getFixedAmountToApply(ItemsSet $itemsSet): Collection
     {
         switch ($this->options->scope) {
             case 'filtereditems':
-                $this->applyFixedAmountToItems($itemsSet);
-                break;
+                return $this->getFixedAmountToApplyToItems($itemsSet);
             case 'cartsubtotal':
-                (object) $cartDiscountAmount = new CouponCartDiscountAmount($this->coupon);
+/*                (object) $cartDiscountAmount = new CouponCartDiscountAmount($this->coupon);
 
-                $cartDiscountAmount->addAmount($this->options->amount);
-                break;
+                $cartDiscountAmount->addAmount($this->options->amount);*/
+                return new Collection([
+                    new FixedCartDiscount($this->coupon, $this->getOriginType(), $this->options->amount)
+                ]);
         }
+
+        return new Collection([]);
     }
 
-    protected function applyFixedAmountToItems(ItemsSet $itemsSet)
+    protected function getFixedAmountToApplyToItems(ItemsSet $itemsSet): Collection
     {
-        $this->applyDiscountToEachProduct($itemsSet, function(CartItem $cartItem, float $itemsTotalPrice, int $quantity, $individualPrice) : float {
+        return $this->getDiscountToApplyToEachProduct($itemsSet, function(CartItem $cartItem, float $itemsTotalPrice, int $quantity, $individualPrice) : float {
             // this comment stays for when debugging.
             //var_dump('product_id', $cartItem->getState('product_id'), '$itemsTotalPrice', $itemsTotalPrice, '$quantity', $quantity, '$this->options->amount', $this->options->amount, 'then:', $quantity * $this->options->amount, 'RESULT', ($quantity * $this->options->amount));
             //var_dump('________________');
@@ -204,9 +234,12 @@ Class Discount extends Offer
         });  
     }
 
-    protected function applyDiscountToEachProduct(ItemsSet $itemsSet, callable $getDiscount)
+    protected function getDiscountToApplyToEachProduct(ItemsSet $itemsSet, callable $getDiscount): Collection
     {
-        $storerType = $this->hasQuantityLimit()? PriceSorterFactory::CHEAPEST : PriceSorterFactory::NONE;
+        $itemsToDiscount = new Collection([]);
+
+
+        $storerType = $this->hasQuantityLimit() || $this->hasCap()? PriceSorterFactory::CHEAPEST : PriceSorterFactory::NONE;
 
         $flattened = usingSorter((new PriceSorterFactory)->create($storerType), function () use ($itemsSet) {
             return $itemsSet->splitPublicItems()->getSortedItems();
@@ -220,28 +253,30 @@ Class Discount extends Offer
             return $item->getState('product_id');
         })->asArray();
         foreach ($flattened->asArray() as $cartItem) {
-            (integer)$quantity = 1;// $this->getQuantitiesOfItemToApply($cartItem);
-            (float) $individualPrice = $cartItem->getProduct()->get_price($context = 'edit');
+            (int)$quantity = 1;// $this->getQuantitiesOfItemToApply($cartItem);
+            (float) $individualPrice = $cartItem->getProduct()->get_price();
             (float) $itemsTotalPrice = $individualPrice * $quantity;
 
             if ($quantity && $this->canApplyDiscountToCurrentItem($cartItem)) {
-                (object) $couponDiscount = new CouponItemDiscountAmount($this->coupon);
-                $couponDiscount->addCartItemKey($cartItem->getState('key'));
-                // this key identifies this unique Discount for all CouponItemDiscountAmount instances
-                $couponDiscount->setUniqueKey($this->uniqueKey);
-
                 $intendedDiscount = $getDiscount($cartItem, $itemsTotalPrice, $quantity, $individualPrice);
 
-                $couponDiscount->addAmount(
-                    $this->getFinalItemDiscount($intendedDiscount),
-                    $quantity
+                $itemsToDiscount->push(
+                    new CartItemToDiscount(
+                        $this->coupon,
+                        $this->getOriginType(),
+                        $this->uniqueKey,
+                        $cartItem->getState('key'),
+                        $this->getFinalItemDiscount($intendedDiscount)
+                    )
                 );
 
 /*                if ($this->options->hardLimit->isEnabled) {
                     $couponDiscount->setHardLimit($this->options->hardLimit->amount);
                 }*/
             }
-        }  
+        }
+
+        return $itemsToDiscount;
     }
 
     /**
@@ -249,7 +284,7 @@ Class Discount extends Offer
      */
     protected function getQuantitiesOfItemToApply(CartItem $cartItem) : int
     {
-        (integer) $quantityToApply = 0;
+        (int) $quantityToApply = 0;
 
         # limiting is not supported on cart subtotal
         if (!$this->options->scope->is('cartsubtotal') && $this->options->limit->isEnabled) {
@@ -396,6 +431,11 @@ Class Discount extends Offer
      */
     private function registerHardLimitForThisInstance()
     {
+        // this should really be a hook but this will do for now since this class will not be physically present in core.
+        if (!class_exists(HardLimits::class)) {
+            return;
+        }
+
         if (!$this->options->hardLimit->isEnabled) {
             return;
         }
@@ -418,6 +458,10 @@ Class Discount extends Offer
      */
     protected function canApplyDiscountToCurrentItem(CartItem $cartItem): bool
     {
+        if (!class_exists(HardLimits::class)) {
+            return true;
+        }
+
         $hardLimit = HardLimits::getInstance()->get($this->uniqueKey);
 
         if (!$hardLimit) {
@@ -429,6 +473,10 @@ Class Discount extends Offer
 
     private function getFinalItemDiscount(float $intendedDiscount) : float
     {
+        if (!class_exists(HardLimits::class)) {
+            return $intendedDiscount;
+        }
+
         $hardLimit = HardLimits::getInstance()->get($this->uniqueKey);
 
         if (!$hardLimit) {
@@ -436,5 +484,25 @@ Class Discount extends Offer
         }
 
         return $hardLimit->requestAndUpdateAvailableAmount($intendedDiscount);
+    }
+
+    private function hasCap(): bool
+    {
+        return $this->options->hardLimit->isEnabled;
+    }
+
+    private function resetHardLimits()
+    {
+        // this should really be a hook but this will do for now since this class will not be physically present in core.
+        if (!class_exists(HardLimits::class)) {
+            return;
+        }
+
+        if (!method_exists(HardLimits::class, 'reset')) {
+            // gg update your plugin to get accurate limits. If you run an older version, discounts may be smaller, but it's better than fully crashing the entire store ig.
+            return;
+        }
+
+        HardLimits::getInstance()->reset();
     }
 }

@@ -1,9 +1,9 @@
-import React, {FC, useState} from "react";
-import {EmulatedButton} from "../EmulatedButton";
-import {useSetAtom} from "jotai";
-import {BuyXGetYNotInCartNotificationWindowStateAtom} from "../atoms";
-import {NotInCartNotification} from "./BuyXGetY";
-import {__, CouponsPlus} from "../../globals";
+import { FC } from "react";
+import { EmulatedButton } from "../EmulatedButton";
+import { useSetAtom } from "jotai";
+import { BuyXGetYNotInCartNotificationWindowStateAtom } from "../atoms";
+import { NotInCartNotification } from "./BuyXGetY.card";
+import { __, CouponsPlus } from "../../globals";
 
 export type WhenNotInCartCustomFieldsProps = {
     notification?: NotInCartNotification
