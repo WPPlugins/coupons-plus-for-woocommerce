@@ -21,7 +21,7 @@ export type ExportableDataFormatServer = ExportableDataFormat<ExportedTree, Test
     preloadedData: PreloadedDynamicValues[],
     testablePartialRelations: { id: string, data: TestableData, children: string[] }[],
     autoApply: 'yes' | 'no',
-    model?: 'tree' | 'rows'
+    model?: 'tree' | 'rows' | 'classic'
 }
 
 export type ImportableDataFormatServer = ExportableDataFormat & Required<Pick<ExportableDataFormatServer, 'model'>> & {

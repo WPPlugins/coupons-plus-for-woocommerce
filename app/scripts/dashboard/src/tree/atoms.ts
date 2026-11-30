@@ -57,12 +57,14 @@ export const viewportDimensionsAtom = atom({
     height: 0,
 })
 
-const ModelBaseAtom = atom<'tree' | 'rows' | 'classic'>('tree')
-export const LastModelAtom = atom<'tree' | 'rows' | 'classic' | null>(null)
+const ModelBaseAtom = atom<Models>('tree')
+export const LastModelAtom = atom<Models | null>(null)
+
+export type Models = 'tree' | 'rows' | 'classic';
 
 export const ModelAtom = atom(
     (get) => get(ModelBaseAtom),
-    (get, set, newMode: 'tree' | 'rows' | 'classic') => {
+    (get, set, newMode: Models) => {
         set(ModelBaseAtom, newMode)
     }
 )

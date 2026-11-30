@@ -19,7 +19,10 @@ export const NewTreeButton: FC<NewOfferProps> = ({}) => {
                            onClick={() => {
                                 openNewTreePopup(true)
         }}
-        aria-label={__('Add another tree')}
+        aria-label={
+            // [NOTE]: this label is used in Core and Pro tests, do not change. If you do make sure to search for references to this and update the tests accordingly
+            __('Add another tree')
+        }
     >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
              className="min-w-5 min-h-5 max-w-5 max-h-5">

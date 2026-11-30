@@ -46,11 +46,11 @@ export class DashboardManager
                            .on('mouseleave', onClassicSidebarMenuIsBeingUnhovered)
         // woo changed the heading markup in newer versions so lets re-add it ourselves
         if (!this.getHeadingRoot().length) {
-            $('.wrap').before('<div class="woocommerce-layout__header-heading--coupons-plus h-12 flex items-center w-full --bg-[#fff]">')
+            $('.wrap').before('<div class="woocommerce-layout__header-heading--coupons-plus --h-12 flex items-center w-full --bg-[#fff]">')
         }
         this.originalHeadingHTML = this.getHeadingRoot().html()
 
-        const legacyButton = CouponsPlus?.compatibility?.legacy?.isLegacyInstallation ? `<button class="cp-view-switch-to-coupons-plus-rows-legacy flex flex-col gap-1 leading-[10px] items-start justify-center ml-6 h-9 px-[10px] rounded-4 bg-gray-900 --bg-blue-normal text-smaller-1 text-gray-100">
+        const legacyButton = CouponsPlus?.compatibility?.legacy?.isLegacyInstallation ? `<button type="button" class="cp-view-switch-to-coupons-plus-rows-legacy inline-flex flex-col gap-1 leading-[10px] items-start justify-center text-smaller-1 button button-large">
                         <span class="font-light text-smaller-3 leading-[10px]">${__('Edit with', window.CouponsPlus.textDomain)}</span>
                         <span class="">Coupons+ (legacy)</span>
                 </button>` : ''
@@ -58,13 +58,17 @@ export class DashboardManager
         this.getHeadingRoot().html(`
             <div class="cp-woo-original-heading flex items-center">
                 ${this.originalHeadingHTML}
-                <button class="cp-view-switch-to-coupons-plus flex flex-col gap-1 leading-[10px] items-start justify-center ml-5 h-9 px-[10px] rounded-4 bg-gray-900 --bg-blue-normal text-smaller-1 text-gray-100">
-                        <span class="font-light text-smaller-3 leading-[10px]">${__('Use', window.CouponsPlus.textDomain)}</span>
-                        <span class="">Coupons+</span>
-                </button>
-                ${legacyButton}
             </div>
         `)
+
+        $('#titlewrap').append(`
+            <button type="button" class="cp-view-switch-to-coupons-plus inline-flex mx-1 flex-row gap-1 leading-[10px] items-center justify-center button button-primary button-large">
+                        <span class="font-light --text-smaller-3 leading-[10px]">${__('Use', window.CouponsPlus.textDomain)}</span>
+                        <span class="">Coupons+</span>
+                </button>
+                ${legacyButton}    
+        `)
+
 
         this.addClassicModeLabel()
         this.store = store;

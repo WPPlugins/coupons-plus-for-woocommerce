@@ -145,7 +145,11 @@ class AppDataLoader
             return $modelFromDatabase;
         }
 
-        // no model from database so I figure it's a legacy coupon
-        return 'rows';
+        // no model from database so this is a legacy coupon IF this is a legacy site
+        if (apply_filters('couponspluspro_is_legacy_installation', false)) {
+            return 'rows';
+        }
+
+        return 'classic';
     }
 }

@@ -5,7 +5,7 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.10.1
+Stable tag: 1.10.2
 Tested up to: 7.1
 
 The visual offers builder for WooCommerce! Run BOGO deals, Bundle & Combo discounts, Free Gifts, Min. Qty Bulk discounts & Auto-apply coupons.
@@ -264,6 +264,13 @@ The discount will apply automatically to all items in those categories in the ca
 3. Add free gifts when the customer meets a specific condition, like spending over a specific amount or buying a specific product.
 
 == Changelog ==
+
+= 1.10.2 - November 30, 2026 =
+
+**Bug Fixes**
+
+* Removed the legacy dashboard from non-legacy sites.
+* Classic, use native wordpress buttons for the use coupons+ button (#226)
 
 = 1.10.1 - November 26, 2026 =
 
